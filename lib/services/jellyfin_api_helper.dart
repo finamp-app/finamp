@@ -28,6 +28,7 @@ import 'downloads_service_backend.dart';
 import 'finamp_settings_helper.dart';
 import 'finamp_user_helper.dart';
 import 'jellyfin_api.dart' as jellyfin_api;
+import 'server_http_client.dart';
 
 class JellyfinApiHelper {
   JellyfinApiHelper()
@@ -116,6 +117,8 @@ class JellyfinApiHelper {
       }
     });
 
+    ServerHttpClient.useWorkerPool();
+
     if (Platform.isAndroid) {
       // Extend the default security context to trust Android user certificates.
       // This is a workaround for <https://github.com/dart-lang/sdk/issues/50435>.
@@ -170,10 +173,10 @@ class JellyfinApiHelper {
       verboseLogging: verboseLogging,
       followRedirects: followRedirects,
     );
-    // Chopper deliberately does not close a custom IOClient. Closing it here
-    // terminates stale keep-alive sockets and any request on the old route.
     oldClient.dispose();
-    oldClient.httpClient.close();
+    // The new Chopper client uses the same ServerHttpClient. Resetting it terminates
+    // stale keep-alive sockets and any request on the old route.
+    ServerHttpClient.instance.reset();
   }
 
   /// Replaces only the Chopper transport after a network change. The same
