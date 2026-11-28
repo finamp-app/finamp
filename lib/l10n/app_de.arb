@@ -559,7 +559,7 @@
     "@playbackHistory": {
         "description": "Title for the playback history screen, where the user can see a list of recently played tracks, sorted by "
     },
-    "yourLikes": "Deine Likes",
+    "yourLikes": "Deine Likes (von „{trackName}“)",
     "@yourLikes": {
         "description": "Title for the queue source when the user is playing their liked tracks"
     },
@@ -1550,7 +1550,7 @@
     "@releaseDateFormatSubtitle": {
         "description": "Title for the setting that controls the format release dates throughout the app."
     },
-    "releaseDateFormatMonthDayYear": "Monat, Tag & Jahr",
+    "releaseDateFormatMonthDayYear": "Monat, Tag und Jahr (abhängig von den regionalen Einstellungen)",
     "@releaseDateFormatMonthDayYear": {
         "description": "Date format option for the release date of an album, showing the year and month and day/date. Example: March 2, 2022"
     },
@@ -3713,5 +3713,27 @@
         },
         "description": "Titles for settings controlling which pieces of advanced track info are displayed."
     },
-    "maximizePlayer": "Player maximieren"
+    "maximizePlayer": "Player maximieren",
+    "redownloadConfirmation": "{size} der heruntergeladenen Dateien ersetzen?",
+    "@redownloadConfirmation": {
+        "description": "Confirmation prompt shown before redownloading a large item, replacing its downloaded files with fresh copies from the server. The size is the current size of the files on disk.",
+        "placeholders": {
+            "size": {
+                "type": "String",
+                "example": "1.2 GB"
+            }
+        }
+    },
+    "syncItem": "Synchronisieren",
+    "@syncItem": {
+        "description": "Menu entry on the downloads screen to sync a downloaded collection with its current contents on the server."
+    },
+    "redownloadItem": "Erneut herunterladen",
+    "@redownloadItem": {
+        "description": "Menu entry to replace the downloaded files and metadata of an already downloaded item with fresh copies from the server, without removing the download."
+    },
+    "redownloadQueued": "Erneutes Herunterladen gestartet",
+    "@redownloadQueued": {
+        "description": "Snackbar confirmation shown after the user starts redownloading an already downloaded item."
+    }
 }
