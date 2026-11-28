@@ -29,6 +29,11 @@ class AddToPlaylistButton extends ConsumerWidget {
     }
 
     bool isFav = ref.watch(isFavoriteProvider(item));
+    
+    IconData favoriteOrPlaylistIcon = 
+      ref.watch(finampSettingsProvider.preferAddingToFavoritesOverPlaylists)
+        ? Icons.favorite_outline
+        : TablerIcons.playlist_add;
 
     void toggleFavourite() {
       FeedbackHelper.feedback(FeedbackType.selection);
@@ -66,7 +71,7 @@ class AddToPlaylistButton extends ConsumerWidget {
         },
         child: IconButton(
           tooltip: AppLocalizations.of(context)!.addToPlaylistTooltip,
-          icon: _PlaylistFavoriteIcon(itemId: item!.id, isFavorite: isFav, size: size ?? 24.0),
+          icon: _PlaylistFavoriteIcon(itemId: item!.id, isFavorite: isFav, size: size ?? 24.0, icon: favoriteOrPlaylistIcon),
           color: color ?? IconTheme.of(context).color,
           disabledColor: (color ?? IconTheme.of(context).color)!.withValues(alpha: 0.3),
           visualDensity: visualDensity ?? VisualDensity.compact,
@@ -94,11 +99,12 @@ class AddToPlaylistButton extends ConsumerWidget {
 /// When the item becomes a favorite, the playlist icon morphs into a heart, which then
 /// scales 0.8 → 1.4 → 1.0 along a logarithmic curve.
 class _PlaylistFavoriteIcon extends StatefulWidget {
-  const _PlaylistFavoriteIcon({required this.itemId, required this.isFavorite, required this.size});
+  const _PlaylistFavoriteIcon({required this.itemId, required this.isFavorite, required this.size, required this.icon});
 
   final BaseItemId itemId;
   final bool isFavorite;
   final double size;
+  final IconData icon;
 
   @override
   State<_PlaylistFavoriteIcon> createState() => _PlaylistFavoriteIconState();
@@ -155,7 +161,7 @@ class _PlaylistFavoriteIconState extends State<_PlaylistFavoriteIcon> with Singl
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
+      return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
         final morph = _morphCurve.transform(_controller.value);
@@ -167,7 +173,7 @@ class _PlaylistFavoriteIconState extends State<_PlaylistFavoriteIcon> with Singl
               if (morph < 1.0)
                 Opacity(
                   opacity: 1.0 - morph,
-                  child: Icon(TablerIcons.playlist_add, size: widget.size),
+                  child: Icon(widget.icon, size: widget.size),
                 ),
               if (morph > 0.0)
                 Opacity(
