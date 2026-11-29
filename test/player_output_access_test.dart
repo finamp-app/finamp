@@ -472,12 +472,26 @@ void main() {
     expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
     expect(find.text('Start Timer').hitTestable(), findsOneWidget);
   }, variant: nativeTarget);
-  testWidgets('all sleep timer modes stay reachable on a narrow player', (tester) async {
+  testWidgets('the sleep timer animates open and its modes scroll on a narrow player', (tester) async {
     await mount(tester, legacyCaller: true, size: const Size(400, 800));
     await tester.tap(find.byIcon(TablerIcons.bell_z));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(trackMenuDefaultAnimationDuration ~/ 2);
 
+    final minutes = find.widgetWithText(TextButton, 'Minutes');
+    final animatedMenu = find.ancestor(of: minutes, matching: find.byType(AnimatedSize)).first;
+    final openingHeight = tester.getSize(animatedMenu).height;
+    await tester.pumpAndSettle();
+    expect(openingHeight, inExclusiveRange(0, tester.getSize(animatedMenu).height));
+
+    final tabs = find.ancestor(of: minutes, matching: find.byType(SingleChildScrollView)).first;
     for (final mode in ['After Current Track', 'Tracks', 'Minutes']) {
+      if (mode == 'After Current Track') {
+        await tester.drag(tabs, const Offset(-350, 0));
+      } else if (mode == 'Tracks') {
+        await tester.drag(tabs, const Offset(350, 0), kind: PointerDeviceKind.mouse);
+      }
+      await tester.pumpAndSettle();
       final button = find.widgetWithText(TextButton, mode).hitTestable();
       expect(button, findsOneWidget);
       await tester.tap(button);
