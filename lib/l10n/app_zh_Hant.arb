@@ -602,7 +602,7 @@
     "@apply": {
         "description": "Used for a button in the playback speed menu"
     },
-    "skipToNextTrackButtonTooltip": "切換到下一首",
+    "skipToNextTrackButtonTooltip": "下一首",
     "@skipToNextTrackButtonTooltip": {
         "description": "Tooltip for the button that skips to the next track"
     },
@@ -610,11 +610,11 @@
     "bufferDisableSizeConstraintsSubtitle": "關閉「緩衝區大小」的限制，無論檔案大小多大，緩衝區都會依照設定的「緩衝區持續時間」載入。不過，這可能會導致程式當機，並且需要重新啟動才能生效。",
     "bufferSizeTitle": "緩衝區大小",
     "bufferSizeSubtitle": "緩衝區大小 (MiB)。變更後需要重新啟動應用程式",
-    "skipToPreviousTrackButtonTooltip": "從頭播放或切換至前一首",
+    "skipToPreviousTrackButtonTooltip": "重新播放或上一首",
     "@skipToPreviousTrackButtonTooltip": {
         "description": "Tooltip for the button that skips to the beginning of the current track or to the previous track"
     },
-    "togglePlaybackButtonTooltip": "切換播放狀態",
+    "togglePlaybackButtonTooltip": "播放 / 暫停",
     "@togglePlaybackButtonTooltip": {
         "description": "Tooltip for the button that toggles playback"
     },
@@ -3768,7 +3768,7 @@
             }
         }
     },
-    "closeToTrayTitle": "關閉時縮小至系統匣",
+    "closeToTrayTitle": "關閉時最小化至系統匣",
     "@closeToTrayTitle": {
         "description": "Desktop only. Title of the setting that hides the window to the system tray instead of quitting when it is closed"
     },
@@ -3777,25 +3777,25 @@
     "@minimizeToTrayTitle": {
         "description": "Desktop only. Title of the setting that hides the window to the system tray when it is minimized"
     },
-    "minimizeToTraySubtitle": "視窗最小化時，將其隱藏至系統匣。",
-    "minimizeToTrayWaylandNote": "視窗最小化時，將其隱藏至系統匣。由於 Wayland 不會通知應用程式視窗已最小化，因此不支援此功能。請改用「關閉時縮小至系統匣」。",
+    "minimizeToTraySubtitle": "視窗最小化時，將 Finamp 隱藏至系統匣。",
+    "minimizeToTrayWaylandNote": "視窗最小化時，將其隱藏至系統匣。由於 Wayland 不會通知應用程式視窗已最小化，因此不支援此功能。請改用「關閉時最小化至系統匣」。",
     "@minimizeToTrayWaylandNote": {
         "description": "Subtitle of the minimize to tray setting when running on a Linux Wayland session, where minimizing cannot be detected"
     },
-    "startMinimizedToTrayTitle": "啟動時縮小至系統匣",
+    "startMinimizedToTrayTitle": "啟動時最小化至系統匣",
     "@startMinimizedToTrayTitle": {
         "description": "Desktop only. Title of the setting that starts Finamp with the window hidden in the system tray"
     },
     "startMinimizedToTraySubtitle": "啟動Finamp時，將視窗隱藏至系統匣。您也可以透過命令列傳入 `--minimized` 參數。",
-    "trayShowWindow": "顯示Finamp",
+    "trayShowWindow": "顯示 Finamp",
     "@trayShowWindow": {
         "description": "System tray menu entry that shows the main window"
     },
-    "trayHideWindow": "將Finamp縮小至系統匣",
+    "trayHideWindow": "將Finamp最小化至系統匣",
     "@trayHideWindow": {
         "description": "System tray menu entry that hides the main window to the tray"
     },
-    "trayQuit": "結束Finamp",
+    "trayQuit": "結束 Finamp",
     "@trayQuit": {
         "description": "System tray menu entry that fully quits the app"
     },
