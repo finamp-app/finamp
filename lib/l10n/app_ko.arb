@@ -3786,5 +3786,9 @@
     "@minimizeToTrayTitle": {
         "description": "Desktop only. Title of the setting that hides the window to the system tray when it is minimized"
     },
-    "minimizeToTraySubtitle": "창을 최소화 할 때 시스템 트레이로 숨깁니다."
+    "minimizeToTraySubtitle": "창을 최소화 할 때 시스템 트레이로 숨깁니다.",
+    "closeToTrayTitle": "닫을 때 시스템 트레이로 보내기",
+    "@closeToTrayTitle": {
+        "description": "Desktop only. Title of the setting that hides the window to the system tray instead of quitting when it is closed"
+    }
 }
