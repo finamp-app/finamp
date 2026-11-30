@@ -1,12 +1,12 @@
-This is a hotfix for version 1.0.1.
+Éste es un parche para la versión 1.0.1.
 
-Here's what's new:
+Aquí está lo nuevo:
 
 <ul>
-<li>Fix startup error when upgrading from inconsistent legacy downloads</li>
-<li>Fix contrast issues on quick settings banner when a custom accent color is configured</li>
+<li>Se ha arreglado un error de arranque cuando se actualiza con descargas antiguas inconsistentes</li>
+<li>Se han arreglado problemas de contraste en el banner de los ajustes rápidos cuando un color de acento personalizado se ha configurado</li>
 </ul>
 
-Full release notes: <a href="https://github.com/finamp-app/finamp/releases/1.0.2">https://github.com/finamp-app/finamp/releases/1.0.2</a>
+Notas completas: <a href="https://github.com/finamp-app/finamp/releases/1.0.2">https://github.com/finamp-app/finamp/releases/1.0.2</a>
 
 ¡Gracias por usar Finamp!
