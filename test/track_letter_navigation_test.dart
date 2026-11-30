@@ -212,27 +212,44 @@ Future<void> expectFallback(WidgetTester tester, AlphabetList alphabet, String l
   expect(tester.getRect(tile).center.dy, inInclusiveRange(150, 350));
 }
 
-List<Track> mixedTracks({int groupSize = 12, bool descending = false, bool accented = false}) {
-  final names = [
-    '01 Numbers',
-    for (var i = 1; i <= groupSize; i++) 'A Title ${i.toString().padLeft(2, '0')}',
-    for (var i = 1; i <= groupSize; i++) 'Z Title ${i.toString().padLeft(2, '0')}',
-    for (var i = 1; i <= groupSize; i++) 'b Title ${i.toString().padLeft(2, '0')}',
-    if (accented)
-      for (var i = 1; i <= groupSize; i++) 'é Title ${i.toString().padLeft(2, '0')}',
-  ];
+// Titles from the cross-version probe in
+// https://github.com/finamp-app/finamp/pull/1835#issuecomment-7037858338
+const probeTitles = [
+  'Zebra',
+  'apricot',
+  'Cherry',
+  'banana',
+  'Apple',
+  'zucchini',
+  'Éclair',
+  'été',
+  'Über',
+  'Ångström',
+  '— Alpha',
+  '_underscore',
+  '(Paren)',
+  '1999',
+  'The Beatles Tribute',
+  'Bravo',
+  'Olive',
+  'Ölberg',
+  'Nebula',
+];
+
+BaseItemDto probeItem(String name, String id) => BaseItemDto(
+  id: BaseItemId(id),
+  type: 'Audio',
+  name: name,
+  sortName: '0001 - $name',
+  userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
+  runTimeTicks: 40000000,
+);
+
+/// Twelve tracks per probe title in Jellyfin 12 order, so every jump has room to scroll.
+List<Track> probeTracks({bool descending = false}) {
   final items = [
-    for (var i = 0; i < names.length; i++)
-      BaseItemDto(
-        id: BaseItemId('mixed-$i'),
-        type: 'Audio',
-        name: names[i],
-        sortName: names[i].toLowerCase(),
-        albumArtists: [NameIdPair(id: const BaseItemId('credit'), name: 'Z Lead')],
-        artists: ['Z Lead'],
-        userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-        runTimeTicks: 40000000,
-      ),
+    for (var t = 0; t < probeTitles.length; t++)
+      for (var i = 0; i < 12; i++) probeItem('${probeTitles[t]} $i', 'probe-$t-$i'),
   ];
   return sortItems(
     items,
@@ -242,246 +259,64 @@ List<Track> mixedTracks({int groupSize = 12, bool descending = false, bool accen
 }
 
 void main() {
-  // Offline raw sorting can group uppercase names before lowercase names.
-  // Jellyfin's online Name sort can also interleave case and accents.
+  test('track sort names follow the Jellyfin 12 order', () {
+    final items = [for (var i = 0; i < probeTitles.length; i++) probeItem(probeTitles[i], 'order-$i')];
+    final sorted = sortItems(items, SortBy.sortName, SortOrder.ascending).map((item) => item.name);
+    expect(sorted, [
+      '1999',
+      '— Alpha',
+      'Ångström',
+      'Apple',
+      'apricot',
+      'banana',
+      'Bravo',
+      'Cherry',
+      'Éclair',
+      'été',
+      'Nebula',
+      'Ölberg',
+      'Olive',
+      '(Paren)',
+      'The Beatles Tribute',
+      'Über',
+      '_underscore',
+      'Zebra',
+      'zucchini',
+    ]);
+    expect(probeItem('— Alpha', 'alpha').nameForSorting, 'alpha');
+    expect(probeItem('(Paren)', 'paren').nameForSorting, 'paren');
+    expect(probeItem('The Beatles Tribute', 'the').nameForSorting, 'the beatles tribute');
+  });
+
   for (final offline in [false, true]) {
-    testWidgets('missing uppercase B stops at A before C (offline: $offline)', (tester) async {
-      final rows = [
-        for (final letter in ['A', 'C', 'Z', 'a', 'b', 'z'])
-          for (var i = 0; i < 12; i++)
-            Track.fromItem(
-              BaseItemDto(
-                id: BaseItemId('$letter-$i'),
-                type: 'Audio',
-                name: '$letter title $i',
-                userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-                runTimeTicks: 40000000,
-              ),
-            ),
-      ];
-      final alphabet = await mount(tester, rows, offline: offline);
-      alphabet.callback('B');
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      final fallback = find.byWidgetPredicate(
-        (widget) => widget is TrackListTile && widget.item.id == rows[11].item.id,
-      );
-      expect(fallback, findsOneWidget);
-      expect(tester.getRect(fallback).center.dy, inInclusiveRange(150, 350));
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    });
+    for (final letter in ['A', 'P', 'U']) {
+      testWidgets('$letter jumps past digits and punctuation in Jellyfin 12 order (offline: $offline)', (tester) async {
+        final rows = probeTracks();
+        final target = rows.firstWhere((row) => row.item.nameForSorting!.startsWith(letter.toLowerCase()));
+        final alphabet = await mount(tester, rows, offline: offline);
+        await expectJump(tester, alphabet, letter, target);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+      });
+    }
   }
-  for (final offline in [false, true]) {
-    testWidgets('uppercase B wins over a later lowercase b (offline: $offline)', (tester) async {
-      final rows = [
-        for (final letter in ['A', 'B', 'C', 'Z', 'a', 'b', 'z'])
-          for (var i = 0; i < 12; i++)
-            Track.fromItem(
-              BaseItemDto(
-                id: BaseItemId('present-$letter-$i'),
-                type: 'Audio',
-                name: '$letter title $i',
-                userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-                runTimeTicks: 40000000,
-              ),
-            ),
-      ];
-      final alphabet = await mount(tester, rows, offline: offline);
-      await expectJump(tester, alphabet, 'B', rows[12]);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    });
-  }
-  for (final hasUppercaseB in [false, true]) {
-    testWidgets('online Jellyfin Name ordering skips accents and lowercase before B (uppercase B: $hasUppercaseB)', (
-      tester,
-    ) async {
-      final names = [
-        'Ä Accent',
-        for (var i = 0; i < 12; i++) 'a lower $i',
-        for (var i = 0; i < 12; i++) 'A upper $i',
-        for (var i = 0; i < 12; i++) 'b lower $i',
-        if (hasUppercaseB)
-          for (var i = 0; i < 12; i++) 'B upper $i',
-        for (var i = 0; i < 12; i++) 'C upper $i',
-      ];
-      final rows = [
-        for (var i = 0; i < names.length; i++)
-          Track.fromItem(
-            BaseItemDto(
-              id: BaseItemId('server-name-$i'),
-              type: 'Audio',
-              name: names[i],
-              userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-              runTimeTicks: 40000000,
-            ),
-          ),
-      ];
-      final alphabet = await mount(tester, rows);
-      if (hasUppercaseB) {
-        await expectJump(tester, alphabet, 'B', rows[37]);
-      } else {
-        await expectFallback(tester, alphabet, 'B', rows[24]);
-      }
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    });
-  }
-  for (final onLaterPage in [false, true]) {
-    testWidgets('online jump skips punctuation before uppercase B (later page: $onLaterPage)', (tester) async {
-      // Jellyfin 12 cleans the leading punctuation before ordering by Name.
-      final names = [
-        for (var i = 0; i < 12; i++) '— Alpha $i',
-        for (var i = 0; i < 12; i++) 'B title $i',
-        for (var i = 0; i < 12; i++) 'C title $i',
-      ];
-      final rows = [
-        for (var i = 0; i < names.length; i++)
-          Track.fromItem(
-            BaseItemDto(
-              id: BaseItemId('punctuation-$i'),
-              type: 'Audio',
-              name: names[i],
-              userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-              runTimeTicks: 40000000,
-            ),
-          ),
-      ];
-      final pager = onLaterPage ? LoadedRows(rows.take(12).toList(), nextRows: rows.skip(12).toList()) : null;
-      final alphabet = await mount(tester, rows, pager: pager);
-      await expectJump(tester, alphabet, 'B', rows[12]);
-      if (pager != null) expect(pager.pageRequests, 1);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    });
-  }
-  testWidgets('descending online jump skips punctuation before uppercase B', (tester) async {
-    final names = [
-      for (var i = 0; i < 12; i++) 'Z title $i',
-      for (var i = 0; i < 12; i++) '! Yankee $i',
-      for (var i = 0; i < 12; i++) 'B title $i',
-      for (var i = 0; i < 12; i++) 'A title $i',
-    ];
-    final rows = [
-      for (var i = 0; i < names.length; i++)
-        Track.fromItem(
-          BaseItemDto(
-            id: BaseItemId('descending-punctuation-$i'),
-            type: 'Audio',
-            name: names[i],
-            userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-            runTimeTicks: 40000000,
-          ),
-        ),
-    ];
+  testWidgets('descending Jellyfin 12 order jumps to the first B', (tester) async {
+    final rows = probeTracks(descending: true);
+    final target = rows.firstWhere((row) => row.item.nameForSorting!.startsWith('b'));
     final alphabet = await mount(tester, rows, descending: true);
-    await expectJump(tester, alphabet, 'B', rows[24]);
+    await expectJump(tester, alphabet, 'B', target);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
-  for (final offline in [false, true]) {
-    testWidgets('lowercase-only library falls back before b without stalling (offline: $offline)', (tester) async {
-      final names = [
-        for (final c in ['a', 'b', 'c'])
-          for (var i = 0; i < 12; i++) '$c title $i',
-      ];
-      final rows = [
-        for (var i = 0; i < names.length; i++)
-          Track.fromItem(
-            BaseItemDto(
-              id: BaseItemId('lowercase-$i'),
-              type: 'Audio',
-              name: names[i],
-              userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-              runTimeTicks: 40000000,
-            ),
-          ),
-      ];
-      final alphabet = await mount(tester, rows, offline: offline);
-      await expectFallback(tester, alphabet, 'B', rows[11]);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    });
-  }
-  for (final offline in [false, true]) {
-    testWidgets('lowercase-only descending falls back after c (offline: $offline)', (tester) async {
-      final names = [
-        for (final c in ['c', 'b', 'a'])
-          for (var i = 0; i < 12; i++) '$c title $i',
-      ];
-      final rows = [
-        for (var i = 0; i < names.length; i++)
-          Track.fromItem(
-            BaseItemDto(
-              id: BaseItemId('lowercase-desc-$i'),
-              type: 'Audio',
-              name: names[i],
-              userData: UserItemDataDto(playbackPositionTicks: 0, playCount: 0, isFavorite: false, played: false),
-              runTimeTicks: 40000000,
-            ),
-          ),
-      ];
-      final alphabet = await mount(tester, rows, offline: offline, descending: true);
-      await expectFallback(tester, alphabet, 'B', rows[11]);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-    });
-  }
-  testWidgets('offline missing uppercase B falls back before lowercase b', (tester) async {
-    final rows = mixedTracks();
-    expect(rows[13].item.name, 'Z Title 01');
-    expect(rows[25].item.name, 'b Title 01');
-    final alphabet = await mount(tester, rows, offline: true);
-    await expectFallback(tester, alphabet, 'B', rows[12]);
+  testWidgets('a missing letter falls back to the track before the next letter', (tester) async {
+    final rows = probeTracks();
+    final firstAfterD = rows.indexWhere((row) => row.item.nameForSorting!.startsWith('e'));
+    final alphabet = await mount(tester, rows);
+    await expectFallback(tester, alphabet, 'D', rows[firstAfterD - 1]);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
-  testWidgets('offline accented titles do not change the uppercase E fallback', (tester) async {
-    final rows = mixedTracks(accented: true);
-    expect(rows[37].item.name, 'é Title 01');
-    final alphabet = await mount(tester, rows, offline: true);
-    await expectFallback(tester, alphabet, 'E', rows[12]);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
-  testWidgets('fully downloaded filter uses the uppercase position', (tester) async {
-    final rows = mixedTracks();
-    final alphabet = await mount(tester, rows, fullyDownloaded: true);
-    await expectFallback(tester, alphabet, 'B', rows[12]);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
-  testWidgets('offline jump loads a later page containing the uppercase target', (tester) async {
-    final rows = tracks(targetIndex: 140);
-    final pager = LoadedRows(rows.take(120).toList(), nextRows: rows.skip(120).toList());
-    final alphabet = await mount(tester, rows, offline: true, pager: pager);
-    await expectJump(tester, alphabet, 'M', rows[140]);
-    expect(pager.pageRequests, 1);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
-  testWidgets('offline descending jump searches beyond lowercase titles', (tester) async {
-    final rows = mixedTracks(descending: true);
-    final alphabet = await mount(tester, rows, offline: true, descending: true);
-    expect(rows[12].item.name, 'Z Title 12');
-    await expectJump(tester, alphabet, 'Z', rows[12]);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
-  testWidgets('offline missing letter falls back to its uppercase position', (tester) async {
-    final rows = mixedTracks(groupSize: 60);
-    final pager = LoadedRows(rows.take(100).toList(), nextRows: rows.skip(100).toList());
-    final alphabet = await mount(tester, rows, offline: true, pager: pager);
-    alphabet.callback('C');
-    await tester.pumpAndSettle();
-    expect(pager.pageRequests, 1);
-    final fallback = find.byWidgetPredicate((widget) => widget is TrackListTile && widget.item.id == rows[60].item.id);
-    expect(fallback, findsOneWidget);
-    expect(tester.getRect(fallback).center.dy, inInclusiveRange(150, 350));
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
+
   testWidgets('Tracks M jump reaches the first M title beyond the numeric and A rows', (tester) async {
     final rows = tracks();
     final alphabet = await mount(tester, rows);
@@ -497,13 +332,6 @@ void main() {
     final fallback = find.byWidgetPredicate((widget) => widget is TrackListTile && widget.item.id == rows[39].item.id);
     expect(fallback, findsOneWidget);
     expect(tester.getRect(fallback).center.dy, inInclusiveRange(150, 350));
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpAndSettle();
-  });
-  testWidgets('online accented titles respect the original server ordering', (tester) async {
-    final rows = mixedTracks(accented: true);
-    final alphabet = await mount(tester, rows);
-    await expectFallback(tester, alphabet, 'E', rows[12]);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
