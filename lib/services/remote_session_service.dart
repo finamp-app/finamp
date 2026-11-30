@@ -449,6 +449,8 @@ class RemoteSessionService {
     _activeSupportedCommands = null;
     _suppressAdoptUntil = DateTime.fromMillisecondsSinceEpoch(0);
     _seededVolumeLevel = null;
+    _pendingVolumeLevel = null;
+    _queuedVolumeLevel = null;
     _preConnectQueue = null;
     _connectedViaMigrate = false;
     _sessionStream.add(null);
@@ -613,6 +615,7 @@ class RemoteSessionService {
       "Remote update: position=$reportedTicks (effective=$_lastKnownPositionTicks) "
       "isPaused=${session.playState?.isPaused} item=${session.nowPlayingItem?.name}",
     );
+    _applyPendingVolume(session);
     _sessionStream.add(session);
 
     unawaited(_syncFromRemote(session));
@@ -1166,13 +1169,66 @@ class RemoteSessionService {
   }
 
   /// Sets the remote session's volume ([volume] is 0.0 - 1.0).
-  Future<void> setVolume(double volume) async {
+  Future<void> setVolume(double volume) {
     final level = (volume.clamp(0.0, 1.0) * 100).round();
     // Optimistically update the mirrored state so the slider doesn't snap back
     // while waiting for the next session update.
     _sessionStream.valueOrNull?.playState?.volumeLevel = level;
     _seededVolumeLevel = level;
-    await _sendGeneralCommand("SetVolume", arguments: {"Volume": level.toString()});
+    _pendingVolumeLevel = level;
+    _pendingVolumeUntil = DateTime.now().add(_volumeHoldDuration);
+    _queuedVolumeLevel = level;
+    return _flushVolume();
+  }
+
+  /// Latest volume level the user set that the remote hasn't confirmed yet.
+  /// Session updates still carrying an older level (in flight before the
+  /// command arrived, or reported before the remote applied it) would
+  /// otherwise make the slider and the system volume panel jump back, and a
+  /// held volume key would then step on from the stale level.
+  int? _pendingVolumeLevel;
+  DateTime _pendingVolumeUntil = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Caps how long [_pendingVolumeLevel] overrides reported levels, in case
+  /// the remote never reports exactly the requested level (e.g. it clamps).
+  static const _volumeHoldDuration = Duration(seconds: 3);
+
+  /// Level waiting to be sent while a SetVolume command is in flight.
+  int? _queuedVolumeLevel;
+  bool _volumeSendInFlight = false;
+
+  /// Sends volume commands one at a time, skipping levels superseded while
+  /// the previous command was in flight. Dragging the slider or holding a
+  /// volume key produces many levels per second; sent concurrently they can
+  /// reach the remote out of order and leave it at an older level.
+  Future<void> _flushVolume() async {
+    if (_volumeSendInFlight) return;
+    _volumeSendInFlight = true;
+    try {
+      while (_queuedVolumeLevel != null) {
+        final level = _queuedVolumeLevel!;
+        _queuedVolumeLevel = null;
+        await _sendGeneralCommand("SetVolume", arguments: {"Volume": level.toString()});
+        if (_pendingVolumeLevel != null) {
+          _pendingVolumeUntil = DateTime.now().add(_volumeHoldDuration);
+        }
+      }
+    } finally {
+      _volumeSendInFlight = false;
+    }
+  }
+
+  /// Keeps presenting the volume the user just set until the remote reports
+  /// it (or [_volumeHoldDuration] passes).
+  void _applyPendingVolume(SessionInfo session) {
+    final pending = _pendingVolumeLevel;
+    final playState = session.playState;
+    if (pending == null || playState == null) return;
+    if (playState.volumeLevel == pending || DateTime.now().isAfter(_pendingVolumeUntil)) {
+      _pendingVolumeLevel = null;
+    } else {
+      playState.volumeLevel = pending;
+    }
   }
 
   Future<void> _sendGeneralCommand(String name, {Map<String, String>? arguments}) async {

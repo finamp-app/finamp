@@ -682,9 +682,11 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
     return _volume.setInternalVolume(volume);
   }
 
-  /// Volume change per hardware volume key press while controlling a remote
-  /// session, in percent.
-  static const int _remoteVolumeKeyStep = 5;
+  /// Number of steps the system volume panel offers for a remote session's
+  /// volume: 20 steps of 5%, matching Finamp's own volume shortcuts. Android
+  /// otherwise reports its own step count (e.g. ~50) and the panel and
+  /// Finamp disagree about the level.
+  static const int _remoteVolumeSteps = 20;
 
   /// While controlling a remote session that reports a volume, tells Android
   /// the media session plays remotely, so the hardware volume keys (and the
@@ -698,8 +700,8 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
         ? LocalAndroidPlaybackInfo()
         : RemoteAndroidPlaybackInfo(
             volumeControlType: AndroidVolumeControlType.absolute,
-            maxVolume: 100,
-            volume: (remoteVolume * 100).round(),
+            maxVolume: _remoteVolumeSteps,
+            volume: (remoteVolume * _remoteVolumeSteps).round(),
           );
     if (androidPlaybackInfo.valueOrNull == info) return;
     androidPlaybackInfo.add(info);
@@ -709,8 +711,9 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
   Future<void> androidSetRemoteVolume(int volumeIndex) async {
     final remote = _remoteSession;
     if (remote == null) return;
-    await remote.setVolume(volumeIndex / 100);
+    final update = remote.setVolume(volumeIndex / _remoteVolumeSteps);
     _updateAndroidPlaybackInfo();
+    await update;
   }
 
   @override
@@ -718,9 +721,13 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
     final remote = _remoteSession;
     final current = remote?.remoteVolume;
     if (remote == null || current == null || direction == AndroidVolumeDirection.same) return;
-    final level = ((current * 100).round() + direction.index * _remoteVolumeKeyStep).clamp(0, 100);
-    await remote.setVolume(level / 100);
+    final step = ((current * _remoteVolumeSteps).round() + direction.index).clamp(0, _remoteVolumeSteps);
+    // Report the new level to the system right away: the OS auto-repeats a
+    // held key quickly, and each repeat must build on this step rather than
+    // on a level from before the command round-trip.
+    final update = remote.setVolume(step / _remoteVolumeSteps);
     _updateAndroidPlaybackInfo();
+    await update;
   }
 
   @override
