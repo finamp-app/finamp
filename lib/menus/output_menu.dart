@@ -268,10 +268,23 @@ class _OutputTargetListState extends State<OutputTargetList> {
   bool _stoppingRemote = false;
   StreamSubscription<SessionInfo?>? _remoteStateSubscription;
 
+  /// Server-pushed session lists while the menu is open, so devices that come
+  /// online (or go away) and what they're playing show up without reopening
+  /// the menu.
+  StreamSubscription<List<SessionInfo>>? _liveSessionsSubscription;
+
+  /// Set once a live session list arrived; a slower initial fetch must not
+  /// overwrite it with older data.
+  bool _haveLiveSessions = false;
+
+  /// This device's Jellyfin device id, to leave this device out of the list.
+  Future<String?>? _myDeviceId;
+
   @override
   void initState() {
     super.initState();
     _loadTargets();
+    _startLiveSessions();
     // Reload when the connected session changes (e.g. auto-disconnect while
     // the menu is open): the list content depends on remote state (native
     // routes are hidden while remote).
@@ -287,16 +300,43 @@ class _OutputTargetListState extends State<OutputTargetList> {
   @override
   void dispose() {
     _remoteStateSubscription?.cancel();
+    if (_liveSessionsSubscription != null) {
+      _liveSessionsSubscription!.cancel();
+      GetIt.instance<PlayOnService>().stopSessionUpdates();
+    }
     super.dispose();
   }
 
-  void _loadTargets() {
-    final generation = ++_loadGeneration;
-    _routes = null;
+  bool get _canListSessions {
+    final settings = FinampSettingsHelper.finampSettings;
+    return !settings.isOffline && settings.enablePlayon;
+  }
+
+  void _startLiveSessions() {
     // Controlling other devices needs the Play On websocket, so there's
     // nothing to list while offline or with Play On disabled.
-    final settings = FinampSettingsHelper.finampSettings;
-    _sessions = settings.isOffline || !settings.enablePlayon ? [] : null;
+    if (!_canListSessions) return;
+    _liveSessionsSubscription = GetIt.instance<PlayOnService>().startSessionUpdates().listen((sessions) async {
+      final List<SessionInfo> controllable;
+      try {
+        controllable = await _controllableSessions(sessions);
+      } catch (_) {
+        // Keep the current list; the next push retries.
+        _myDeviceId = null;
+        return;
+      }
+      if (!mounted) return;
+      _haveLiveSessions = true;
+      setState(() => _sessions = controllable);
+    });
+  }
+
+  /// Reloads the targets. Lists already shown stay on screen until the new
+  /// ones arrive, so a reload (e.g. once a connection is confirmed) doesn't
+  /// flash the menu back to a loading spinner.
+  void _loadTargets() {
+    final generation = ++_loadGeneration;
+    if (!_canListSessions) _sessions = [];
     unawaited(
       audioHandler
           .getRoutes() // empty off-Android
@@ -308,13 +348,40 @@ class _OutputTargetListState extends State<OutputTargetList> {
             if (mounted && generation == _loadGeneration) setState(() => _routes = []);
           }),
     );
-    if (_sessions == null) {
+    if (_canListSessions && !_haveLiveSessions) {
       unawaited(
         _loadSessions().then((sessions) {
-          if (mounted && generation == _loadGeneration) setState(() => _sessions = sessions);
+          if (mounted && generation == _loadGeneration && !_haveLiveSessions) setState(() => _sessions = sessions);
         }),
       );
     }
+  }
+
+  Future<List<SessionInfo>> _controllableSessions(List<SessionInfo> sessions) async {
+    _myDeviceId ??= jellyfin_api
+        .getDeviceInfo(deviceId: FinampSettingsHelper.finampSettings.deviceId)
+        .then((info) => info.id);
+    final myDeviceId = await _myDeviceId;
+    return sessions.where((s) => s.supportsRemoteControl && s.deviceId != myDeviceId).toList();
+  }
+
+  /// Orders the session list for display: the connected device (or the one
+  /// being connected to, so it moves as soon as it's tapped instead of
+  /// jumping once the connection is confirmed) comes first, the rest by
+  /// name. The server orders by last activity, which changes with every
+  /// progress report, so its order would reshuffle the live list constantly.
+  List<SessionInfo> _ordered(List<SessionInfo> sessions) {
+    final pinnedId =
+        _connectingToSessionId ?? (_remoteSessionService.isRemote ? _remoteSessionService.activeSessionId : null);
+    int rank(SessionInfo s) => s.id == pinnedId ? 0 : 1;
+    String key(SessionInfo s) => _sessionDisplayName(s).toLowerCase();
+    return [...sessions]..sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      if (byRank != 0) return byRank;
+      final byName = key(a).compareTo(key(b));
+      if (byName != 0) return byName;
+      return (a.id ?? "").compareTo(b.id ?? "");
+    });
   }
 
   /// Loads the remote sessions this device can control. A failure shouldn't
@@ -322,10 +389,7 @@ class _OutputTargetListState extends State<OutputTargetList> {
   /// an empty list.
   Future<List<SessionInfo>> _loadSessions() async {
     try {
-      final myDeviceId = (await jellyfin_api.getDeviceInfo(deviceId: FinampSettingsHelper.finampSettings.deviceId)).id;
-      return (await GetIt.instance<JellyfinApiHelper>().getSessions())
-          .where((s) => s.supportsRemoteControl && s.deviceId != myDeviceId)
-          .toList();
+      return await _controllableSessions(await GetIt.instance<JellyfinApiHelper>().getSessions());
     } catch (e) {
       GlobalSnackbar.message((context) => AppLocalizations.of(context)!.playOnDeviceListError(e.toString()));
       return [];
@@ -383,7 +447,7 @@ class _OutputTargetListState extends State<OutputTargetList> {
           child: Padding(padding: EdgeInsets.all(12.0), child: CircularProgressIndicator.adaptive()),
         )
       else
-        ...sessions.map((session) => _sessionTile(context, session)),
+        ..._ordered(sessions).map((session) => _sessionTile(context, session)),
       if (!FinampSettingsHelper.finampSettings.isOffline && !FinampSettingsHelper.finampSettings.enablePlayon)
         Padding(
           padding: const EdgeInsets.all(12.0),
@@ -602,8 +666,13 @@ class _OutputTargetListState extends State<OutputTargetList> {
     // device and play it here, without connecting to (controlling) it.
     Widget? trailing;
     if (isConnected) {
+      // Sized like the speaker icon it replaces, so it lines up with the
+      // other tiles' icons.
       trailing = IconButton(
         icon: const Icon(TablerIcons.player_stop_filled),
+        iconSize: 30.0,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 36.0, height: 36.0),
         color: Theme.of(context).colorScheme.error,
         tooltip: AppLocalizations.of(context)!.playOnStopAndDisconnect,
         onPressed: _stoppingRemote ? null : _stopAndDisconnect,
@@ -657,6 +726,9 @@ class _OutputTargetListState extends State<OutputTargetList> {
             ),
       icon: isConnected ? TablerIcons.device_speaker_filled : TablerIcons.device_speaker,
       trailing: trailing,
+      // Keep the separator the other tiles show, also when the speaker icon is
+      // replaced by actions.
+      divider: true,
       state: isConnected,
       onToggle: (bool currentState) async {
         // Already connected to this session: nothing to do. Disconnecting is

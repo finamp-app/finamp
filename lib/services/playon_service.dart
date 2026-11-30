@@ -67,9 +67,14 @@ class PlayOnService {
   bool retryActive = false;
 
   // Sessions updates pushed by the server (used by RemoteSessionService to
-  // monitor the remote session it controls).
+  // monitor the remote session it controls, and by the output menu to keep
+  // its device list live).
   final _sessionsStream = PublishSubject<List<SessionInfo>>();
-  bool _sessionUpdatesRequested = false;
+
+  /// Number of active [startSessionUpdates] callers; the server-side
+  /// subscription runs while this is above zero.
+  int _sessionUpdateSubscribers = 0;
+  bool get _sessionUpdatesRequested => _sessionUpdateSubscribers > 0;
 
   /// How often the server should push Sessions updates while subscribed
   /// (initial delay, interval), in milliseconds.
@@ -79,9 +84,11 @@ class PlayOnService {
   /// returns the resulting stream. The subscription survives reconnects
   /// ([_connectWebsocket] re-sends SessionsStart); if the socket is down, a
   /// connection attempt is started and the subscription is established once
-  /// it succeeds.
+  /// it succeeds. Every call must be balanced by one [stopSessionUpdates].
   Stream<List<SessionInfo>> startSessionUpdates() {
-    _sessionUpdatesRequested = true;
+    // The server keeps one subscription per connection; only the first
+    // subscriber starts it.
+    if (_sessionUpdateSubscribers++ > 0) return _sessionsStream.stream;
     switch (socketState) {
       case SocketState.connected:
         _playOnServiceLogger.info("Subscribing to Sessions updates over websocket");
@@ -120,10 +127,11 @@ class PlayOnService {
     }
   }
 
-  /// Stops the server-side Sessions subscription started by
-  /// [startSessionUpdates].
+  /// Releases one [startSessionUpdates] subscription, stopping the
+  /// server-side subscription once nobody needs it any more.
   void stopSessionUpdates() {
-    _sessionUpdatesRequested = false;
+    if (_sessionUpdateSubscribers == 0) return;
+    if (--_sessionUpdateSubscribers > 0) return;
     if (socketState == SocketState.connected) {
       _playOnServiceLogger.info("Unsubscribing from Sessions updates");
       _channel.sink.add('{"MessageType":"SessionsStop"}');
