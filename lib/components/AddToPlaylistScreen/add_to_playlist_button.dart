@@ -29,9 +29,8 @@ class AddToPlaylistButton extends ConsumerWidget {
     }
 
     bool isFav = ref.watch(isFavoriteProvider(item));
-    
-    IconData favoriteOrPlaylistIcon = 
-      ref.watch(finampSettingsProvider.preferAddingToFavoritesOverPlaylists)
+
+    IconData favoriteOrPlaylistIcon = ref.watch(finampSettingsProvider.preferAddingToFavoritesOverPlaylists)
         ? Icons.favorite_outline
         : TablerIcons.playlist_add;
 
@@ -71,7 +70,12 @@ class AddToPlaylistButton extends ConsumerWidget {
         },
         child: IconButton(
           tooltip: AppLocalizations.of(context)!.addToPlaylistTooltip,
-          icon: _PlaylistFavoriteIcon(itemId: item!.id, isFavorite: isFav, size: size ?? 24.0, icon: favoriteOrPlaylistIcon),
+          icon: _PlaylistFavoriteIcon(
+            itemId: item!.id,
+            isFavorite: isFav,
+            size: size ?? 24.0,
+            icon: favoriteOrPlaylistIcon,
+          ),
           color: color ?? IconTheme.of(context).color,
           disabledColor: (color ?? IconTheme.of(context).color)!.withValues(alpha: 0.3),
           visualDensity: visualDensity ?? VisualDensity.compact,
@@ -161,7 +165,7 @@ class _PlaylistFavoriteIconState extends State<_PlaylistFavoriteIcon> with Singl
 
   @override
   Widget build(BuildContext context) {
-      return AnimatedBuilder(
+    return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
         final morph = _morphCurve.transform(_controller.value);
