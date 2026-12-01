@@ -64,6 +64,65 @@ struct NowPlaying: Equatable {
     var coverColor: Color?
     // The short chips, in the order the user set Finamp's chips.
     var shortChips: [ShortChip] = []
+    // Finamp's fade-in and fade-out times (s, 0 when off), and the fade the phone is running, if any.
+    var fadeIn: Double = 0
+    var fadeOut: Double = 0
+    var fade: Fade?
+
+    // A fade as the phone sends it: its direction, the volume it started or turned at (0–1), and when (phone clock).
+    // `catchUp`: how far the ring was drawn from this fade when the watch took it (`catchUpFrom`); the gap closes
+    // evenly over `ConnectionPolicy.fadeCatchUp`, so a corrected fade never makes the ring jump.
+    struct Fade: Equatable {
+        var fadingIn: Bool
+        var from: Double
+        var at: Date
+        var catchUp: Double = 0
+        var catchUpFrom = Date.distantPast
+
+        // The same fade (start or turn) as `other`, whatever the catch-up.
+        func sameAs(_ other: Fade) -> Bool { fadingIn == other.fadingIn && from == other.from && at == other.at }
+
+        init(fadingIn: Bool, from: Double, at: Date) {
+            self.fadingIn = fadingIn
+            self.from = from
+            self.at = at
+        }
+
+        init?(_ value: Any?) {
+            guard let fade = value as? [String: Any], let direction = fade["direction"] as? String,
+                  let from = fade["from"] as? Double, let at = fade["at"] as? Double else { return nil }
+            fadingIn = direction == "in"
+            self.from = from
+            self.at = Date(timeIntervalSince1970: at)
+        }
+    }
+
+    // Pause shows while playing, except during a fade-out: the player still plays then, but has been paused, as
+    // Finamp's own button shows.
+    var showsPause: Bool { playing && fade?.fadingIn != false }
+
+    // The phone's fade volume at `date`, as Finamp steps it: straight from `from` over the fade time, not limited to
+    // 0–1 (past its end it keeps going); nil when no fade is running.
+    private func fadeProgress(at date: Date) -> Double? {
+        guard let fade else { return nil }
+        let time = fade.fadingIn ? fadeIn : fadeOut
+        guard time > 0 else { return nil }
+        let moved = date.timeIntervalSince(fade.at) / time
+        return fade.fadingIn ? fade.from + moved : fade.from - moved
+    }
+
+    // Where the phone's fade is at `date`, held at 0 or 1 past its end; nil when no fade is running.
+    func fadeProgressClamped(at date: Date) -> Double? { fadeProgress(at: date).map { min(max($0, 0), 1) } }
+
+    // Where the ring is drawn at `date`: the phone's fade plus what's left of the catch-up (`Fade.catchUp`), so it
+    // stays while it catches up even when the phone's fade has just ended; nil once both are done.
+    func drawnFadeLevel(at date: Date) -> Double? {
+        guard let fade, let progress = fadeProgress(at: date) else { return nil }
+        let left = max(0, 1 - date.timeIntervalSince(fade.catchUpFrom) / ConnectionPolicy.fadeCatchUp)
+        if !(progress > 0 && progress < 1) && left == 0 { return nil }
+        let level = min(max(progress, 0), 1) + fade.catchUp * left
+        return level > 0 && level < 1 ? level : nil
+    }
 
     // The playing track as a library item, for its cover and its heart.
     var trackItem: LibraryItem { LibraryItem(id: id, name: title, subtitle: "", artworkKey: artworkKey, blurHash: blurHash) }
@@ -84,7 +143,9 @@ final class NowPlayingStore {
     // The phone's time on the newest state taken. Pushes, the stored context and the complication's updates can arrive
     // out of order, and an older state would move playback back; the watch's own instant updates don't count here.
     @ObservationIgnored private var phoneTime: Double = 0
-
+    // The Finamp launch and count of the newest now playing taken (`update(from:)`).
+    @ObservationIgnored private var phoneSession: String?
+    @ObservationIgnored private var phoneRev = 0
     // Optimistic; the phone's answer is authoritative.
     func toggleFavorite() {
         let id = nowPlaying.id
@@ -102,14 +163,82 @@ final class NowPlayingStore {
         }
     }
 
+    // The newest press of the play button here, until the phone shows it applied (its now playing echoes the press,
+    // `watchPress`): until then the play state and fade shown are the press's, whatever older updates say.
+    @ObservationIgnored private var pendingPress: Int?
+    // Now playing as the phone last sent it, before the watch's own press was kept over it: what shows again when a
+    // press is refused or given up.
+    @ObservationIgnored private var lastFromPhone: NowPlaying?
+
+    // The play button: the watch shows the result at once, including the fade Finamp will run (it knows Finamp's fade
+    // times): a press starts the fade, or turns a running one round where it is, as Finamp turns the volume. The press
+    // goes to the phone as the state chosen (`PhoneConnection.wantPlaying`); phone updates correct it once they show
+    // it (`update(from:)`).
+    func togglePlayback() {
+        let now = Date()
+        nowPlaying.position = nowPlaying.position(at: now)
+        nowPlaying.updatedAt = now
+        let pause = nowPlaying.showsPause
+        if (pause ? nowPlaying.fadeOut : nowPlaying.fadeIn) > 0 {
+            // The music sounds through a fade-out too, and only stops at its end.
+            // Turned from where the ring is drawn.
+            let level = nowPlaying.drawnFadeLevel(at: now) ?? (pause ? 1 : 0)
+            nowPlaying.fade = NowPlaying.Fade(fadingIn: !pause, from: level, at: now)
+            nowPlaying.playing = true
+            nowPlaying.advancing = true
+        } else {
+            nowPlaying.fade = nil
+            nowPlaying.playing = !pause
+            nowPlaying.advancing = !pause
+        }
+        pendingPress = PhoneConnection.shared.wantPlaying(!pause, for: nowPlaying.queueEntryID)
+    }
+
+    // The phone's answer to a press: its now playing is taken like any update (it echoes the press, which settles it,
+    // refused or not). If it isn't taken (older than one already taken) or has no echo (no track), the press settles
+    // on the newest state taken from the phone.
+    func pressAnswered(_ seq: Int, state: [String: Any]?) {
+        if let state { update(from: state) }
+        if seq == pendingPress { settleOnPhone() }
+    }
+
+    // The press couldn't reach the phone: the phone's newest state shows again, then a fresh one is asked for.
+    func pressGaveUp() {
+        settleOnPhone()
+        Task { try? await PhoneConnection.shared.refreshNowPlaying() }
+    }
+
+    // Ends the press: the play state and fade the phone last sent replace the press's, the ring catching up as usual.
+    private func settleOnPhone() {
+        pendingPress = nil
+        guard let phone = lastFromPhone, phone.queueEntryID == nowPlaying.queueEntryID else { return }
+        let shown = nowPlaying
+        nowPlaying.playing = phone.playing
+        nowPlaying.advancing = phone.advancing
+        nowPlaying.position = phone.position
+        nowPlaying.updatedAt = phone.updatedAt
+        nowPlaying.fade = phone.fade
+        takePhoneFade(previous: shown)
+    }
+
     func update(from state: [String: Any]) {
-        if let time = state["updatedAt"] as? Double {
+        // Within one Finamp launch by its count; across launches (or from a phone without it) by the phone's time.
+        let time = state["updatedAt"] as? Double
+        if let session = state["phoneSession"] as? String, let rev = state["rev"] as? Int, session == phoneSession {
+            if rev <= phoneRev {
+                WatchLog.fine("older now playing dropped (rev \(rev), newest \(phoneRev))")
+                return
+            }
+            phoneRev = rev
+        } else if let time {
             if time < phoneTime {
                 WatchLog.fine("older now playing dropped (\(String(format: "%.1f", phoneTime - time)) s)")
                 return
             }
-            phoneTime = time
+            phoneSession = state["phoneSession"] as? String
+            phoneRev = state["rev"] as? Int ?? 0
         }
+        if let time { phoneTime = max(phoneTime, time) }
         receivedAt = .now
         let previous = nowPlaying
         let short = state["shortFeatures"] as? [[String: Any]] ?? []
@@ -148,8 +277,16 @@ final class NowPlayingStore {
             },
             queueEntryIDs: state["queueEntryIds"] as? [String] ?? [],
             coverColor: (state["coverColor"] as? NSNumber).map { Color(argb: $0.intValue) },
-            shortChips: short.compactMap(ShortChip.init)
+            shortChips: short.compactMap(ShortChip.init),
+            fadeIn: state["fadeIn"] as? Double ?? 0,
+            fadeOut: state["fadeOut"] as? Double ?? 0,
+            fade: NowPlaying.Fade(state["fade"])
         )
+        lastFromPhone = nowPlaying
+        let echo = state["watchPress"] as? [String: Any]
+        reconcilePlayback(previous, echoed: (echo?["launch"] as? Double).flatMap { launch in
+            (echo?["seq"] as? Int).map { (launch, $0) }
+        })
         // For the log: how far the watch's own estimate was off when the phone's position arrived (same track).
         if previous.hasTrack, previous.id == nowPlaying.id, previous.advancing {
             let drift = nowPlaying.position - previous.position(at: nowPlaying.updatedAt)
@@ -157,6 +294,55 @@ final class NowPlayingStore {
         }
         if nowPlaying.hasTrack, let favorite = state["favorite"] as? Bool {
             FavoriteOverrides.shared.phoneReported(nowPlaying.id, favorite)
+        }
+    }
+}
+
+extension NowPlayingStore {
+    // After a phone update: the play state and fade the watch shows from its own press stay until an update echoes
+    // that press as settled (`watchPress`), its answer settles it (`pressAnswered`), or the track changes; then the
+    // phone's are taken (`takePhoneFade`).
+    fileprivate func reconcilePlayback(_ previous: NowPlaying, echoed: (launch: Double, seq: Int)?) {
+        if let pending = pendingPress {
+            // Another track: the press was for the one before, and its state doesn't carry over.
+            guard previous.queueEntryID == nowPlaying.queueEntryID else {
+                pendingPress = nil
+                return
+            }
+            let applied = echoed.map { $0.launch == PhoneConnection.shared.playLaunch && $0.seq >= pending } ?? false
+            // Until then the press's state stays whole: its playing, its fade, and its own position anchor. The
+            // phone's position with the press's "advancing" would count on from a position the phone has stopped
+            // (a pause pressed here ran the watch's time a second ahead, 1 Dec 2026).
+            guard applied else {
+                nowPlaying.playing = previous.playing
+                nowPlaying.advancing = previous.advancing
+                nowPlaying.fade = previous.fade
+                nowPlaying.position = previous.position
+                nowPlaying.updatedAt = previous.updatedAt
+                return
+            }
+            pendingPress = nil
+        }
+        takePhoneFade(previous: previous)
+    }
+
+    // The phone's fade replaces the drawn one: the same fade as drawn stays as it is (its catch-up running on); a new
+    // or corrected one starts from where the ring is drawn (or from its end, when none is) and catches up with the
+    // phone's over `ConnectionPolicy.fadeCatchUp`, both worked out for now from when each started; a turn turns from
+    // the drawn point.
+    private func takePhoneFade(previous: NowPlaying) {
+        guard previous.queueEntryID == nowPlaying.queueEntryID, let phones = nowPlaying.fade else { return }
+        if let mine = previous.fade, mine.sameAs(phones) {
+            nowPlaying.fade = mine
+            return
+        }
+        let now = Date()
+        // No ring drawn is a ring at its end: full while playing, empty while paused; it catches up from there too, so
+        // a fade begun elsewhere (the phone, AirPods) grows or empties into place rather than appearing half-way.
+        let shown = previous.drawnFadeLevel(at: now) ?? (previous.showsPause ? 1 : 0)
+        if let phone = nowPlaying.fadeProgressClamped(at: now) {
+            nowPlaying.fade?.catchUp = shown - phone
+            nowPlaying.fade?.catchUpFrom = now
         }
     }
 }
@@ -185,6 +371,8 @@ struct PlaybackPage: View {
     // The cover shade's middle (`PlaybackLayout.coverShadeStops`): the bottom of the title's line on the screen. The
     // shade takes no part in the layout, so this can't loop.
     @State private var shadeMiddle: CGFloat = 0.5
+    // Finamp's "Use High Contrast Colors": the darker cover shade.
+    private var highContrast: Bool { PhoneSettings.shared.highContrast ?? false }
     @State private var showVolume = false
     @State private var hideVolume: Task<Void, Never>?
 
@@ -362,23 +550,8 @@ struct PlaybackPage: View {
     @ViewBuilder
     private var background: some View {
         if let artwork = shownArtwork {
-            // An overlay clips the square cover without widening the page on taller screens.
-            Color.clear
-                .overlay {
-                    Image(uiImage: artwork)
-                        .resizable()
-                        .scaledToFill()
-                }
-                .clipped()
+            ShadedCover(artwork: artwork, shadeMiddle: shadeMiddle, highContrast: highContrast)
                 .ignoresSafeArea()
-                .overlay {
-                    LinearGradient(
-                        stops: PlaybackLayout.coverShadeStops(middle: shadeMiddle),
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea()
-                }
         } else {
             // Always dark: this page's text is white
             LinearGradient(
@@ -409,14 +582,19 @@ struct PlaybackPage: View {
     private func seek(toFraction fraction: Double) {
         let target = fraction * nowPlaying.duration
         let before = store.nowPlaying
+        let seekedAt = Date()
         store.nowPlaying.position = target
-        store.nowPlaying.updatedAt = .now
+        store.nowPlaying.updatedAt = seekedAt
         scrub = nil
         Task {
             do {
                 try await PhoneConnection.shared.seek(to: target, in: before.queueEntryID)
             } catch {
-                if store.nowPlaying.queueEntryID == before.queueEntryID { store.nowPlaying = before }
+                // Only the position goes back, and only if nothing newer moved it (a press or a phone update keeps).
+                if store.nowPlaying.queueEntryID == before.queueEntryID, store.nowPlaying.updatedAt == seekedAt {
+                    store.nowPlaying.position = before.position
+                    store.nowPlaying.updatedAt = before.updatedAt
+                }
                 PhoneMessage.show(error)
             }
         }
@@ -440,7 +618,7 @@ struct PlaybackPage: View {
     private var heartButton: some View {
         FavoriteHeart(filled: nowPlaying.favorite, size: heartSize)
             .foregroundStyle(controlTint)
-            .iconTapArea(heartSize)
+            .touchMargin()
             .trackHeart(nowPlaying.trackItem) { store.toggleFavorite() }
             .accessibilityLabel(FavoriteHeart.label(nowPlaying.favorite))
     }
@@ -486,18 +664,17 @@ struct PlaybackPage: View {
                 TimelineView(.periodic(from: .now, by: isActive ? 1 : 60)) { context in
                     // While dragging, the times show where the release will seek to, as in Finamp.
                     let position = scrub.map { $0 * nowPlaying.duration } ?? nowPlaying.position(at: context.date)
-                    let canSeek = nowPlaying.hasTrack && nowPlaying.duration > 0
-                    VStack(spacing: PlaybackLayout.barToTimes) {
-                        ProgressLine(
-                            fraction: nowPlaying.duration > 0 ? position / nowPlaying.duration : 0,
-                            dragging: scrub != nil,
-                            onScrub: canSeek ? { scrub = $0 } : nil,
-                            onSeek: canSeek ? { seek(toFraction: $0) } : nil,
-                            tint: controlTint
-                        )
-                        // A new track ends a drag begun on the one before, so its release can't seek the new one.
-                        .id(nowPlaying.queueEntryID)
-                        .onChange(of: nowPlaying.queueEntryID) { scrub = nil }
+                    // Finamp's "Allow Seeking on Media Notification" off: the bar only shows the position.
+                    let allowSeeking = PhoneSettings.shared.allowSeeking ?? true
+                    let canSeek = allowSeeking && nowPlaying.hasTrack && nowPlaying.duration > 0
+                    ProgressLine(
+                        fraction: nowPlaying.duration > 0 ? position / nowPlaying.duration : 0,
+                        dragging: scrub != nil,
+                        onScrub: canSeek ? { scrub = $0 } : nil,
+                        onSeek: canSeek ? { seek(toFraction: $0) } : nil,
+                        tint: controlTint,
+                        showsDot: allowSeeking
+                    ) {
                         HStack {
                             // As Finamp's player (`progress_slider.dart`): both rounded to the second, then subtracted.
                             Text(FinampFormat.duration(position.rounded(), padded: false))
@@ -507,6 +684,9 @@ struct PlaybackPage: View {
                         .font(.system(size: smallSize).monospacedDigit())
                         .foregroundStyle(.white.opacity(PlaybackLayout.textOpacity))
                     }
+                    // A new track ends a drag begun on the one before, so its release can't seek the new one.
+                    .id(nowPlaying.queueEntryID)
+                    .onChange(of: nowPlaying.queueEntryID) { scrub = nil }
                 }
             }
 
@@ -517,23 +697,9 @@ struct PlaybackPage: View {
                 transportButton("tabler-player-skip-back", label: "Previous", action: "previous")
                 Spacer(minLength: 0).frame(maxWidth: PlaybackLayout.transportGapMax)
                 Button {
-                    // Preserve position while updating optimistically; restore state if the request fails.
-                    let before = store.nowPlaying
-                    let now = Date()
-                    store.nowPlaying.position = nowPlaying.position(at: now)
-                    store.nowPlaying.updatedAt = now
-                    store.nowPlaying.playing.toggle()
-                    store.nowPlaying.advancing = store.nowPlaying.playing
-                    Task {
-                        do {
-                            try await PhoneConnection.shared.control("playPause")
-                        } catch {
-                            if store.nowPlaying.id == before.id { store.nowPlaying = before }
-                            PhoneMessage.show(error)
-                        }
-                    }
+                    store.togglePlayback()
                 } label: {
-                    Image(nowPlaying.playing ? "tabler-player-pause" : "tabler-player-play")
+                    Image(nowPlaying.showsPause ? "tabler-player-pause" : "tabler-player-play")
                         .icon(PlaybackLayout.playIconSize)
                         .foregroundStyle(controlTint)
                         .frame(width: PlaybackLayout.playSize, height: PlaybackLayout.playSize)
@@ -541,14 +707,19 @@ struct PlaybackPage: View {
                             controlTint.opacity(PlaybackLayout.playFillOpacity),
                             in: RoundedRectangle(cornerRadius: PlaybackLayout.playCornerRadius, style: .continuous)
                         )
+                        .overlay { FadeRing(nowPlaying: nowPlaying, tint: controlTint) }
+                        .touchMargin()
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(nowPlaying.playing ? String(localized: "Pause") : String(localized: "Play"))
+                .accessibilityLabel(nowPlaying.showsPause ? String(localized: "Pause") : String(localized: "Play"))
                 Spacer(minLength: 0).frame(maxWidth: PlaybackLayout.transportGapMax)
                 transportButton("tabler-player-skip-forward", label: "Next", action: "next")
                 Spacer(minLength: 0)
             }
         }
+        // Text and gaps between the controls open the album, as the rest of the page does, rather than watchOS handing
+        // them to the nearest control.
+        .touchOwner { openAlbum() }
     }
 
     // Finamp's feature chips have no background: light text, spaced as Finamp's chip padding and spacing add up.
@@ -643,9 +814,9 @@ struct PlaybackPage: View {
             Image(image)
                 .icon(PlaybackLayout.skipIconSize)
                 .foregroundStyle(controlTint)
+                .touchMargin()
                 .frame(maxWidth: PlaybackLayout.skipMaxWidth)
                 .frame(height: PlaybackLayout.playSize)
-                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -670,6 +841,9 @@ struct PlaybackPage: View {
                                 textColor: .white.opacity(PlaybackLayout.chipTextOpacity),
                                 background: .white.opacity(PlaybackLayout.chipFillOpacity)
                             )
+                            .background { ChipCoverBlur(artwork: shownArtwork, shadeMiddle: shadeMiddle, highContrast: highContrast) }
+                            .clipShape(RoundedRectangle(cornerRadius: ArtistChips.cornerRadius))
+                            .touchMargin()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Artist \(artist.name)")
@@ -679,6 +853,59 @@ struct PlaybackPage: View {
         }
     }
 
+}
+
+// Playback's cover under its shade (`PlaybackLayout.coverShadeStops`): the page's background, and the blurred copy
+// behind each artist chip (`ChipCoverBlur`). An overlay clips the square cover without widening the page on taller
+// screens.
+struct ShadedCover: View {
+    let artwork: UIImage
+    let shadeMiddle: CGFloat
+    let highContrast: Bool
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                Image(uiImage: artwork)
+                    .resizable()
+                    .scaledToFill()
+            }
+            .clipped()
+            .overlay {
+                LinearGradient(
+                    stops: PlaybackLayout.coverShadeStops(middle: shadeMiddle, highContrast: highContrast),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+    }
+}
+
+// Behind an artist chip on Playback: the shaded cover blurred (`PlaybackLayout.chipCoverBlur`), screen-sized and placed
+// where the page's cover is, cut to the chip, so the chip's white reads over a calm patch of the cover rather than its
+// detail. Each chip draws its own, so it follows a scrolling line. The cover fills the screen, so the copy is placed
+// from the screen's origin; the cover's own measured frame can't be used (it's reported without the safe-area
+// expansion, 30 Nov 2026). While the page slides to another tab the copy lags behind the slide; at rest it lines up.
+struct ChipCoverBlur: View {
+    let artwork: UIImage?
+    let shadeMiddle: CGFloat
+    let highContrast: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let artwork {
+                let chip = proxy.frame(in: .global)
+                ShadedCover(artwork: artwork, shadeMiddle: shadeMiddle, highContrast: highContrast)
+                    .frame(width: Margins.screenSize.width, height: Margins.screenSize.height)
+                    // Not `opaque: true`: that draws the patch black.
+                    .blur(radius: PlaybackLayout.chipCoverBlur)
+                    .offset(x: -chip.minX, y: -chip.minY)
+            }
+        }
+        // A drawing only: clipping doesn't limit where a view takes taps, and without this the chip's button took
+        // taps on the whole screen, so a tap on the cover no longer opened the album.
+        .allowsHitTesting(false)
+    }
 }
 
 struct QueueView: View {
@@ -794,6 +1021,7 @@ private struct QueueHeader: View {
                     .frame(maxWidth: .infinity)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
+                .touchOwner()
             }
             ButtonStrip {
                 LabeledIconButton(title: orderTitle, systemImage: orderIcon, tint: orderTint, titleLines: 2) {
@@ -911,6 +1139,7 @@ struct OutputSheet: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, OutputLayout.buttonPadding)
                     .background(Color.finampBlue, in: Capsule())
+                    .touchMargin()
             }
             .buttonStyle(.plain)
             // Not a list: watchOS's margin, in line with the top buttons.
@@ -1095,51 +1324,73 @@ private struct PhoneVolumeCrown: ViewModifier {
     }
 }
 
-struct ProgressLine: View {
+// The bar and what sits under it (the times) as one block, and the block is the touch area: as tall as the layout makes
+// them on each watch and Text Size, plus `TouchMargin.controls`; the touch owner around it (`controlsStack`) takes the
+// rest.
+struct ProgressLine<Below: View>: View {
     let fraction: Double
-    // Dragging or tapping the bar scrubs, releasing seeks; nil keeps it display-only.
+    // As Apple's bars: a drag that starts anywhere on the block moves the position by how far the finger goes (no jump
+    // to the finger), and releasing it seeks; a tap only shows the touch. nil keeps it display-only.
     var dragging = false
-    var onScrub: ((Double) -> Void)? = nil
+    // The drag's target while it's shown (nil when the preview ends: a release, a tap, a cancelled touch).
+    var onScrub: ((Double?) -> Void)? = nil
     var onSeek: ((Double) -> Void)? = nil
     // The played part and the dot; the rest at 30%, as Finamp's slider (its inactive track is 35% of the same colour).
     var tint: Color = .white
-    // The release reports a location up to 20 pt from the last drag point, so seek where the dot was last shown.
+    // No dot where the bar can't seek at all (Finamp's "Allow Seeking on Media Notification" off).
+    var showsDot = true
+    @ViewBuilder let below: Below
+    // A finger is on the block (a tap too): the line thickens and the dot grows. The system clears it when the touch
+    // ends or is cancelled.
+    @GestureState private var touched = false
+    // This touch: the fraction it started at, and whether it moved `progressDragStart` (a drag) or not (a tap).
+    @State private var start: Double?
+    @State private var isDrag = false
+    // The drag's last shown target, sought on release (the release reports a location up to 20 pt from it).
     @State private var lastScrub: Double?
+    // The block's width, read only to turn a drag into a fraction (never fed back into the layout); 0 until measured.
+    @State private var width: CGFloat = 0
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
+        VStack(spacing: PlaybackLayout.barToTimes) {
+            bar
+            below
+        }
+        // It ends with the times row: no margin below it.
+        .touchMargin([.top, .horizontal])
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .highPriorityGesture(drag, including: onSeek == nil ? .none : .all)
+        // A touch the system cancels never reaches `onEnded`: end it once `onEnded` has had its turn.
+        .onChange(of: touched) { _, isTouched in
+            guard !isTouched else { return }
+            Task { @MainActor in
+                await Task.yield()
+                if start != nil, !touched { finish(seek: false) }
+            }
+        }
+    }
+
+    private var bar: some View {
         GeometryReader { geometry in
             // Whole screen pixels: a dot drawn between pixels is smoothed differently at each position and seems to
             // pulse.
             let pixel = { (points: CGFloat) in (points * displayScale).rounded() / displayScale }
-            let line = pixel(PlaybackLayout.progressLine)
+            let active = touched || dragging
+            let line = pixel(active ? PlaybackLayout.progressLineTouched : PlaybackLayout.progressLine)
             let dot = pixel(PlaybackLayout.progressDot)
             let x = pixel(geometry.size.width * min(max(fraction, 0), 1))
-            let at = { (location: CGPoint) in min(max(location.x / max(geometry.size.width, 1), 0), 1) }
             ZStack(alignment: .leading) {
                 Capsule().fill(tint.opacity(PlaybackLayout.progressRestOpacity)).frame(height: line)
                 Capsule().fill(tint).frame(width: x, height: line)
-                // Grows while dragging by scaling only, so the bar never shifts
-                Circle().fill(tint).frame(width: dot, height: dot).scaleEffect(dragging ? PlaybackLayout.progressDotDragScale : 1)
-                    .offset(x: x - dot / 2)
+                // Grows while touched by scaling only, so the bar never shifts
+                if showsDot {
+                    Circle().fill(tint).frame(width: dot, height: dot).scaleEffect(active ? PlaybackLayout.progressDotTouchedScale : 1)
+                        .offset(x: x - dot / 2)
+                }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
-            // A taller touch strip below the bar, without making the layout taller.
-            .padding(.bottom, PlaybackLayout.progressTouchBelow)
-            .contentShape(Rectangle())
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged {
-                        lastScrub = at($0.location)
-                        onScrub?(at($0.location))
-                    }
-                    .onEnded {
-                        onSeek?(lastScrub ?? at($0.location))
-                        lastScrub = nil
-                    },
-                including: onSeek == nil ? .none : .all
-            )
-            .padding(.bottom, -PlaybackLayout.progressTouchBelow)
+            .animation(.easeOut(duration: PlaybackLayout.progressTouchAnimation), value: active)
         }
         .frame(height: PlaybackLayout.progressHeight)
         .accessibilityElement()
@@ -1154,6 +1405,32 @@ struct ProgressLine: View {
             @unknown default: break
             }
         }
+    }
+
+    // Distance 0 so a touch shows at once; it becomes a drag only after `progressDragStart`, then follows the finger
+    // from where the touch started.
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($touched) { _, touched, _ in touched = true }
+            .onChanged { drag in
+                let start = self.start ?? fraction
+                self.start = start
+                guard width > 0, isDrag || abs(drag.translation.width) >= PlaybackLayout.progressDragStart else { return }
+                isDrag = true
+                let target = min(max(start + drag.translation.width / width, 0), 1)
+                lastScrub = target
+                onScrub?(target)
+            }
+            .onEnded { _ in finish(seek: true) }
+    }
+
+    // A drag's release seeks its last shown target; a tap or a cancelled touch seeks nothing. Either way the preview
+    // ends and the next touch starts fresh.
+    private func finish(seek: Bool) {
+        if seek, isDrag, let lastScrub { onSeek?(lastScrub) } else { onScrub?(nil) }
+        start = nil
+        isDrag = false
+        lastScrub = nil
     }
 }
 
@@ -1203,5 +1480,60 @@ struct Marquee<Content: View>: View {
                 }
             }
             .clipped()
+    }
+}
+
+// Finamp's fade ring (its player's `AudioFadeProgressVisualizerContainer`): while the phone fades the music in or out
+// for a play or pause, a line runs round the play button from the top, clockwise, as far as the fade has got, in the
+// button's colour at half strength; none with Reduce Motion, as on the phone.
+private struct FadeRing: View {
+    let nowPlaying: NowPlaying
+    let tint: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if nowPlaying.fade != nil, !reduceMotion {
+            TimelineView(.animation) { context in
+                if let level = nowPlaying.drawnFadeLevel(at: context.date) {
+                    FadeRingShape(cornerRadius: PlaybackLayout.playCornerRadius, lineWidth: PlaybackLayout.fadeRingWidth)
+                        .trim(from: 0, to: FadeRingShape.easeInOut(level))
+                        .stroke(tint.opacity(PlaybackLayout.fadeRingOpacity), lineWidth: PlaybackLayout.fadeRingWidth)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+// The button's outline, inside its edge, starting at the top centre and running clockwise (as Finamp's border).
+fileprivate struct FadeRingShape: Shape {
+    let cornerRadius: CGFloat
+    let lineWidth: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let edge = rect.insetBy(dx: lineWidth / 2, dy: lineWidth / 2)
+        let radius = max(cornerRadius - lineWidth / 2, 0)
+        let corners = [CGPoint(x: edge.maxX, y: edge.minY), CGPoint(x: edge.maxX, y: edge.maxY),
+                       CGPoint(x: edge.minX, y: edge.maxY), CGPoint(x: edge.minX, y: edge.minY)]
+        var path = Path()
+        path.move(to: CGPoint(x: edge.midX, y: edge.minY))
+        for (index, corner) in corners.enumerated() {
+            path.addArc(tangent1End: corner, tangent2End: corners[(index + 1) % 4], radius: radius)
+        }
+        path.closeSubpath()
+        return path
+    }
+
+    // Flutter's `Curves.easeInOut` (cubic 0.42, 0, 0.58, 1), the curve Finamp's border follows the fade with.
+    static func easeInOut(_ t: Double) -> Double {
+        var low = 0.0, high = 1.0
+        for _ in 0..<24 {
+            let s = (low + high) / 2
+            let x = 3 * (1 - s) * (1 - s) * s * 0.42 + 3 * (1 - s) * s * s * 0.58 + s * s * s
+            if x < t { low = s } else { high = s }
+        }
+        let s = (low + high) / 2
+        return 3 * (1 - s) * s * s + s * s * s
     }
 }

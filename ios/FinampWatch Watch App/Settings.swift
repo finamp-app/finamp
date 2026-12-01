@@ -41,10 +41,22 @@ struct SettingsView: View {
                     .foregroundStyle(Color.fgSecondary)
                 }
                 Section {
+                    phoneToggle("Allow Seeking", value: \.allowSeeking, name: "allowSeeking")
+                } footer: {
+                    Text("Finamp's \"Allow Seeking on Media Notification\" on your iPhone: changing it here changes it there. Off, the progress bar only shows the position.")
+                        .foregroundStyle(Color.fgSecondary)
+                }
+                Section {
                     Toggle("Accent Colors (Experimental)", isOn: $theme.accentColors)
                         .cardRow()
                 } footer: {
                     Text("Uses your accent color from Finamp, with matching backgrounds. Turn it off for the original look.")
+                        .foregroundStyle(Color.fgSecondary)
+                }
+                Section {
+                    phoneToggle("Use High Contrast Colors", value: \.highContrast, name: "highContrast")
+                } footer: {
+                    Text("This is Finamp's setting on your iPhone: changing it here changes it there. Playback darkens the cover more, and the colours taken from the cover stand out more.")
                         .foregroundStyle(Color.fgSecondary)
                 }
             }
@@ -78,6 +90,10 @@ struct SettingsView: View {
             if let settings = try? await PhoneConnection.shared.settings() {
                 phone.transcoding = settings.transcoding
                 phone.offline = settings.offline
+                // The phone pushes these on every change, so a pushed value is newer than this reply can be: the
+                // reply only fills in what hasn't arrived yet.
+                if phone.highContrast == nil { phone.highContrast = settings.highContrast }
+                if phone.allowSeeking == nil { phone.allowSeeking = settings.allowSeeking }
             }
         }
     }
@@ -93,14 +109,15 @@ struct SettingsView: View {
         .cardRow()
     }
 
-    // Optimistic update; reverts on failure.
+    // Optimistic update; on failure it goes back, unless a newer value (a push, another tap) arrived meanwhile. Only a
+    // reply that asks something sets the reload question, so one setting's answer can't close another's question.
     private func set(_ value: ReferenceWritableKeyPath<PhoneSettings, Bool?>, name: String, to enabled: Bool) async {
         let previous = phone[keyPath: value]
         phone[keyPath: value] = enabled
         do {
-            reload = try await PhoneConnection.shared.setSetting(name, enabled)
+            if let question = try await PhoneConnection.shared.setSetting(name, enabled) { reload = question }
         } catch {
-            phone[keyPath: value] = previous
+            if phone[keyPath: value] == enabled { phone[keyPath: value] = previous }
             PhoneMessage.show(error)
         }
     }
@@ -123,4 +140,8 @@ final class PhoneSettings {
     // Finamp's "prefer adding to favourites over playlists": a track's heart likes on a tap and opens the playlist menu
     // on a long press; off (Finamp's default), the other way round.
     var preferFavorites = false
+    // Finamp's "Use High Contrast Colors": Playback's darker cover shade.
+    var highContrast: Bool?
+    // Finamp's "Allow Seeking on Media Notification": off, Playback's bar can't seek (no dot, no touch).
+    var allowSeeking: Bool?
 }

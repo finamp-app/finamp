@@ -56,6 +56,9 @@ struct LauncherView: View {
                         FinampLogo()
                             .frame(height: geometry.size.height * 0.75)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            // 3 % below the centre, so it looks centred (the F's wide top bar; as the app
+                            // icon).
+                            .offset(y: geometry.size.height * 0.03)
                         if renderingMode == .fullColor {
                             Circle()
                                 .strokeBorder(Color(red: 0x3A / 255, green: 0x42 / 255, blue: 0x56 / 255),

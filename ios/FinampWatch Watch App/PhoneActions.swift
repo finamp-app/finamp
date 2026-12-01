@@ -185,11 +185,9 @@ struct PhoneDownloadButton: View {
         } label: {
             FinampIcon(systemName: icon, size: iconSize)
                 .foregroundStyle(Color.fgPrimary)
-                .padding(4)
-                .iconTapArea(iconSize + 8)
+                .touchMargin()
         }
         .buttonStyle(.plain)
-        .padding(-4)
         .accessibilityLabel(
             downloaded ? String(localized: "Delete from Device")
                 : locked ? String(localized: "Downloaded as part of another download")

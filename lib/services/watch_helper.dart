@@ -175,6 +175,9 @@ class WatchHandler {
             // The watch always names it; a seek that doesn't is dropped too (security review M-11).
             final entry = arguments['queueEntryId'];
             if (entry is! String || GetIt.instance<QueueService>().getCurrentTrack()?.id != entry) return false;
+            // Also dropped while seeking is off (Allow Seeking, which the watch follows): a drag begun before it was
+            // turned off, or on a watch that hasn't heard yet, mustn't seek.
+            if (!FinampSettingsHelper.finampSettings.showSeekControlsOnMediaNotification) return false;
             final seconds = (arguments['position'] as num).toDouble();
             await GetIt.instance<MusicPlayerBackgroundTask>().seek(
               Duration(milliseconds: max(0, (seconds * 1000).round())),
@@ -185,7 +188,12 @@ class WatchHandler {
             return true;
           case 'settings':
             final settings = FinampSettingsHelper.finampSettings;
-            return {'transcoding': settings.shouldTranscode, 'offline': settings.isOffline};
+            return {
+              'transcoding': settings.shouldTranscode,
+              'offline': settings.isOffline,
+              'highContrast': settings.useHighContrastColors,
+              'allowSeeking': settings.showSeekControlsOnMediaNotification,
+            };
           case 'setSetting':
             final name = arguments['name'] as String;
             final enabled = arguments['enabled'] as bool;
@@ -194,6 +202,12 @@ class WatchHandler {
                 FinampSetters.setShouldTranscode(enabled);
               case 'offline':
                 FinampSetters.setIsOffline(enabled);
+              case 'highContrast':
+                FinampSetters.setUseHighContrastColors(enabled);
+                return true;
+              case 'allowSeeking':
+                FinampSetters.setShowSeekControlsOnMediaNotification(enabled);
+                return true;
               default:
                 throw PlatformException(code: "unknown", message: "Unknown setting");
             }
@@ -240,6 +254,16 @@ class WatchHandler {
           case 'play':
             await _play(arguments);
             return true;
+          case 'setPlaying':
+            final playing = arguments['playing'] as bool;
+            final seq = arguments['seq'] as int;
+            final entry = arguments['queueEntryId'] as String?;
+            await _setPlaying(playing, (arguments['launch'] as num).toDouble(), seq, entry);
+            // The answer says whether Finamp is now heading where the press chose (it can refuse one, e.g. just after
+            // a skip, and the press is dropped if another track plays) and carries now playing as the press left it,
+            // so the watch needn't wait for the live updates, which go one at a time.
+            final sameTrack = entry == null || GetIt.instance<QueueService>().getCurrentTrack()?.id == entry;
+            return {'seq': seq, 'applied': sameTrack && _heading() == playing, 'state': _nowPlaying()};
           case 'artworks':
             return await _artworks(arguments);
           default:
@@ -299,6 +323,17 @@ class WatchHandler {
       // Queue edits (reorder, remove, add) change `queueEntryIds`, so the watch's queue sheet reloads.
       GetIt.instance<QueueService>().getQueueStream().listen((_) => _scheduleNowPlayingPush()).cancel,
       GetIt.instance<MusicPlayerBackgroundTask>().playbackState.listen((_) => _scheduleNowPlayingPush()).cancel,
+      // A fade starting, turning (a press during it) or ending goes to the watch; in between, the watch draws it from
+      // that alone (Finamp's fade is a straight line), so nothing is sent while it runs.
+      GetIt.instance<MusicPlayerBackgroundTask>().fadeState.listen((fade) {
+        if (fade.fadeDirection == _fadeDirection) return;
+        _fadeDirection = fade.fadeDirection;
+        _fadeFrom = fade.fadeVolume;
+        _fadeAt = DateTime.now().millisecondsSinceEpoch / 1000;
+        _scheduleNowPlayingPush();
+      }).cancel,
+      container.listen(finampSettingsProvider.audioFadeInDuration, (_, _) => _scheduleNowPlayingPush()).close,
+      container.listen(finampSettingsProvider.audioFadeOutDuration, (_, _) => _scheduleNowPlayingPush()).close,
       // Metadata arrives after the track; this also keeps the provider alive.
       container.listen(currentTrackMetadataProvider, (_, _) => _scheduleNowPlayingPush()).close,
       GetIt.instance<QueueService>().getLoopModeStream().listen((_) => _scheduleNowPlayingPush()).cancel,
@@ -319,6 +354,19 @@ class WatchHandler {
           .listen(
             finampSettingsProvider.preferAddingToFavoritesOverPlaylists,
             (_, prefer) => _pushIfChanged('preferFavorites', prefer),
+          )
+          .close,
+      container
+          .listen(finampSettingsProvider.useHighContrastColors, (_, high) {
+            _pushIfChanged('highContrast', high);
+            // The cover colours in now playing follow the setting (`_onBlack`): send them with it.
+            _scheduleNowPlayingPush();
+          })
+          .close,
+      container
+          .listen(
+            finampSettingsProvider.showSeekControlsOnMediaNotification,
+            (_, allow) => _pushIfChanged('allowSeeking', allow),
           )
           .close,
       // Address changes also fire user provider; only account change clears cache.
@@ -358,6 +406,8 @@ class WatchHandler {
     _pushIfChanged('volume', FinampSettingsHelper.finampSettings.currentVolume);
     _pushIfChanged('offline', FinampSettingsHelper.finampSettings.isOffline);
     _pushIfChanged('preferFavorites', FinampSettingsHelper.finampSettings.preferAddingToFavoritesOverPlaylists);
+    _pushIfChanged('highContrast', FinampSettingsHelper.finampSettings.useHighContrastColors);
+    _pushIfChanged('allowSeeking', FinampSettingsHelper.finampSettings.showSeekControlsOnMediaNotification);
     unawaited(_outputRoute().then((route) => _pushIfChanged('outputRoute', route)));
   }
 
@@ -394,6 +444,74 @@ class WatchHandler {
   static ProviderSubscription<ColorScheme>? _coverColorSubscription;
   static BaseItemId? _coverColorSubscriptionItem;
 
+  // Finamp's fade as now playing sends it: the direction of the fade running (none between fades), the volume it
+  // started or turned at, and when (phone clock, s). Taken when it starts, turns or ends.
+  static FadeDirection _fadeDirection = FadeDirection.none;
+  static double _fadeFrom = 0;
+  static double _fadeAt = 0;
+
+  // Every now playing built carries this Finamp launch and a number counting up, so the watch can put them in order
+  // whichever way they come (live update, the press answer, the stored context) and drop an older one; the number
+  // also tells two equal-looking states apart (playing, paused, playing again).
+  static final _stateSession = '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 30)}';
+  static int _stateRev = 0;
+
+
+  // The watch's newest play-button press received here (when that watch app was launched, and its number in that
+  // launch), and the newest one settled (applied, refused or dropped), which now playing echoes so the watch knows
+  // which of its presses an update already shows. `_pressSettling` ends when the newest received one has settled.
+  static double _watchPressLaunch = 0;
+  static int _watchPressSeq = 0;
+  static Map<String, Object>? _watchPressSettled;
+  static Future<void> _pressSettling = Future.value();
+
+  // Where Finamp is heading: playing, unless paused or fading out (as its own button shows).
+  static bool _heading() =>
+      GetIt.instance<MusicPlayerBackgroundTask>().playbackState.value.playing &&
+      GetIt.instance<MusicPlayerBackgroundTask>().fadeState.value.fadeDirection != FadeDirection.fadeOut;
+
+  // A press of the watch's play button, as the state it chose. Applied with Finamp's own toggle only when Finamp isn't
+  // already heading there, so a press sent twice changes nothing and a fade turns where it is. A press older than one
+  // already taken (an earlier number, or from an earlier launch of the watch app) is ignored.
+  //
+  // The phone follows the press: Finamp's fade loop can put back the direction a press during a fade turned (its next
+  // 50 ms step re-sends the state it read before the press), so while this is still the newest press and a fade runs
+  // the wrong way, the press is given again after each check, up to `_pressChecks` times. Without a fade running
+  // nothing is given again (the player's own playing flag can lag, and a second toggle would undo the first).
+  static const _pressChecks = 5;
+  static const _pressCheckAfter = Duration(milliseconds: 120);
+
+  //
+  // A press made for another track than the one playing (`entry`, its queue entry) is dropped, also between checks.
+  // The same press again (the watch re-sends it until answered) waits for the first one to settle, and is answered
+  // the same.
+  static Future<void> _setPlaying(bool playing, double launch, int seq, String? entry) {
+    if (launch == _watchPressLaunch && seq == _watchPressSeq) return _pressSettling;
+    if (launch < _watchPressLaunch || (launch == _watchPressLaunch && seq < _watchPressSeq)) return Future.value();
+    _watchPressLaunch = launch;
+    _watchPressSeq = seq;
+    return _pressSettling = _applyPress(playing, launch, seq, entry);
+  }
+
+  static Future<void> _applyPress(bool playing, double launch, int seq, String? entry) async {
+    final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
+    bool newest() => launch == _watchPressLaunch && seq == _watchPressSeq;
+    bool forThisTrack() => entry == null || GetIt.instance<QueueService>().getCurrentTrack()?.id == entry;
+    if (forThisTrack()) {
+      // As Finamp's own play buttons: play() completes only when playback stops again.
+      if (_heading() != playing) unawaited(audioHandler.togglePlayback());
+      for (var check = 0; check < _pressChecks; check++) {
+        await Future<void>.delayed(_pressCheckAfter);
+        if (!newest() || !forThisTrack()) break;
+        final fading = audioHandler.fadeState.value.fadeDirection;
+        if (fading == FadeDirection.none || (fading == FadeDirection.fadeIn) == playing) break;
+        unawaited(audioHandler.togglePlayback());
+      }
+    }
+    if (newest()) _watchPressSettled = {'launch': launch, 'seq': seq};
+    _scheduleNowPlayingPush();
+  }
+
   // Coalesce player events into one push 150 ms after the first. The watch's own timings, which this must stay well
   // under, are all in `ios/FinampWatch Watch App/ConnectionPolicy.swift`.
   static void _scheduleNowPlayingPush() {
@@ -406,11 +524,13 @@ class WatchHandler {
     final state = _nowPlaying();
     final last = _lastPushed;
     if (last != null) {
-      final unchanged = state.keys.every(
+      // Same keys too: a key gone (the fade ending) is a change.
+      final unchanged = state.length == last.length && state.keys.every(
         // Compare artist list contents as lists are rebuilt each time.
         (key) =>
             key == 'position' ||
             key == 'updatedAt' ||
+            key == 'rev' ||
             state[key] == last[key] ||
             const DeepCollectionEquality().equals(state[key], last[key]),
       );
@@ -443,6 +563,8 @@ class WatchHandler {
         'advancing': false,
         'position': 0.0,
         'updatedAt': now.millisecondsSinceEpoch / 1000,
+        'phoneSession': _stateSession,
+        'rev': ++_stateRev,
       };
     }
 
@@ -468,6 +590,8 @@ class WatchHandler {
       'duration': (current.item.duration ?? item.runTimeTicksDuration() ?? Duration.zero).inMilliseconds / 1000,
       'position': playbackState.position.inMilliseconds / 1000,
       'updatedAt': now.millisecondsSinceEpoch / 1000,
+      'phoneSession': _stateSession,
+      'rev': ++_stateRev,
       // The player's speed (Finamp's playback speed setting), so the watch advances the position at the same rate.
       'speed': playbackState.speed,
       'playing': playbackState.playing,
@@ -482,6 +606,12 @@ class WatchHandler {
       'upNext': _upNextCovers(),
       'queueEntryIds': [for (final track in _queueWindow()) track.id],
       'coverColor': _coverColor(item),
+      // Finamp's fade times (s, 0 when off) and the fade running, for the watch's ring round its play button.
+      'fadeIn': FinampSettingsHelper.finampSettings.audioFadeInDuration.inMilliseconds / 1000,
+      'fadeOut': FinampSettingsHelper.finampSettings.audioFadeOutDuration.inMilliseconds / 1000,
+      'watchPress': ?_watchPressSettled,
+      if (_fadeDirection != FadeDirection.none)
+        'fade': {'direction': _fadeDirection == FadeDirection.fadeIn ? 'in' : 'out', 'from': _fadeFrom, 'at': _fadeAt},
     });
   }
 
@@ -551,7 +681,10 @@ class WatchHandler {
     return _onBlack(_coverColorSubscription!.read().primary);
   }
 
-  static int _onBlack(Color color) => color.atContrast(5.5, const Color(0xFF000000), true).toARGB32();
+  // Finamp's own contrast targets (`theme_provider.dart`): 5.5:1, or 8:1 with "Use High Contrast Colors".
+  static int _onBlack(Color color) => color
+      .atContrast(FinampSettingsHelper.finampSettings.useHighContrastColors ? 8.0 : 5.5, const Color(0xFF000000), true)
+      .toARGB32();
 
   // The colour Finamp themes a track's menus with (`showThemedBottomSheet`): its cover's theme, waiting up to
   // [_menuColorWait] for a cover not analysed yet (grey until then).

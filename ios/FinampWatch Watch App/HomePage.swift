@@ -22,6 +22,8 @@ struct HomePage: View {
     // it too, so the real tiles take their place without a jump.
     private func tileGrid<Tiles: View>(@ViewBuilder _ tiles: () -> Tiles) -> some View {
         LazyVGrid(columns: Self.columns, spacing: HomeTiles.gap, content: tiles)
+            // The gaps between the tiles take no tile's tap.
+            .touchOwner()
             .widenToCardEdge()
             .padding(.top, HomeTiles.topPadding)
             .clearListRow()

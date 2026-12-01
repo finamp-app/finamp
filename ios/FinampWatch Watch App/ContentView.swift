@@ -162,10 +162,10 @@ struct PhoneActivityIndicator: View {
                     .accessibilityLabel("Couldn't reach your iPhone")
             case .reconnecting, .reconnected:
                 // One symbol view for both, so the iPhone turns into the tick. An iPhone fading in and out: the watch
-                // is trying to reach it (yalit, 27 Nov 2026, in place of the striped waves); a ticked circle: it did.
-                // Finamp's blue, as the waiting arrows.
+                // is trying to reach it (yalit, 27 Nov 2026, in place of the striped waves); a plain tick, as the first
+                // version's: it did (yalit, 1 Dec 2026). Finamp's blue, as the waiting arrows.
                 let done = activity.state == .reconnected
-                Image(systemName: done ? "checkmark.circle" : "iphone")
+                Image(systemName: done ? "checkmark" : "iphone")
                     .symbolEffect(.pulse, options: .repeating, isActive: !done && !reduceMotion)
                     .contentTransition(.symbolEffect(.replace))
                     .foregroundStyle(Color.jellyfinBlue)

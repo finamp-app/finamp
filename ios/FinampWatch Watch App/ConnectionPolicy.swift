@@ -28,8 +28,9 @@ enum ConnectionPolicy {
     static func patience(_ method: String) -> (wait: Patience, shown: Bool) {
         switch method {
         case "artworks", "nowPlaying", "favoritesCount": (.awake(.seconds(5)), false)
-        // `sendVolumes` waits and shows the status itself (`Volume`).
-        case "setVolume": (.awake(.zero), false)
+        // `sendVolumes` and `sendPlayIntents` wait and show the status themselves (`Volume`, `PlayIntent`; the latter
+        // passes its own time left, and isn't held back while the phone is slow, since a press is a state, not a toggle).
+        case "setVolume", "setPlaying": (.awake(.zero), false)
         // Playback opens the album page with what it has if this doesn't answer soon.
         case "item": (.awake(.seconds(5)), true)
         // Pages give up only when about 30 s have really passed.
@@ -78,7 +79,7 @@ enum ConnectionPolicy {
         static let showAfter: Duration = .seconds(1)
         // How long the orange sign stays, unless a request gets through first.
         static let failedFor: Duration = .seconds(4)
-        // How long the ticked circle stays once a phone that wasn't answering (`Health`) answers again: as long as the
+        // How long the tick stays once a phone that wasn't answering (`Health`) answers again: as long as the
         // orange sign, so it can be read at a glance.
         static let reconnectedFor: Duration = .seconds(4)
     }
@@ -108,8 +109,8 @@ enum ConnectionPolicy {
     // MARK: A connection that is in reach and answers nothing
 
     enum Health {
-        // The app on screen, the phone in reach, a request sent, and nothing at all received since (no answer, no
-        // live update, no context): after this long the watch asks the one thing the phone answers without its server
+        // The app on screen, the phone in reach, a request sent, and no answer since (a live update or a context
+        // doesn't count: it shows the phone reaches the watch, not that the watch's requests reach the phone): after this long the watch asks the one thing the phone answers without its server
         // (`nowPlaying`). No answer to that within `probeAnswer`, still in reach: the connection counts as not
         // answering. Answers take 0.1-0.7 s on the devices; a page waiting on a slow server can take longer, which is
         // why this basic request decides and not the page's own.
@@ -143,4 +144,26 @@ enum ConnectionPolicy {
         // Pushes are the normal path; with none for this long while Playback is on screen, it asks for now playing.
         static let refreshEvery: TimeInterval = 10
     }
+
+    // MARK: Play and pause from the watch (`PhoneConnection.sendPlayIntents`)
+
+    enum PlayIntent {
+        // A press is sent until the phone confirms it, for at most this long after the newest press; then the watch
+        // shows the phone's state again. Long enough for the slowest link seen (the simulators' relay: a reply 9 s late).
+        static let giveUpAfter: Duration = .seconds(12)
+        // One send waits this long for its answer (at most the time left) before it's sent again (the phone applies a
+        // press only once). Answers took up to 9 s through the simulators' relay; sending again sooner only adds to
+        // what's queued there.
+        static let answerWithin: Duration = .seconds(10)
+        static let retryAfterError: Duration = .seconds(1)
+    }
+
+    // MARK: The fade ring
+
+    // The watch runs Finamp's fade ring by itself from its own presses and takes every fade the phone sends (at its
+    // start, turn and end): the gap between where the ring is drawn and where the phone's fade is closes evenly over
+    // this many seconds instead of at once (game netcode's prediction and smoothed correction; Codex, 1 Dec 2026).
+    // Chosen by yalit on the watch over a time scaled to the gap and eased (1 Dec 2026). A fade the phone ends (no
+    // `fade` in its state) ends the ring at once.
+    static let fadeCatchUp: Double = 0.5
 }

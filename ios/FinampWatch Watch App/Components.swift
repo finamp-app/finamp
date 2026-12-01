@@ -1,7 +1,8 @@
 import SwiftUI
 
-// A page button in a `ButtonStrip`: an icon over its label, centred in its part of the strip; the whole part is its
-// tap area. The strip decides the label's size (`ButtonStrip`); the button only reports its full-size label width.
+// A page button in a `ButtonStrip`: an icon over its label, centred in its part of the strip. The icon and label take
+// the touches, plus `TouchMargin.controls`; the strip's touch owner takes the rest of the part. The strip decides the
+// label's size (`ButtonStrip`); the button only reports its full-size label width.
 struct LabeledIconButton: View {
     let title: LocalizedStringKey
     let systemImage: String
@@ -32,6 +33,7 @@ struct LabeledIconButton: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(titleLines)
             }
+            .touchMargin()
             .frame(maxWidth: .infinity)
             .background {
                 Text(title)
@@ -43,7 +45,6 @@ struct LabeledIconButton: View {
             }
             .preference(key: StripLabelsKey.self, value: StripLabels(widest: labelWidth, count: 1))
             .padding(.vertical, PageButtons.verticalPadding)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -184,7 +185,7 @@ struct PageTitleRow<Trailing: View>: View {
                 if let favorite {
                     let heart = FavoriteHeart(filled: favorite, size: heartSize)
                         .foregroundStyle(Color.fgPrimary)
-                        .iconTapArea(heartSize)
+                        .touchMargin()
                     Group {
                         if let heartTrack {
                             heart.trackHeart(heartTrack, like: onFavorite)
@@ -197,6 +198,8 @@ struct PageTitleRow<Trailing: View>: View {
                 trailing
             }
         }
+        // The rest of the row (beside the title, between and around the buttons) takes no button's tap.
+        .touchOwner()
     }
 }
 
@@ -215,13 +218,17 @@ struct StatLine: View {
     @ScaledMetric(relativeTo: .caption2) private var iconSize = PageHeader.statIconSize
 
     var body: some View {
+        // When the line is a button (`statTap`), its icon and text take the touches, not the blank rest of the line.
+        // No `touchMargin` here: its padding moves the `Marquee` (it shifted the favourites page by 8 pt).
         HStack(spacing: PageHeader.statIconToText) {
             FinampIcon(systemName: symbol, size: iconSize)
                 .foregroundStyle(Color.fgPrimary.opacity(PageHeader.statIconOpacity))
+                .contentShape(Rectangle())
             Marquee {
                 Text(text)
                     .font(.caption2)
                     .foregroundStyle(Color.fgPrimary)
+                    .contentShape(Rectangle())
             }
         }
     }

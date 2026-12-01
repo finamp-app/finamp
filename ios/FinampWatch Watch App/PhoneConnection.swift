@@ -181,6 +181,8 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         if let enabled = values["transcoding"] as? Bool { PhoneSettings.shared.transcoding = enabled }
         if let offline = values["offline"] as? Bool { PhoneSettings.shared.offline = offline }
         if let prefer = values["preferFavorites"] as? Bool { PhoneSettings.shared.preferFavorites = prefer }
+        if let high = values["highContrast"] as? Bool { PhoneSettings.shared.highContrast = high }
+        if let allow = values["allowSeeking"] as? Bool { PhoneSettings.shared.allowSeeking = allow }
         if let volume = values["volume"] as? Double { PhoneVolume.shared.pushed(volume) }
         if let airPlay = values["airPlay"] as? Bool { PhoneVolume.shared.airPlay = airPlay }
         if let route = values["outputRoute"] as? [String: Any] {
@@ -449,6 +451,10 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         WatchLog.warning("connection: in reach, but \(unanswered) requests in a row got no answer, for \(Int(-(unansweredSince ?? Date()).timeIntervalSinceNow)) s (last answer \(ago(lastAnswer)), last live update \(ago(lastLiveUpdate)), last context \(ago(lastContext)); \(Self.describe(session)))")
     }
 
+    // The phone answered one of the watch's requests. Only answers count: a live update or a context shows that the
+    // phone reaches the watch, not that the watch's requests reach the phone (29 Nov 2026, 18:06-18:08: the phone's
+    // updates kept arriving while every request from the watch timed out, and each one ended "not answering", so the
+    // recovery never got past its first restart and the app never closed itself).
     @MainActor private func noteAnswered() {
         if unanswered >= 3, let since = unansweredSince {
             WatchLog.info("connection: answers again after \(unanswered) unanswered requests in \(Int(-since.timeIntervalSinceNow)) s")
@@ -456,14 +462,22 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         unanswered = 0
         unansweredSince = nil
         lastAnswer = Date()
-        noteReceived()
+        silentSince = nil
+        answers += 1
+        guard notAnswering else { return }
+        notAnswering = false
+        PhoneActivity.shared.setNotAnswering(false)
+        WatchLog.info("connection: the iPhone answers again, after \(Int(-(notAnsweringSince ?? Date()).timeIntervalSinceNow)) s of not answering")
+        notAnsweringSince = nil
+        // Pages that failed meanwhile load again, as when the phone comes back in reach.
+        NotificationCenter.default.post(name: .phoneBecameReachable, object: nil)
     }
 
     // MARK: In reach, but not answering (`ConnectionPolicy.Health`)
 
-    // When the oldest request was sent since anything last arrived from the phone; nil while nothing is waiting.
+    // When the oldest request was sent since the phone last answered one; nil while nothing is waiting.
     @MainActor private var silentSince: ContinuousClock.Instant?
-    @MainActor private var received = 0
+    @MainActor private var answers = 0
     @MainActor private var notAnswering = false
     @MainActor private var notAnsweringSince: Date?
     @MainActor private var probing = false
@@ -478,21 +492,10 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         Task { @MainActor in
             try? await Task.sleep(for: ConnectionPolicy.Health.probeAfter)
             guard silentSince == since else { return }
-            await probe("nothing received for \((ContinuousClock.now - since).ms) ms")
+            // This timer is spent: the next request arms a fresh one, also when this check can't go out (off screen).
+            silentSince = nil
+            await probe("no answer for \((ContinuousClock.now - since).ms) ms")
         }
-    }
-
-    // Anything arrived from the phone: an answer, a live update, a context.
-    @MainActor private func noteReceived() {
-        silentSince = nil
-        received += 1
-        guard notAnswering else { return }
-        notAnswering = false
-        PhoneActivity.shared.setNotAnswering(false)
-        WatchLog.info("connection: the iPhone answers again, after \(Int(-(notAnsweringSince ?? Date()).timeIntervalSinceNow)) s of not answering")
-        notAnsweringSince = nil
-        // Pages that failed meanwhile load again, as when the phone comes back in reach.
-        NotificationCenter.default.post(name: .phoneBecameReachable, object: nil)
     }
 
     // Off screen or out of reach nothing is expected to arrive: that time doesn't count.
@@ -507,7 +510,7 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         guard !probing, scene == "active", session.activationState == .activated, session.isReachable else { return .notSent }
         probing = true
         defer { probing = false }
-        let before = received
+        let before = answers
         do {
             let reply = try await request(
                 "nowPlaying", [:], replyTimeout: ConnectionPolicy.Health.probeAnswer, quiet: true,
@@ -517,7 +520,7 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         } catch {
             // Only a basic request that went out and got nothing back counts.
             if case PhoneError.expired = error { return .notSent }
-            guard Self.outcome(of: error) == .connectionFailed, received == before, scene == "active", session.isReachable
+            guard Self.outcome(of: error) == .connectionFailed, answers == before, scene == "active", session.isReachable
             else { return .notSent }
             guard !notAnswering else {
                 unansweredChecks += 1
@@ -569,7 +572,7 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
     // Basic requests unanswered since the state began, whoever sent them.
     @MainActor private var unansweredChecks = 0
 
-    // Nothing brought the phone back: say so, and close. Anything arriving during the notice calls it off.
+    // Nothing brought the phone back: say so, and close. An answer arriving during the notice calls it off.
     @MainActor private func closeAsLastResort(_ unanswered: Int, attempts: Int) async {
         let notice = String(localized: "Couldn't reach your iPhone. Closing Finamp.")
         WatchLog.warning("connection: last resort: closing the app (not answering for \(Int(-(notAnsweringSince ?? Date()).timeIntervalSinceNow)) s, \(unanswered) basic requests unanswered, the session activated again \(attempts) times)")
@@ -636,6 +639,77 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         _ = try await request("control", ["action": action])
     }
 
+    // MARK: Play and pause from the watch's play button
+
+    // When this launch of the app started: its presses carry it, so the phone can tell them from an earlier launch's
+    // (an older one arriving late is ignored) and its echo of those isn't taken for one of these.
+    let playLaunch = Date().timeIntervalSince1970
+    // The newest press (counted per launch): the state it chose, the queue entry it was made for, and when.
+    private(set) var playSeq = 0
+    private var wantedPlaying: (playing: Bool, entry: String)?
+    private var wantedPlayingAt = ContinuousClock.now
+    private var playInFlight = false
+
+    // A press of the play button, as the state it chose (play or pause, not a toggle): sent until the phone confirms
+    // it, the newest only and one at a time, as the crown's volume. Quick presses can then neither get lost (a slow
+    // phone doesn't hold them back), pile up, nor undo each other (a toggle sent twice would). Returns its number.
+    // It carries the queue entry it was made for: the phone drops it if another one plays by the time it arrives.
+    func wantPlaying(_ playing: Bool, for entry: String) -> Int {
+        playSeq += 1
+        wantedPlaying = (playing, entry)
+        wantedPlayingAt = .now
+        if !playInFlight {
+            playInFlight = true
+            Task {
+                await sendPlayIntents()
+                playInFlight = false
+            }
+        }
+        return playSeq
+    }
+
+    private func sendPlayIntents() async {
+        // The status shows from the first failure until a press gets through or is given up.
+        var failing: Int?
+        defer { if let failing { PhoneActivity.shared.end(failing, .connectionFailed) } }
+        while let (playing, entry) = wantedPlaying {
+            let seq = playSeq
+            let deadline = wantedPlayingAt + ConnectionPolicy.PlayIntent.giveUpAfter
+            // Made for a track that's no longer playing: dropped (the watch already shows the new one's state).
+            guard NowPlayingStore.shared.nowPlaying.queueEntryID == entry else {
+                wantedPlaying = nil
+                return
+            }
+            guard ContinuousClock.now < deadline else {
+                WatchLog.warning("setPlaying: gave up, \(ConnectionPolicy.PlayIntent.giveUpAfter) after the newest press")
+                wantedPlaying = nil
+                NowPlayingStore.shared.pressGaveUp()
+                return
+            }
+            do {
+                // No press is handed over or waited for past the give-up: the time left bounds both (by the clock, so
+                // a watch that slept doesn't send an old press), and it isn't held back while the phone is slow.
+                let left = deadline - .now
+                let args: [String: Any] = ["playing": playing, "seq": seq, "launch": playLaunch, "queueEntryId": entry]
+                let reply = try await request("setPlaying", args, replyTimeout: min(ConnectionPolicy.PlayIntent.answerWithin, left),
+                                              patience: .clock(left), holdBack: false)
+                // Only a full answer to this press counts; anything else is sent again.
+                guard let answer = reply["result"] as? [String: Any], answer["seq"] as? Int == seq else {
+                    throw PhoneError.unexpectedReply
+                }
+                NowPlayingStore.shared.pressAnswered(seq, state: answer["state"] as? [String: Any])
+                if let token = failing { PhoneActivity.shared.end(token, .answered); failing = nil }
+                if playSeq == seq { wantedPlaying = nil }
+            } catch {
+                if failing == nil { failing = PhoneActivity.shared.begin() }
+                // A newer press goes at once; the same one again after a pause (the phone applies it only once).
+                if playSeq == seq, ContinuousClock.now + ConnectionPolicy.PlayIntent.retryAfterError < deadline {
+                    try? await Task.sleep(for: ConnectionPolicy.PlayIntent.retryAfterError)
+                }
+            }
+        }
+    }
+
     // The phone drops it if `queueEntry` is no longer playing.
     func seek(to position: Double, in queueEntry: String) async throws {
         _ = try await request("seek", ["position": position, "queueEntryId": queueEntry])
@@ -682,11 +756,13 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
         try await request("showOutputPicker", [:])["result"] as? String == "shown"
     }
 
-    func settings() async throws -> (transcoding: Bool, offline: Bool) {
+    // A setting an older phone doesn't send stays nil: its switch stays off and disabled, as before it's known.
+    func settings() async throws -> (transcoding: Bool, offline: Bool, highContrast: Bool?, allowSeeking: Bool?) {
         guard let result = try await request("settings", [:])["result"] as? [String: Any] else {
             throw PhoneError.unexpectedReply
         }
-        return (result["transcoding"] as? Bool ?? false, result["offline"] as? Bool ?? false)
+        return (result["transcoding"] as? Bool ?? false, result["offline"] as? Bool ?? false,
+                result["highContrast"] as? Bool, result["allowSeeking"] as? Bool)
     }
 
     func setSetting(_ name: String, _ enabled: Bool) async throws -> ReloadQuestion? {
@@ -818,7 +894,7 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
     // Every wait and timeout here comes from `ConnectionPolicy`.
     private func request(
         _ method: String, _ args: [String: Any], replyTimeout: Duration? = nil, quiet: Bool = false,
-        patience override: ConnectionPolicy.Patience? = nil, probe: Bool = false
+        patience override: ConnectionPolicy.Patience? = nil, probe: Bool = false, holdBack mayHoldBack: Bool = true
     ) async throws -> [String: Any] {
         let replyTimeout = replyTimeout ?? ConnectionPolicy.Reply.timeout(for: method)
         let session = WCSession.default
@@ -832,7 +908,7 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
             if let token { PhoneActivity.shared.end(token, outcome) }
         }
         // Commands (the ones that wait by the clock) are held back while the phone isn't answering.
-        if case .clock = patience, !probe, await holdBack(method) {
+        if case .clock = patience, !probe, mayHoldBack, await holdBack(method) {
             outcome = .connectionFailed
             throw PhoneError.notAnswering
         }
@@ -1037,7 +1113,7 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
         WatchLog.fine("push: \(message.keys.sorted().joined(separator: ", "))")
         DispatchQueue.main.async {
-            self.noteReceived()
+            // Not an answer: it doesn't end "not answering" (`noteAnswered`).
             self.lastLiveUpdate = Date()
             self.apply(message)
         }
@@ -1046,7 +1122,7 @@ final class PhoneConnection: NSObject, WCSessionDelegate {
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
         WatchLog.fine("context: \(applicationContext.keys.sorted().joined(separator: ", "))")
         DispatchQueue.main.async {
-            self.noteReceived()
+            // Not an answer: it doesn't end "not answering" (`noteAnswered`).
             self.lastContext = Date()
             self.apply(applicationContext)
         }

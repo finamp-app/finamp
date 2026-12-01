@@ -26,6 +26,8 @@ extension AppDelegate {
                  "transcoding" where call.arguments is Bool,
                  "offline" where call.arguments is Bool,
                  "preferFavorites" where call.arguments is Bool,
+                 "highContrast" where call.arguments is Bool,
+                 "allowSeeking" where call.arguments is Bool,
                  "volume" where call.arguments is Double,
                  "airPlay" where call.arguments is Bool,
                  "favoriteStates" where call.arguments is [String: Any],

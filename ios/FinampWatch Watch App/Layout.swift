@@ -20,7 +20,9 @@ import WatchKit
 //    the card edge to watchOS (Apple's default), 0.5 puts it at half of m1.
 // 4. Text. Apple's text styles, following Text Size on Apple's own curve. The one size of the app's own is `SmallText`,
 //    the smallest text, scaled on the same curve. Icons inside a line of text follow that text; standalone icons stay at
-//    their size at Large (`fixedIconSize()`); tap areas are fixed (`IconButtons.tapSize`), whatever the icon's size.
+//    their size at Large (`fixedIconSize()`). Touch: a control takes touches on what it draws plus one margin
+//    (`touchMargin`, `TouchMargin.controls`); its row or page owns everything around it (`touchOwner`), so watchOS's
+//    own tolerance never hands a touch to a neighbouring control. No touch sizes per control.
 // 5. Cards. Content inside a card has the same padding on every side, from watchOS's standard padding (`Cards`).
 // 6. Button strips. One component, `ButtonStrip`: equal parts out to the card edge with gaps between, each button
 //    centred in its part, one label size per strip.
@@ -32,7 +34,8 @@ import WatchKit
 // 8. Measuring. Sizes are read as layout sizes, and nothing measured is fed back into the size it was measured from
 //    (that loops and pins the CPU). Where a size depends on a measurement, the comment says why it can't loop. A screen
 //    position is read only to place a drawing that covers the whole screen and takes no part in the layout (Playback's
-//    cover shade, `PlaybackLayout.coverShadeStops`).
+//    cover shade, `PlaybackLayout.coverShadeStops`; the blurred copy of the cover behind each artist chip,
+//    `ChipCoverBlur`, a screen-sized copy placed from the screen's origin by the chip's own position, cut to the chip).
 
 // MARK: - Margins
 
@@ -346,26 +349,18 @@ enum PageHeader {
 
 extension View {
     // A stat line that swaps what it shows on a tap (the track total: count, total time): the old text fades into the
-    // new one, with SwiftUI's standard animation. Its tap area is as wide as the line and at least
-    // `IconButtons.tapSize` tall. It reaches down from the line's top and never up: the artist chips sit
-    // `PageHeader.statSpacing` above with taps of their own, while nothing under the line in the cover row takes taps
-    // (`StatTapArea`).
+    // new one, with SwiftUI's standard animation. A plain button.
     @ViewBuilder
     func statTap(enabled: Bool, _ action: @escaping () -> Void) -> some View {
         if enabled {
-            contentTransition(.opacity)
-                .contentShape(StatTapArea())
-                .onTapGesture { withAnimation { action() } }
-                .accessibilityAddTraits(.isButton)
+            // The line's icon and text take the touches (`StatLine`), not the blank rest of the column.
+            Button { withAnimation { action() } } label: {
+                contentTransition(.opacity)
+            }
+            .buttonStyle(.plain)
         } else {
             self
         }
-    }
-}
-
-private struct StatTapArea: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: max(rect.height, IconButtons.tapSize)))
     }
 }
 
@@ -381,6 +376,7 @@ struct PageCoverRow<Cover: View, Info: View>: View {
             cover.containerRelativeFrame(.horizontal) { width, _ in width * PageHeader.coverShare }
             info.frame(maxWidth: .infinity, alignment: .leading)
         }
+        .touchOwner()
     }
 }
 
@@ -395,20 +391,31 @@ extension View {
 // MARK: - Icon buttons (hearts, the download button)
 
 enum IconButtons {
-    // The tap area, independent of the icon: the icon follows the text beside it (Text Size, from its size at Large),
-    // the tap area is what a finger needs, the same at every Text Size. Above Apple's 28 pt minimum control size on
-    // watchOS (HIG, Accessibility).
-    static let tapSize: CGFloat = 34
     // An icon in the top buttons' row.
     static let upperIconSize: CGFloat = 20
 }
 
+// MARK: - Touch areas (design rule 4)
+
+enum TouchMargin {
+    // How far past what it draws a control takes touches. The touch owners around it take everything beyond, so this
+    // never reaches a neighbouring control and is the same on every watch.
+    static let controls: CGFloat = 5
+}
+
 extension View {
-    // A tap area of `IconButtons.tapSize` (or the icon's size, if larger) centred on an icon `size` wide and tall,
-    // without changing the layout: the layout keeps the icon's size and the tap area reaches past it on every side.
-    func iconTapArea(_ size: CGFloat) -> some View {
-        let tap = max(IconButtons.tapSize, size)
-        return frame(width: tap, height: tap).contentShape(Rectangle()).padding(-(tap - size) / 2)
+    // A control's touch shape: what it draws plus `TouchMargin.controls` on the given sides (all by default), without
+    // moving the layout.
+    func touchMargin(_ edges: Edge.Set = .all) -> some View {
+        padding(edges, TouchMargin.controls).contentShape(Rectangle()).padding(edges, -TouchMargin.controls)
+    }
+
+    // This view's whole frame keeps the touches that land on it: a tap runs `action`, or does nothing. Without an owner,
+    // watchOS hands a touch on empty space or plain text to the nearest control within its tolerance; with one, the
+    // space keeps it, and the controls in front take only their own. Behind the content, so the controls stay on top;
+    // a plain tap, so swipes and scrolling still pass through.
+    func touchOwner(_ action: (() -> Void)? = nil) -> some View {
+        background { Color.clear.contentShape(Rectangle()).onTapGesture { action?() }.accessibilityHidden(true) }
     }
 }
 
@@ -417,9 +424,9 @@ extension View {
 enum ActivityStatus {
     // Small, like the clock's own status icons; on the top layer of every page and sheet.
     static let iconSize: CGFloat = 10
-    // From the top of the page's content up to the icon's bottom: 3 pt above the top buttons' bottom line (the content
-    // starts 1 pt above that line on Playback, 40 mm), which reads as in line with the clock.
-    static let liftAboveContent: CGFloat = 2
+    // From the top of the page's content up to the icon's bottom: 6 pt above the top buttons' bottom line (the content
+    // starts 1 pt above that line on Playback, 40 mm), clear of the top buttons (yalit, 1 Dec 2026: 3 pt sat too close).
+    static let liftAboveContent: CGFloat = 5
     // On sheets: the middle of the clock's row, from the screen's top. watchOS gives apps no position for its clock,
     // so it's taken from the top inset watchOS gives the app's pages (`WatchMetrics.topInset`, the line of the top
     // buttons' bottom), along the line through two measured watches (clock digits measured on screenshots): 40 mm, inset
@@ -431,8 +438,8 @@ enum ActivityStatus {
     // The waiting arrows' speed: one turn in this many seconds.
     static let turnTime: Double = 1.2
     // Four signs, one at a time. Turning arrows in Finamp's blue: waiting for an answer or a page. An orange warning
-    // triangle: a request failed. Blue waves running outwards: the phone is in reach and not answering, and the watch is
-    // reconnecting. A blue ticked circle: that reconnection worked (never shown after ordinary waiting).
+    // triangle: a request failed. A blue iPhone fading in and out: the phone is in reach and not answering, and the watch
+    // is reconnecting. A plain blue tick: that reconnection worked (never shown after ordinary waiting).
     // When each shows and how long it stays: `ConnectionPolicy.Status`.
     // Moving between its places, and appearing or going.
     static let moveTime: Double = 0.3
@@ -509,8 +516,11 @@ enum PlaybackLayout {
     // covers (Graduation, AM; 40 and 49 mm). The middle stop is the bottom of the title's line (a share of the screen's
     // height), so the text gets the same shade on every watch and at every Text Size.
     static let coverShade: [Double] = [0.23, 0.63, 0.85]
-    static func coverShadeStops(middle: CGFloat) -> [Gradient.Stop] {
-        zip(coverShade, [0, min(max(middle, 0), 1), 1]).map { Gradient.Stop(color: .black.opacity($0), location: $1) }
+    // With Finamp's "Use High Contrast Colors" (`PhoneSettings.highContrast`): darker.
+    static let coverShadeHighContrast: [Double] = [0.38, 0.78, 1.0]
+    static func coverShadeStops(middle: CGFloat, highContrast: Bool) -> [Gradient.Stop] {
+        zip(highContrast ? coverShadeHighContrast : coverShade, [0, min(max(middle, 0), 1), 1])
+            .map { Gradient.Stop(color: .black.opacity($0), location: $1) }
     }
 
     // The gaps between title, artist row, chips, bar and controls: 9 pt, down to 3 pt on short screens. The gap from
@@ -519,15 +529,15 @@ enum PlaybackLayout {
     static let gapMin: CGFloat = 3
     static let timesToControlsShare: CGFloat = 0.8
 
-    // Progress bar, midway between the chips and the times: line and dot thickness, drawn height. Its touch strip
-    // doesn't grow the layout: none above the bar (the chips never scrub), and over the times below, scaled with the
-    // gap under them.
+    // Progress bar, midway between the chips and the times: line and dot thickness, drawn height (about the dot's). Its
+    // touch area is the bar with the times under it (`ProgressLine`).
     static let barToTimes: CGFloat = 3
     static let chipsToBar: CGFloat = barToTimes
     static let progressLine: CGFloat = 3.6
+    // Under a finger the line thickens (Apple's bars do too), still inside `progressHeight`.
+    static let progressLineTouched: CGFloat = 6
     static let progressDot: CGFloat = 10.8
     static let progressHeight: CGFloat = 10
-    static let progressTouchBelow: CGFloat = 8 * timesToControlsShare
 
     // Feature chips 12 pt apart (Finamp's 4 pt padding each side plus 4 pt spacing), down to `chipGapMin` before the
     // line scrolls.
@@ -535,16 +545,19 @@ enum PlaybackLayout {
     static let chipGapMin: CGFloat = 4
 
     // Artist row: the chips, then the heart at `chipGap` from them, sized from the chip's height (`ArtistChips.height`)
-    // so it follows Text Size as the chips do. The row is the heart's height, the chips centred in it; the heart's tap
-    // area reaches past it without taking room (`iconTapArea`), so the title runs the full width.
+    // so it follows Text Size as the chips do. The row is the heart's height, the chips centred in it.
     static let artistChipSpacing: CGFloat = 6
     static let heartToChip: CGFloat = 1.2
     static let artistToHeart: CGFloat = chipGap
 
-    // Transport: the play button's square and icon, the skip icons and their tap width, the gap between them.
+    // Transport: the play button's square and icon, the skip icons and the width each one's place may take, the gap
+    // between them.
     static let playSize: CGFloat = 48
     static let playIconSize: CGFloat = 35
     static let playCornerRadius: CGFloat = 13
+    // Finamp's fade ring round the play button: its player's border, 4 wide in the icon's colour at half strength.
+    static let fadeRingWidth: CGFloat = 4
+    static let fadeRingOpacity: Double = 0.5
     static let skipIconSize: CGFloat = 31
     static let skipMaxWidth: CGFloat = 53
     static let transportGapMax: CGFloat = 14
@@ -566,6 +579,9 @@ enum PlaybackLayout {
     static let textOpacity: Double = 0.75
     static let chipTextOpacity: Double = 0.9
     static let chipFillOpacity: Double = 0.16
+    // Behind each artist chip, the shaded cover blurred this much (`ChipCoverBlur`): the chip's white reads over a calm
+    // patch instead of the cover's detail, while the cover still shows through.
+    static let chipCoverBlur: CGFloat = 1.6
     static let playFillOpacity: Double = 0.15
     static let noCoverGradientOpacity: Double = 0.45
     // The feature chips' icons, this much larger than their text (the full chips, then the short ones).
@@ -573,9 +589,12 @@ enum PlaybackLayout {
     static let shortChipIconGrowth: CGFloat = 2
     // The volume line and the crown's bar stay this long after the crown stops.
     static let volumeShownFor: Double = 1.5
-    // The progress bar: the part still to play, the dot while dragged, and VoiceOver's step.
+    // The progress bar: the part still to play, the dot while touched, how far a finger moves before it drags (a
+    // shorter move is a tap, which never seeks), the touch's ease in and out, and VoiceOver's step.
     static let progressRestOpacity: Double = 0.3
-    static let progressDotDragScale: CGFloat = 1.5
+    static let progressDotTouchedScale: CGFloat = 1.5
+    static let progressDragStart: CGFloat = 4
+    static let progressTouchAnimation: Double = 0.15
     static let progressAdjustStep: Double = 0.05
 }
 
@@ -861,6 +880,8 @@ struct ButtonStrip<Content: View>: View {
             .environment(\.stripLabelScale, scale)
             .onPreferenceChange(StripLabelsKey.self) { labels = $0 }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            // The gap between the buttons takes no button's tap; before the widening, so it widens with the strip.
+            .touchOwner()
             .widenToCardEdge()
     }
 }

@@ -196,14 +196,13 @@ struct TrackRow: View {
         .buttonStyle(.plain)
         .overlay(alignment: .trailing) {
             if heart {
+                // Over the heart the row draws, its size, with the touch margin.
                 Color.clear
-                    .frame(width: IconButtons.tapSize)
-                    .frame(maxHeight: .infinity)
-                    .contentShape(Rectangle())
+                    .frame(width: heartSize, height: heartSize)
+                    .touchMargin()
                     .trackHeart(track, like: like)
-                // Centred on the glyph: the tap area reaches past it on both sides.
-                .padding(.trailing, card.trailing - (IconButtons.tapSize - heartSize) / 2)
-                .accessibilityLabel(FavoriteHeart.label(favorite))
+                    .padding(.trailing, card.trailing)
+                    .accessibilityLabel(FavoriteHeart.label(favorite))
             }
         }
     }
@@ -217,10 +216,8 @@ struct TrackRow: View {
             .buttonStyle(.plain)
 
             if heart {
-                // The layout gives the heart only its glyph's size, so the row keeps its height and the labels their
-                // room; the tap area reaches past the glyph on every side.
                 heartGlyph
-                    .iconTapArea(heartSize)
+                    .touchMargin()
                     .trackHeart(track, like: like)
                     .accessibilityLabel(FavoriteHeart.label(favorite))
             }
@@ -240,14 +237,13 @@ struct ArtistChipsLine: View {
 
     var body: some View {
         if !artists.isEmpty {
-            // A NavigationLink here would make the entire header row tappable.
+            // Plain buttons take only their chip's tap (a NavigationLink here would make the entire header row
+            // tappable).
             Marquee {
                 HStack(spacing: PageHeader.artistChipSpacing) {
                     ForEach(artists) { artist in
-                        ArtistChip(artist: artist)
-                            .contentShape(Rectangle())
-                            .onTapGesture { open(artist) }
-                            .accessibilityAddTraits(.isButton)
+                        Button { open(artist) } label: { ArtistChip(artist: artist).touchMargin() }
+                            .buttonStyle(.plain)
                             .accessibilityLabel("Artist \(artist.name)")
                     }
                 }

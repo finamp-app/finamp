@@ -5,7 +5,7 @@ import SwiftUI
 // track heart uses this (track rows, Playback, the queue's track); album, playlist and artist hearts only like, as in
 // Finamp.
 extension View {
-    // On a view that already has its tap area and shape (`iconTapArea`), which this keeps.
+    // On a view that already has its touch shape (the heart it draws), which this keeps.
     func trackHeart(_ track: LibraryItem, like: @escaping () -> Void) -> some View {
         modifier(TrackHeart(track: track, like: like))
     }
