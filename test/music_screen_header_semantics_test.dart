@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:finamp/components/HomeScreen/finamp_music_screen_header.dart';
 import 'package:finamp/hive_registrar.g.dart';
@@ -99,6 +100,7 @@ void main() {
       homeScreenImageSize: 160,
       deviceId: 'music-header-semantics-test',
       isOffline: true,
+      showQuickActionsBanner: true,
     );
     await Hive.box<FinampSettings>('FinampSettings').put('FinampSettings', settings);
 
@@ -124,7 +126,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('Menu'), findsOneWidget);
+    final menuButton = find.bySemanticsLabel('Menu');
+    expect(menuButton, findsOneWidget);
+    final menuSemantics = tester.getSemantics(menuButton).getSemanticsData();
+    expect(menuSemantics.flagsCollection.isButton, isTrue);
+    expect(menuSemantics.hasAction(SemanticsAction.tap), isTrue);
     expect(find.bySemanticsLabel('Close'), findsOneWidget);
   });
 }
