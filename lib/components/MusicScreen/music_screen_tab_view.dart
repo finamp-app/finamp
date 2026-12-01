@@ -135,13 +135,12 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
               break;
           }
         case FinampPlayable playable:
-          sortName = playable.source.name.getLocalized(context.l10n);
+          sortName = removeDiacritics(playable.source.name.getLocalized(context.l10n)).toLowerCase();
         case LatestQueues():
         case UnavailableHomeSectionPlayable():
           // TODO: Handle this case.
           throw UnsupportedError("This shouldn't happen.");
       }
-      sortName = removeDiacritics(sortName).toLowerCase();
       if (sortName.isEmpty) continue; // assume empty names are at the start
       int itemCodePoint = sortName.codeUnitAt(0);
       final comparisonResult = itemCodePoint - codePointToScrollTo;
