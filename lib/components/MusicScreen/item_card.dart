@@ -71,7 +71,7 @@ class ItemCard extends ConsumerWidget {
                               ).withValues(alpha: 1.0),
                         child: Align(
                           alignment: Alignment.center,
-                          child: _ItemCollectionCardText(item: item, onImage: true),
+                          child: _ItemCollectionCardText(item: item, onImage: true, subtitle: subtitle),
                         ),
                       )
                     else
@@ -95,7 +95,7 @@ class ItemCard extends ConsumerWidget {
             ),
             if (showText) ...[
               const SizedBox(height: _itemCollectionCardTextSpacing, width: 1),
-              _ItemCollectionCardText(item: item, onImage: false),
+              _ItemCollectionCardText(item: item, onImage: false, subtitle: subtitle),
             ],
           ],
         ),
@@ -104,19 +104,16 @@ class ItemCard extends ConsumerWidget {
   }
 }
 
-class _ItemCollectionCardText extends ConsumerWidget {
-  const _ItemCollectionCardText({required this.item, required this.onImage});
+class _ItemCollectionCardText extends StatelessWidget {
+  const _ItemCollectionCardText({required this.item, required this.onImage, required this.subtitle});
 
   final BaseItemDto item;
   final bool onImage;
+  final String? subtitle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final subtitle = generateSubtitle(
-      context: context,
-      item: item,
-      artistType: ref.watch(finampSettingsProvider.defaultArtistType),
-    );
+  Widget build(BuildContext context) {
+    final subtitle = this.subtitle;
 
     return SizedBox(
       height: calculateTextHeight(
