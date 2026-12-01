@@ -31,7 +31,6 @@ void main() {
     await container.read(finampSettingsProvider.future);
 
     final semanticsHandle = tester.ensureSemantics();
-    addTearDown(semanticsHandle.dispose);
 
     final album = BaseItemDto(
       id: const BaseItemId('album'),
@@ -40,6 +39,7 @@ void main() {
       albumArtist: 'Test Artist',
     );
 
+    var tapped = false;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -47,7 +47,11 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: Center(child: ItemCard(item: album, onTap: () {}))),
+          home: Scaffold(
+            body: Center(
+              child: ItemCard(item: album, onTap: () => tapped = true),
+            ),
+          ),
         ),
       ),
     );
@@ -60,5 +64,8 @@ void main() {
       tester.getSemantics(semanticsFinder),
       matchesSemantics(label: expectedLabel, isButton: true, hasTapAction: true),
     );
+    tester.semantics.tap(find.semantics.byLabel(expectedLabel));
+    expect(tapped, isTrue);
+    semanticsHandle.dispose();
   });
 }
