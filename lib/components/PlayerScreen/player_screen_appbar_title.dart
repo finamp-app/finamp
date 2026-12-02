@@ -6,6 +6,8 @@ import 'package:finamp/services/queue_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../extensions/localizations.dart';
+
 class PlayerScreenAppBarTitle extends StatefulWidget {
   const PlayerScreenAppBarTitle({super.key, required this.maxLines});
 
@@ -45,20 +47,20 @@ class _PlayerScreenAppBarTitleState extends State<PlayerScreenAppBarTitle> {
                     fontSize: 12,
                     fontWeight: FontWeight.w300,
                     color: Theme.brightnessOf(context) == Brightness.dark
-                        ? Colors.white.withOpacity(0.7)
-                        : Colors.black.withOpacity(0.8),
+                        ? Colors.white.withValues(alpha: 0.7)
+                        : Colors.black.withValues(alpha: 0.8),
                   ),
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                 ),
                 const Padding(padding: EdgeInsets.symmetric(vertical: 1)),
                 BalancedText(
-                  queueItem.source.name.getLocalized(context),
+                  queueItem.source.name.getLocalized(context.l10n),
                   style: TextStyle(
                     fontSize: 14,
                     color: Theme.brightnessOf(context) == Brightness.dark
                         ? Colors.white
-                        : Colors.black.withOpacity(0.9),
+                        : Colors.black.withValues(alpha: 0.9),
                   ),
                   maxLines: widget.maxLines,
                   textAlign: TextAlign.center,

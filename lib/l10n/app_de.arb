@@ -11,10 +11,6 @@
     "@emptyServerUrl": {
         "description": "Error message that shows when the user submits a login without a server URL"
     },
-    "couldNotFindLibraries": "Es konnten keine Bibliotheken gefunden werden.",
-    "@couldNotFindLibraries": {
-        "description": "Error message when the user does not have any libraries"
-    },
     "startMix": "Mix Starten",
     "startMixNoTracksAlbum": "Halte ein Album gedrückt, um es zum Mix hinzuzufügen oder zu entfernen, bevor du einen Mix startest",
     "@startMixNoTracksAlbum": {
@@ -34,14 +30,14 @@
     "unknownName": "Unbekannter Name",
     "username": "Benutzername",
     "genres": "Genres",
-    "playlists": "Playlists",
+    "playlists": "Wiedergabelisten",
     "tracks": "Titel",
     "finamp": "Finamp",
     "settings": "Einstellungen",
     "communityRating": "Community-Bewertung",
     "offlineMode": "Offline-Modus",
     "sortBy": "Sortieren nach",
-    "sortOrder": "Sortierung",
+    "sortOrder": "Reihenfolge",
     "productionYear": "Produktionsjahr",
     "random": "Zufällig",
     "error": "Fehler",
@@ -49,17 +45,15 @@
     "message": "Nachricht",
     "logOut": "Abmelden",
     "notAvailableInOfflineMode": "Im Offline-Modus nicht verfügbar",
-    "directoryMustBeEmpty": "Verzeichnis muss leer sein",
     "enableTranscoding": "Transkodierung aktivieren",
     "grid": "Raster",
     "list": "Liste",
     "unknownError": "Unbekannter Fehler",
-    "invalidNumber": "Ungültige Zahl",
     "noButtonLabel": "Nein",
     "yesButtonLabel": "Ja",
     "createButtonLabel": "Erstellen",
-    "newPlaylist": "Neue Playlist",
-    "playlistCreated": "Playlist erstellt.",
+    "newPlaylist": "Neue Wiedergabeliste",
+    "playlistCreated": "Wiedergabeliste erstellt.",
     "unknownArtist": "Unbekannter Künstler",
     "name": "Name",
     "password": "Passwort",
@@ -74,10 +68,9 @@
     "budget": "Budget",
     "criticRating": "Kritikerbewertung",
     "dateAdded": "Datum hinzugefügt",
-    "datePlayed": "Datum gespielt",
+    "datePlayed": "Datum zuletzt gespielt",
     "playCount": "Wiedergaben",
     "revenue": "Einspielergebnis",
-    "downloadMissingImages": "Fehlende Bilder herunterladen",
     "downloadCount": "{count,plural, =1{{count} Download} other{{count} Downloads}}",
     "@downloadCount": {
         "placeholders": {
@@ -118,11 +111,8 @@
             }
         }
     },
-    "failedToGetTrackFromDownloadId": "Keinen Track für diese Download-ID gefunden",
     "playButtonLabel": "Wiedergeben",
     "shuffleButtonLabel": "Zufällig",
-    "updateButtonLabel": "Aktualisieren",
-    "downloadsDeleted": "Downloads gelöscht.",
     "addDownloads": "Downloads hinzufügen",
     "location": "Ort",
     "shareLogs": "Protokolle teilen",
@@ -142,42 +132,26 @@
     "enterLowPriorityStateOnPause": "Niedrige-Priorität-Modus beim Pausieren aktivieren",
     "shuffleAllTrackCount": "Anzahl zufälliger Tracks",
     "shuffleAllTrackCountSubtitle": "Die Anzahl der zu ladenden Tracks, wenn der Zufällig-Button im Titel-Tab oder auf der Genreseite benutzt wird.",
-    "viewType": "Ansichtsart",
-    "viewTypeSubtitle": "Ansichtsart auf der Musikseite",
-    "portrait": "Hochformat",
+    "viewType": "Musikansicht Darstellungssart",
+    "viewTypeSubtitle": "Kontrolliert den Raster- oder Listenmodus für alle Musikseiten-Tabs mit Ausnahme des Home Screens.",
     "landscape": "Querformat",
-    "gridCrossAxisCountSubtitle": "Anzahl der zu benutzenden Rasterkacheln im {value}.",
-    "@gridCrossAxisCountSubtitle": {
-        "description": "List tile subtitle for grid cross axis count. Value will either be the portrait or landscape key.",
-        "placeholders": {
-            "value": {
-                "type": "String",
-                "example": "landscape"
-            }
-        }
-    },
-    "showTextOnGridViewSubtitle": "Ob Text (Titel, Künstler etc.) auf dem Raster des Musikbildschirms angezeigt werden soll.",
+    "showTextOnGridViewSubtitle": "Ob Text (Titel, Künstler etc.) auf dem Raster des Musikbildschirms angezeigt werden soll. Text auf dem Home-Screen wird immer angezeigt.",
     "useCoverAsBackground": "Zeige verschwommene Cover als Player-Hintergrund",
     "useCoverAsBackgroundSubtitle": "Ob verschwommene Cover als Hintergrund im Player benutzt werden sollen.",
-    "hideTrackArtistsIfSameAsAlbumArtists": "Verstecke Interpreten, falls dieser dem Albumkünstler entspricht",
     "theme": "Thema",
-    "system": "System",
+    "system": "System folgen",
     "light": "Hell",
     "dark": "Dunkel",
     "tabs": "Tabs",
     "cancelSleepTimer": "Schlaf-Timer abbrechen?",
     "minutes": "Minuten",
-    "addToPlaylistTitle": "Zur Playlist hinzufügen",
+    "addToPlaylistTitle": "Zur Wiedergabeliste hinzufügen",
     "noAlbum": "Kein Album",
     "noItem": "Kein Element",
-    "noArtist": "Kein Künstler",
     "queue": "Warteschlange",
     "addToQueue": "Zur Warteschlange hinzufügen",
-    "replaceQueue": "Warteschlange austauschen",
     "instantMix": "Sofort-Mix",
     "goToAlbum": "Gehe zu Album",
-    "addedToQueue": "Zur Warteschlange hinzugefügt.",
-    "queueReplaced": "Warteschlange ausgetauscht.",
     "startingInstantMix": "Starte Sofort-Mix.",
     "anErrorHasOccured": "Ein Fehler ist aufgetreten.",
     "responseError": "{error} Status Code {statusCode}.",
@@ -209,25 +183,14 @@
             }
         }
     },
-    "playlistUpdated": "Playlist aktualisiert.",
+    "playlistUpdated": "Wiedergabeliste aktualisiert.",
     "logsCopied": "Logs kopiert.",
     "downloadsQueued": "Dateien werden heruntergeladen",
     "addButtonLabel": "Hinzufügen",
     "applicationLegalese": "Lizenziert mit der Mozilla Public License 2.0.\nQuellcode verfügbar unter {sourceCodeLink}.",
     "enterLowPriorityStateOnPauseSubtitle": "Ermöglicht, dass die Benachrichtigung im pausierten Zustand weggewischt werden kann. Dies erlaubt es Android ebenfalls, den Prozess im pausierten Zustand zu terminieren.",
-    "gridCrossAxisCount": "{value} Raster Querachsen-Anzahl",
-    "@gridCrossAxisCount": {
-        "description": "List tile title for grid cross axis count. Value will either be the portrait or landscape key.",
-        "placeholders": {
-            "value": {
-                "type": "String",
-                "example": "Portrait"
-            }
-        }
-    },
-    "hideTrackArtistsIfSameAsAlbumArtistsSubtitle": "Ob Interpreten unterhalb der Titel auf der Albumseite angezeigt werden sollen, falls sie sich nicht von den Albumkünstlern unterscheiden.",
     "sleepTimerTooltip": "Schlaf-Timer",
-    "addToPlaylistTooltip": "Zur Playlist hinzufügen",
+    "addToPlaylistTooltip": "Zur Wiedergabeliste hinzufügen",
     "responseError401": "{error} Status Code {statusCode}. Dies bedeutet vermutlich, dass du den falschen Benutzernamen oder Passwort benutzt hast oder dass dein Client nicht länger authentifiziert ist.",
     "@responseError401": {
         "placeholders": {
@@ -242,48 +205,23 @@
         }
     },
     "premiereDate": "Erscheinungsdatum",
-    "downloadedMissingImages": "{count,plural, =0{Keine fehlenden Bilder gefunden} =1{{count} fehlendes Bild heruntergeladen} other{{count} fehlende Bilder heruntergeladen}}",
-    "@downloadedMissingImages": {
-        "description": "Message that shows when the user downloads missing images",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "errorScreenError": "Beim Abrufen der Fehlerliste ist ein Fehler aufgetreten! Jetzt ist es vermutlich am besten, einen Issue auf GitHub zu erstellen und die App-Daten zu löschen",
     "addToMix": "Zu Mix hinzufügen",
     "removeFromMix": "Aus Mix entfernen",
-    "redownloadedItems": "{count,plural, =0{Keine erneuten Downloads notwendig.} =1{{count} Element erneut heruntergeladen} other{{count} Elemente erneut heruntergeladen}}",
-    "@redownloadedItems": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "bufferDuration": "Pufferdauer",
     "disableGesture": "Gesten deaktivieren",
     "disableGestureSubtitle": "Ob Gesten deaktiviert werden sollen.",
-    "removeFromPlaylistTooltip": "Aus dieser Playlist entfernen",
-    "removeFromPlaylistTitle": "Aus dieser Playlist entfernen",
-    "removedFromPlaylist": "Aus der Playlist entfernt.",
+    "removeFromPlaylistTooltip": "Aus dieser Wiedergabeliste entfernen",
+    "removeFromPlaylistTitle": "Aus dieser Wiedergabeliste entfernen",
+    "removedFromPlaylist": "Aus der Wiedergabeliste entfernt.",
     "topTracks": "Top Tracks",
     "shuffleAlbums": "Alben zufällig wiedergeben",
-    "couldNotLoad": "Laden {source, select, album{des Albums} playlist{der Wiedergabeliste} trackMix{des Titelmixes} artistMix{des Künstlermixes} albumMix{des Albummixes} favorites{der Favoriten} allTracks{aller Titel} filteredList{der Titel} genre{des Genre} artist{des Künstlers} nextUpAlbum{des Album in \\\"Als Nächstes\\\"} nextUpPlaylist{der Playlist in \\\"Als Nächstes\\\"} nextUpArtist{des Künstlers in \\\"Als Nächstes\\\"} nextUpGenre{des Genres in \\\"Als Nächstes\\\"} other{}} fehlgeschlagen",
+    "couldNotLoad": "Laden {source, select, album{des Albums} playlist{der Wiedergabeliste} trackMix{des Titelmixes} artistMix{des Künstlermixes} albumMix{des Albummixes} favorites{der Favoriten} allTracks{aller Titel} filteredList{der Titel} genre{des Genre} artist{des Künstlers} nextUpAlbum{des Album in \\\"Als Nächstes\\\"} nextUpPlaylist{der Wiedergabeliste in \\\"Als Nächstes\\\"} nextUpArtist{des Künstlers in \\\"Als Nächstes\\\"} nextUpGenre{des Genres in \\\"Als Nächstes\\\"} other{}} fehlgeschlagen",
     "bufferDurationSubtitle": "Die Pufferdauer in Sekunden. Neustart erforderlich.",
     "language": "Sprache",
     "confirm": "Bestätigen",
     "showUncensoredLogMessage": "Dieser Log enthält deine Anmeldedaten. Anzeigen?",
-    "resetTabs": "Tabs zurücksetzen",
-    "insertedIntoQueue": "In Warteschlange eingefügt.",
-    "@insertedIntoQueue": {
-        "description": "Snackbar message that shows when the user successfully inserts items into the play queue at a location that is not necessarily the end."
-    },
-    "syncDownloadedPlaylists": "Heruntergeladene Playlisten synchronisieren",
     "showFastScroller": "Schnellen Scroller anzeigen",
-    "swipeInsertQueueNext": "Den geswipten Titel als Nächstes abspielen",
-    "swipeInsertQueueNextSubtitle": "Aktivieren, um den in der Liste nach links/rechts geswipten Titel als Nächstes abzuspielen, statt ihn am Ende der Warteschlange einzufügen.",
     "playNext": "Als Nächstes wiedergeben",
     "@playNext": {
         "description": "Popup menu item title for inserting an item into the play queue after the currently-playing item."
@@ -557,19 +495,7 @@
     "@timeFractionTooltip": {
         "description": "Tooltip and accessibility label for the track progress. {currentTime} is the current position within the track, as a translated string like '2 minutes 40 seconds', and {totalTime} is the total duration of the track, also a translated string."
     },
-    "addToMorePlaylistsTooltip": "Zu weiteren Playlists hinzufügen",
-    "addToMorePlaylistsTitle": "Zu weiteren Playlists hinzufügen",
-    "removeFromPlaylistNamedTooltip": "Aus Playlist '{playlistName}' entfernen",
-    "@removeFromPlaylistNamedTooltip": {
-        "description": "Tooltip for the action that removes a track from a specific playlist. The playlist name is a placeholder.",
-        "placeholders": {
-            "playlistName": {
-                "type": "String",
-                "example": "My Favorite Tracks"
-            }
-        }
-    },
-    "unknownAlbum": "Unbekanntes Album",
+    "addToMorePlaylistsTitle": "Zu weiteren Wiedergabelisten hinzufügen",
     "playbackModeDirectPlaying": "Direkte Wiedergabe",
     "@playbackModeDirectPlaying": {
         "description": "Feature chip that is shown when tracks are being played directly from the server, without transcoding"
@@ -578,7 +504,7 @@
     "@playbackModeTranscoding": {
         "description": "Feature chip that is shown when tracks are being transcoded by the server"
     },
-    "kiloBitsPerSecondLabel": "{bitrate} kbps",
+    "kiloBitsPerSecondLabel": "{bitrate} KiB/s",
     "@kiloBitsPerSecondLabel": {
         "description": "Label for the bitrate of a track or for transcoding. The value will be the bitrate in kilobits per second.",
         "placeholders": {
@@ -593,8 +519,7 @@
         "description": "Feature chip that is shown when tracks are being played from local downloads, without using the server"
     },
     "goToGenre": "Gehe zu Genre",
-    "confirmFavoriteRemoved": "Favorit entfernt",
-    "confirmAddedToPlaylist": "Zur Playlist hinzugefügt.",
+    "confirmAddedToPlaylist": "Zur Wiedergabeliste hinzugefügt.",
     "@confirmAddedToPlaylist": {
         "description": "Snackbar message that shows when the user successfully adds items to a playlist."
     },
@@ -711,14 +636,9 @@
     "@showCoversOnAlbumScreenTitle": {
         "description": "Title for the setting that controls if album covers are shown for each track separately on the album screen"
     },
-    "playlistActionsMenuButtonTooltip": "Tippen, um zur Playlist hinzuzufügen. Lange Drücken, um Favoriten umzuschalten.",
+    "playlistActionsMenuButtonTooltip": "Tippen, um zur Wiedergabeliste hinzuzufügen. Lange Drücken, um Favoriten umzuschalten.",
     "@playlistActionsMenuButtonTooltip": {
         "description": "Tooltip for the (currently heart) button that opens the playlist actions menu / playlist picker by default and can toggle the favorite status on long press"
-    },
-    "confirmFavoriteAdded": "Favorit hinzugefügt",
-    "emptyTopTracksList": "Du hast noch keinen Titel von diesem Künstler gehört.",
-    "@emptyTopTracksList": {
-        "description": "Message shown as a placeholder when the top tracks list for an artist is empty"
     },
     "skipToPreviousTrackButtonTooltip": "Springe zum Anfang oder letzten Track",
     "@skipToPreviousTrackButtonTooltip": {
@@ -759,16 +679,6 @@
     "resetFiltersButton": "Filter zurücksetzen",
     "@resetFiltersButton": {
         "description": "Button to reset filters on a list of items"
-    },
-    "removeFromPlaylistNamedTitle": "Aus Playlist '{playlistName}' entfernen",
-    "@removeFromPlaylistNamedTitle": {
-        "description": "Tooltip for the action that removes a track from a specific playlist. The playlist name is a placeholder.",
-        "placeholders": {
-            "playlistName": {
-                "type": "String",
-                "example": "My Favorite Tracks"
-            }
-        }
     },
     "goToArtist": "Gehe zu Künstler",
     "resetToDefaults": "Auf Standardeinstellungen zurücksetzen",
@@ -836,7 +746,6 @@
     "@transcodeHint": {
         "description": "Initial text in downloads dropdown when 'Enable Transcoded Downloads' is set to ask."
     },
-    "fixedGridSizeTitle": "Größe der Rasterkacheln",
     "enableVibration": "Vibration aktivieren",
     "enableVibrationSubtitle": "Ob Vibration aktiviert werden soll.",
     "showArtistChipImage": "Künstlerbilder mit Künstlernamen anzeigen",
@@ -848,13 +757,13 @@
     "@trackMenuButtonTooltip": {
         "description": "Tooltip for the button that opens the track menu"
     },
-    "addRemoveFromPlaylist": "Zu Playlist hinzufügen oder entfernen",
+    "addRemoveFromPlaylist": "Zur Wiedergabeliste hinzufügen oder aus ihr entfernen",
     "@addRemoveFromPlaylist": {
         "description": "Header for add to/remove from playlist popup menu"
     },
-    "allPlaylistsInfoSetting": "Playlists-Metadaten herunterladen",
+    "allPlaylistsInfoSetting": "Wiedergabelisten-Metadaten herunterladen",
     "downloadFavoritesSetting": "Alle Favoriten herunterladen",
-    "downloadAllPlaylistsSetting": "Alle Playlisten herunterladen",
+    "downloadAllPlaylistsSetting": "Alle Wiedergabelisten herunterladen",
     "fiveLatestAlbumsSetting": "Die 5 neuesten Alben herunterladen",
     "showStopButtonOnMediaNotificationTitle": "Stopp-Button in der Medienbenachrichtigung anzeigen",
     "@showStopButtonOnMediaNotificationTitle": {
@@ -949,7 +858,6 @@
         },
         "description": "Tooltip for downloadbutton on incidental downloads, which show a lock icon. It says one of the requiring downloads."
     },
-    "fixedGridSizeSwitchSubtitle": "Die Größe der Rasterkacheln reagiert nicht auf die Fenster-/Bildschirmgröße.",
     "downloadSettings": "Downloads",
     "doTranscode": "Als {codec} @ {bitrate}{size, select, null{} other{ - ~{size}}} herunterladen",
     "@doTranscode": {
@@ -969,12 +877,11 @@
         },
         "description": "Dropdown option to download transcoded version of tracks"
     },
-    "fixedGridSizeSwitchTitle": "Rasterkacheln fester Größe verwenden",
     "scrollToCurrentTrack": "Zum aktuellen Titel scrollen",
     "@scrollToCurrentTrack": {
         "description": "Tooltip for button that scrolls the queue list back to the current track"
     },
-    "fixedGridTileSizeEnum": "{size, select, small{Klein} medium{Mittel} large{Groß} veryLarge{Sehr groß} other{???}}",
+    "fixedGridTileSizeEnum": "{size, select, tiny{Winzig} verySmall{Sehr klein} small{Klein} medium{Mittel} large{Groß} veryLarge{Sehr groß} huge{Noch größer} giant{Riesig} other{???}}",
     "@fixedGridTileSizeEnum": {
         "placeholders": {
             "size": {
@@ -1023,7 +930,7 @@
             }
         }
     },
-    "addPlaylistSubheader": "Items zu einer Playlist hinzufügen",
+    "addPlaylistSubheader": "Elemente zu einer Wiedergabeliste hinzufügen",
     "@addPlaylistSubheader": {
         "description": "Subheader for adding to a playlist in the add to/remove from playlist popup menu"
     },
@@ -1081,7 +988,7 @@
     "@shuffleToQueue": {
         "description": "Used for shuffling a list (album, playlist, etc.) to the end of the regular queue, to play after all prior tracks from the queue have played"
     },
-    "confirmAddToNextUp": "{type, select, track{Track} album{Album} artist{Künstler} playlist{Playlist} genre{Genre} disc{CD} other{Element}} zu \"Als Nächstes\" hinzugefügt",
+    "confirmAddToNextUp": "{type, select, track{Track} album{Album} artist{Künstler} playlist{Wiedergabeliste} genre{Genre} disc{CD} other{Element}} zu \"Als Nächstes\" hinzugefügt",
     "@confirmAddToNextUp": {
         "description": "A confirmation message that is shown after successfully adding a track to the end of the \"Next Up\" queue",
         "placeholders": {
@@ -1090,7 +997,7 @@
             }
         }
     },
-    "confirmShuffleNext": "Wird zufällig als nächstes gespielt",
+    "confirmShuffleNext": "Wird zufällig als Nächstes gespielt",
     "@confirmShuffleNext": {
         "description": "A confirmation message that is shown after successfully shuffling a list (album, playlist, etc.) to the front of the \"Next Up\" queue"
     },
@@ -1098,7 +1005,7 @@
     "@confirmShuffleToNextUp": {
         "description": "A confirmation message that is shown after successfully shuffling a list (album, playlist, etc.) to the end of the \"Next Up\" queue"
     },
-    "shareOfflineListens": "Exportiere Offline-Wiedergaben",
+    "shareOfflineListens": "Offline-Wiedergaben teilen",
     "@shareOfflineListens": {
         "description": "Button for exporting the JSON file containing any playback events that couldn't be submitted to the server, either because offline mode was enabled or the connection failed"
     },
@@ -1136,7 +1043,7 @@
     "@loopModeAllButtonLabel": {
         "description": "Label for the button that toggles the loop mode between off, loop one, and loop all, while the queue is in loop all mode"
     },
-    "queuesScreen": "Wiederherstellen der Warteschlange",
+    "queuesScreen": "Frühere Warteschlangen",
     "@queuesScreen": {
         "description": "Title for the screen where older now playing queues can be restored"
     },
@@ -1235,7 +1142,7 @@
             }
         }
     },
-    "confirmPlayNext": "{type, select, track{Track} album{Album} artist{Künstler} playlist{Playlist} genre{Genre} other{Element}} wird als nächstes abgespielt",
+    "confirmPlayNext": "{type, select, track{Track} album{Album} artist{Künstler} playlist{Wiedergabeliste} genre{Genre} disc{CD} other{Element}} wird als nächstes abgespielt",
     "@confirmPlayNext": {
         "description": "A confirmation message that is shown after successfully adding a track to the front of the \"Next Up\" queue",
         "placeholders": {
@@ -1253,7 +1160,7 @@
             }
         }
     },
-    "confirmAddToQueue": "{type, select, track{Track} album{Album} artist{Künstler} playlist{Playlist} genre{Genre} disc{CD} other{Element}} zur Warteschlange hinzugefügt",
+    "confirmAddToQueue": "{type, select, track{Track} album{Album} artist{Künstler} playlist{Wiedergabeliste} genre{Genre} disc{CD} other{Element}} zur Warteschlange hinzugefügt",
     "@confirmAddToQueue": {
         "description": "A confirmation message that is shown after successfully adding a track to the end of the regular queue",
         "placeholders": {
@@ -1262,7 +1169,7 @@
             }
         }
     },
-    "playingFromType": "Wiedergabe von {source, select, album{Album} playlist{Playlist} trackMix{Track Mix} artistMix{Künstler Mix} albumMix{Album Mix} genreMix{Genre Mix} favorites{Favoriten} allTracks{allen Tracks} filteredList{Tracks} genre{Genre} artist{Künstler} track{Track} nextUpAlbum{Album in \"Als Nächstes\"} nextUpPlaylist{Playlist in \"Als Nächstes\"} nextUpArtist{Artist in \"Als Nächstes\"} nextUpGenre{Genre in \"Als Nächstes\"} remoteClient{anderem Client} radio{Radio} other{}}",
+    "playingFromType": "Wiedergabe von {source, select, album{Album} playlist{Wiedergabeliste} trackMix{Track Mix} artistMix{Künstler Mix} albumMix{Album Mix} genreMix{Genre Mix} favorites{Favoriten} allTracks{allen Tracks} filteredList{Tracks} genre{Genre} artist{Künstler} track{Track} nextUpAlbum{Album in \"Als Nächstes\"} nextUpPlaylist{Wiedergabeliste in \"Als Nächstes\"} nextUpArtist{Artist in \"Als Nächstes\"} nextUpGenre{Genre in \"Als Nächstes\"} remoteClient{anderem Client} radio{Radio} homeScreenSection{} collection{Sammlung} collectionMix{Sammlungs-Mix} other{}}",
     "@playingFromType": {
         "description": "Prefix shown before the type of the main queue source at the top of the player screen. Example: \"Playing From Album\"",
         "placeholders": {
@@ -1284,7 +1191,7 @@
     "@confirmShuffleToQueue": {
         "description": "A confirmation message that is shown after successfully shuffling a list (album, playlist, etc.) to the end of the regular queue"
     },
-    "playbackSpeedFeatureText": "x{speed}-fache Geschwindigkeit",
+    "playbackSpeedFeatureText": "{speed}-fache Geschwindigkeit",
     "@playbackSpeedFeatureText": {
         "description": "Label for the feature chip that is shown if the playback speed is different from x1, {speed} is the current playback speed.",
         "placeholders": {
@@ -1320,7 +1227,7 @@
     "bufferDisableSizeConstraintsTitle": "Puffergröße nicht limitieren",
     "bufferDisableSizeConstraintsSubtitle": "Deaktiviert die Begrenzung der Puffergröße. Der Puffer wird immer bis zur eingestellten Pufferdauer gefüllt, selbst bei sehr großen Dateien. Kann zu Abstürzen führen. Neustart erforderlich.",
     "bufferSizeTitle": "Puffergröße",
-    "bufferSizeSubtitle": "Die Größe des Puffers in MB. Neustart erforderlich",
+    "bufferSizeSubtitle": "Die Größe des Puffers in MiB. Neustart erforderlich",
     "playCountValue": "{playCount,plural,=1{{playCount} Wiedergabe} other{{playCount} Wiedergaben}}",
     "@playCountValue": {
         "placeholders": {
@@ -1355,8 +1262,6 @@
         "description": "Description of setting that skips completed albums while syncing."
     },
     "oneLineMarqueeTextButtonSubtitle": "Automatisch Titel scrollen, wenn sie länger als zwei Zeilen sind",
-    "hideQueueButtonSubtitle": "Verstecke den Warteschlange-Button im Player. Swipe nach oben, um auf die Warteschlange zuzugreifen.",
-    "hideQueueButton": "Warteschlangen-Button verstecken",
     "downloadTranscodeEnableOption": "{option, select, always{Immer} never{Niemals} ask{Fragen} other{{option}} }",
     "@downloadTranscodeEnableOption": {
         "placeholders": {
@@ -1421,7 +1326,7 @@
     "@shuffleAlbumsNext": {
         "description": "Label for action that shuffles all albums of an artist or genre and adds them at the start of Next Up"
     },
-    "startInstantMixForIndividualTracksSwitchSubtitle": "Startet beim Tippen auf einen Titel im \"Titel\"-Tab einen Sofort-Mix, anstatt nur einen einzelnen Titel abzuspielen.",
+    "startInstantMixForIndividualTracksSwitchSubtitle": "Startet beim Tippen auf einen Titel im \"Titel\"-Tab einen Sofort-Mix, anstatt die Titel in Reihenfolge abzuspielen.",
     "maxConcurrentDownloadsSubtitle": "Eine Erhöhung der gleichzeitigen Downloads kann ein erhöhtes Herunterladen im Hintergrund erlauben, kann aber bei sehr großen Downloads zu Fehlern oder zu exzessiven Verzögerungen führen.",
     "@maxConcurrentDownloadsSubtitle": {
         "description": "Description of setting controlling max concurrent downloads."
@@ -1444,8 +1349,7 @@
         "description": "Description of setting controlling download worker count."
     },
     "oneLineMarqueeTextButton": "Auto-Scrollen bei langen Titeln",
-    "marqueeOrTruncateButtonSubtitle": "Am Ende zu langer Tracktitel … anzeigen, statt zu scrollen",
-    "volumeNormalizationModeSelectorDescription": "Dynamisch\nBeim Abspielen mehrerer Titel eines Albums in Reihenfolge (z.B. beim Spielen eines Albums, oder wenn Titel des gleichen Albums in einer Playlist sind) wird der Album Gain verwendet. Ansonsten wird der Track Gain verwendet.\n\nTitelbezogen:\nEs wird immer der Track Gain verwendet, selbst wenn ein ganzes Album gespielt wird.\n\nAlbumbezogen:\nDer Album Gain wird immer verwendet, es sei denn dieser ist nicht vorhanden (z.B. bei Singles). In diesem Fall wird stattdessen der Track-Gain verwendet.\n\nNur für Alben:\nLautstärken-Normalisierung wird nur bei der Wiedergabe von Alben (mit dem Album Gain) angewendet, aber nicht für individuelle Titel.",
+    "volumeNormalizationModeSelectorDescription": "Dynamisch\nBeim Abspielen mehrerer Titel eines Albums in Reihenfolge (z.B. beim Spielen eines Albums, oder wenn Titel des gleichen Albums in einer Wiedergabeliste sind) wird der Album Gain verwendet. Ansonsten wird der Track Gain verwendet.\n\nTitelbezogen:\nEs wird immer der Track Gain verwendet, selbst wenn ein ganzes Album gespielt wird.\n\nAlbumbezogen:\nDer Album Gain wird immer verwendet, es sei denn dieser ist nicht vorhanden (z.B. bei Singles). In diesem Fall wird stattdessen der Track-Gain verwendet.\n\nNur für Alben:\nLautstärken-Normalisierung wird nur bei der Wiedergabe von Alben (mit dem Album Gain) angewendet, aber nicht für individuelle Titel.",
     "@volumeNormalizationModeSelectorDescription": {
         "description": "Description for the dropdown that selects the replay gain mode, shown in a dialog that opens when the user presses the info icon next to the dropdown"
     },
@@ -1485,7 +1389,7 @@
     "@startInstantMixForIndividualTracksSwitchTitle": {
         "description": "Title for the switch that toggles if tapping a track on the tracks tab will start an instant mix of that track instead of just playing a single track."
     },
-    "itemTypeSubtitle": "{itemType, select, album{Album} playlist{Playlist} artist{Künstler} genre{Genre} track{Track} library{Bibliothek} unknown{Item} other{{itemType}}} {itemName}",
+    "itemTypeSubtitle": "{itemType, select, album{Album} playlist{Wiedergabeliste} artist{Künstler} genre{Genre} track{Track} library{Bibliothek} unknown{Element} other{{itemType}}} {itemName}",
     "@itemTypeSubtitle": {
         "placeholders": {
             "itemType": {
@@ -1503,7 +1407,7 @@
     "prioritizePlayerCover": "Album Cover priorisieren",
     "suppressPlayerPaddingSubtitle": "Minimiert den Abstand zwischen den Player-Steuerelementen, wenn das Album Cover nicht die volle Größe hat.",
     "suppressPlayerPadding": "Abstand um die Player Controls unterdrücken",
-    "removeFromPlaylistPrompt": "'{itemName}' aus der Playlist '{playlistName}' entfernen?",
+    "removeFromPlaylistPrompt": "'{itemName}' aus der Wiedergabeliste '{playlistName}' entfernen?",
     "@removeFromPlaylistPrompt": {
         "placeholders": {
             "itemName": {
@@ -1515,7 +1419,7 @@
         },
         "description": "Prompt on dialog to confirm a removal from playlist"
     },
-    "finampCollectionNames": "{itemType, select, favorites{Favoriten} allPlaylists{Alle Playlists} fiveLatestAlbums{Die 5 neuesten Alben} allPlaylistsMetadata{Playlist Metadaten} other{{itemType}} }",
+    "finampCollectionNames": "{itemType, select, favorites{Favoriten} allPlaylists{Alle Wiedergabelisten} fiveLatestAlbums{Die 5 neuesten Alben} allPlaylistsMetadata{Wiedergabelisten-Metadaten} other{{itemType}} }",
     "@finampCollectionNames": {
         "placeholders": {
             "itemType": {
@@ -1547,9 +1451,9 @@
     },
     "trackOfflineFavoritesSubtitle": "Hierdurch werden im Offline-Modus aktuellere Favoriten-Markierungen angezeigt. Es werden keine zusätzlichen Dateien heruntergeladen.",
     "trackOfflineFavorites": "Alle Favoriten-Markierungen synchronisieren",
-    "allPlaylistsInfoSettingSubtitle": "Metadaten für alle Playlisten synchronisieren, um dein Playlist-Erlebnis zu verbessern",
+    "allPlaylistsInfoSettingSubtitle": "Metadaten für alle Wiedergabelisten synchronisieren, um dein Wiedergabelisten-Erlebnis zu verbessern",
     "fiveLatestAlbumsSettingSubtitle": "Downloads werden entfernt, sobald sie nicht mehr aktuell sind. Sperre den Download, um zu verhindern, dass ein Album entfernt wird.",
-    "cacheLibraryImagesSettingsSubtitle": "Alle Album-, Künstler-, Genre- und Playlist-Cover der momentan aktiven Bibliothek werden heruntergeladen.",
+    "cacheLibraryImagesSettingsSubtitle": "Alle Album-, Künstler-, Genre- und Wiedergabelisten-Cover der momentan aktiven Bibliothek werden heruntergeladen.",
     "showProgressOnNowPlayingBarTitle": "Playback-Fortschritt im In-App-Miniplayer anzeigen",
     "@showProgressOnNowPlayingBarTitle": {
         "description": "Title for the setting that controls if the in-app miniplayer / now playing bar at the bottom of the music screen functions as a progress bar"
@@ -1578,7 +1482,6 @@
     "@resetSettingsPromptGlobalConfirm": {
         "description": "A differently worded Confirm button to prevent the user from instandly clicking confirm because they are about to reset all settings to their default value"
     },
-    "marqueeOrTruncateButton": "Ellipse für lange Titel verwenden",
     "cacheLibraryImagesSettings": "Bilder der aktiven Bibliothek zwischenspeichern",
     "lyricsAlignmentSubtitle": "Legt die Ausrichtung von Lyrics in der Lyrics-Ansicht fest.",
     "@lyricsAlignmentSubtitle": {
@@ -1594,7 +1497,7 @@
     "@showCoversOnAlbumScreenSubtitle": {
         "description": "Subtitle for the setting that controls if album covers are shown for each track separately on the album screen"
     },
-    "itemDeletedSnackbar": "{itemType, select, album{Album} playlist{Playlist} artist{Künstler} genre{Genre} track{Titel} library{Bibliothek} other{Item}} wurde {deviceType, select, device{vom Gerät} server{vom Server} other{unknown}} gelöscht",
+    "itemDeletedSnackbar": "{itemType, select, album{Album} playlist{Wiedergabeliste} artist{Künstler} genre{Genre} track{Titel} library{Bibliothek} other{Element}} wurde {deviceType, select, device{vom Gerät} server{vom Server} other{unbekannt}} gelöscht",
     "@itemDeletedSnackbar": {
         "description": "Used whenever item gets deleted from the device or server, message in snackbar"
     },
@@ -1619,7 +1522,7 @@
     "@downloadSizeWarningCutoffSubtitle": {
         "description": "Subtitle for the setting controlling when to warn about a large download"
     },
-    "deleteFromTargetDialogText": "Du bist dabei, {itemType, select, album{das Album} playlist{die Playlist} artist{den Künstler} genre{das Genre} track{den Titel} library{die Bibliothek} other{das Item}} {device, select, device{von diesem Gerät zu löschen} server{von der Bibliothek und dem Dateisystem des Servers zu löschen.{deleteType, select, canDelete{ Das Item wird dadurch auch von diesem Gerät gelöscht.} cantDelete{ Das Item wird bis zur nächsten Synchronisierung auf diesem Gerät bleiben.} notDownloaded{} other{}}\nDiese Aktion kann nicht rückgängig gemacht werden} other{}}.",
+    "deleteFromTargetDialogText": "Du bist dabei, {itemType, select, album{das Album} playlist{die Wiedergabeliste} artist{den Künstler} genre{das Genre} track{den Titel} library{die Bibliothek} other{das Element}} {device, select, device{von diesem Gerät zu löschen} server{von der Bibliothek und dem Dateisystem des Servers zu löschen.{deleteType, select, canDelete{ Das Item wird dadurch auch von diesem Gerät gelöscht.} cantDelete{ Das Item wird bis zur nächsten Synchronisierung auf diesem Gerät bleiben.} notDownloaded{} other{}}\nDiese Aktion kann nicht rückgängig gemacht werden} other{}}.",
     "@deleteFromTargetDialogText": {
         "description": "(Important: Note the space in front of some cases) A Confirm Prompt used whenever an item is about to be deleted from the device or server. The Server case should explain that this cannot be reverted, this information is not needed for the device since the user can just download the track again. The delete Type adapts the server text even more in can the user can or cant delete the item."
     },
@@ -1634,24 +1537,6 @@
     "releaseDateFormatTitle": "Release-Datum Format",
     "@releaseDateFormatTitle": {
         "description": "Title for the setting that controls the format release dates throughout the app."
-    },
-    "deleteDownloadsConfirmButtonText": "Löschen",
-    "@deleteDownloadsConfirmButtonText": {
-        "description": "Shown in the confirmation dialog for deleting downloaded media from the local device."
-    },
-    "deleteDownloadsPrompt": "Bist du dir sicher, dass du {itemType, select, album{das Album} playlist{die Playlist} artist{den Künstler} genre{das Genre} track{den Track} library{die Bibliothek} other{das Item}} '{itemName}' von diesem Gerät löschen möchtest?",
-    "@deleteDownloadsPrompt": {
-        "placeholders": {
-            "itemName": {
-                "type": "String",
-                "example": "Abandon Ship"
-            },
-            "itemType": {
-                "type": "String",
-                "example": "album"
-            }
-        },
-        "description": "Confirmation prompt shown before deleting downloaded media from the local device, destructive action, doesn't affect the media on the server."
     },
     "releaseDateFormatYear": "Jahr",
     "@releaseDateFormatYear": {
@@ -1732,7 +1617,7 @@
     "@autoOfflineSettingDescription": {
         "description": "Setting description. Make sure the Mode names match the translations."
     },
-    "noItemsDownloaded": "Keine Items heruntergeladen.",
+    "noItemsDownloaded": "Keine Elemente heruntergeladen.",
     "@noItemsDownloaded": {
         "description": "Shown on the downloads screen for sections without any downloaded items."
     },
@@ -1791,7 +1676,6 @@
             }
         }
     },
-    "playbackReporting": "Wiedergabebericht",
     "outputMenuVolumeSectionTitle": "Lautstärke",
     "@outputMenuVolumeSectionTitle": {
         "description": "Title for the volume section in the output menu"
@@ -1808,7 +1692,7 @@
     "@outputMenuButtonTitle": {
         "description": "Button title for opening the output menu/panel"
     },
-    "libraryDownloads": "Bibliothek Downloads",
+    "libraryDownloads": "Bibliothek-Downloads",
     "@libraryDownloads": {
         "description": "Title for the library downloads section on the downloads screen."
     },
@@ -1825,7 +1709,7 @@
     "@networkSettingsTitle": {
         "description": "Title for the network settings screen"
     },
-    "missingSchemaError": "Url muss mit http(s):// beginnen",
+    "missingSchemaError": "URL muss mit http(s):// beginnen",
     "@missingSchemaError": {
         "description": "Snackbar message when the user changes their home/public address but it doesn't start with http"
     },
@@ -1833,8 +1717,8 @@
     "@testConnectionButtonLabel": {
         "description": "Button to test the public and local url inside the network settings tab"
     },
-    "autoSwitchItemCurationTypeTitle": "Item-Kuratierungstyp automatisch wechseln",
-    "showArtistsTracksSection": "Titel Section einblenden",
+    "autoSwitchItemCurationTypeTitle": "Element-Kuratierungstyp automatisch wechseln",
+    "showArtistsTracksSection": "Abschnitt der Titel einblenden",
     "stopAndClearQueue": "Playback stoppen und Warteschlange leeren",
     "@stopAndClearQueue": {
         "description": "Label for a button that stops playback and removes all tracks from the queue."
@@ -1848,36 +1732,29 @@
     "favoriteAlbums": "Lieblingsalben",
     "favoriteArtists": "Lieblingskünstler",
     "randomTracks": "Titel (zufällig)",
-    "randomAlbums": "Alben (zufällig)",
-    "randomArtists": "Künstler (zufällig)",
     "mostPlayed": "Oft gespielt",
     "favorites": "Favoriten",
-    "randomFavoritesFirst": "Zufällig (Favoriten zuerst)",
     "recentlyAdded": "Kürzlich hinzugefügt",
     "latestReleases": "Neu veröffentlicht",
     "itemSectionsOrderSubtitle": "Legt die Reihenfolge der Abschnitte fest.",
     "@itemSectionsOrderSubtitle": {
         "description": "Description of the setting that controls the order of item sections on the screens."
     },
-    "genreItemSectionFilterChipOrderSubtitle": "Legt die Reihenfolge der für Item Sections verfügbaren Filter fest.",
+    "genreItemSectionFilterChipOrderSubtitle": "Legt die Reihenfolge der für Elementabschnitte verfügbaren Filter fest.",
     "@genreItemSectionFilterChipOrderSubtitle": {
         "description": "Description of the setting that controls the order of item sections filter chips."
     },
-    "artistItemSectionFilterChipOrderTitle": "Titel Section Filter Reihenfolge",
+    "artistItemSectionFilterChipOrderTitle": "Filterreihenfolge für Abschnitt der Titel",
     "@artistItemSectionFilterChipOrderTitle": {
         "description": "Label for the setting that controls the order of the tracks sections filter chips."
     },
-    "artistItemSectionFilterChipOrderSubtitle": "Legt die Reihenfolge der für die Titel Section zur Verfügung stehenden Filter fest.",
+    "artistItemSectionFilterChipOrderSubtitle": "Legt die Reihenfolge der für den Abschnitt der Titel zur Verfügung stehenden Filter fest.",
     "@artistItemSectionFilterChipOrderSubtitle": {
         "description": "Description of the setting that controls the order of the tracks sections filter chips."
     },
     "genreListsInheritSorting": "Sortierung auch auf „Alle anzeigen“ Liste anwenden",
     "@genreListsInheritSorting": {
         "description": "Label for the setting that controls if a See All Genre Lists should inherit the Genre Sorting and Filtering."
-    },
-    "curatedItemsMostPlayedOfflineTooltip": "Nicht verfügbar im Offline-Modus.",
-    "@curatedItemsMostPlayedOfflineTooltip": {
-        "description": "Tooltip for Most Played on Curated Items in Offline Mode."
     },
     "seeAll": "Alle",
     "@seeAll": {
@@ -1899,7 +1776,7 @@
     "@autoReloadQueueSubtitle": {
         "description": "Subtitle for the setting that controls if the queue is automatically reloaded when the source changes"
     },
-    "autoSwitchItemCurationTypeSubtitle": "Wenn aktiviert, werden Item Sections auf der Künstler- und Genreseite automatisch in einen anderen Kurationstyp wechseln, falls keine Items verfügbar sind (z.B. wenn ein spezieller Künstler keine Favoriten hat).",
+    "autoSwitchItemCurationTypeSubtitle": "Wenn aktiviert, werden Elementabschnitte auf der Künstler- und Genreseite automatisch in einen anderen Kurationstyp wechseln, falls keine Elemente verfügbar sind (z.B. wenn ein spezieller Künstler keine Favoriten hat).",
     "allLibraries": "Alle Bibliotheken",
     "@allLibraries": {
         "description": "All Libraries"
@@ -1912,7 +1789,6 @@
     "@startupErrorCallToAction": {
         "description": "The subtitle / call to action for what to do after encountering a startup error"
     },
-    "onlineMode": "Online Mode",
     "startupErrorTitle": "Beim Starten der App ist etwas schiefgegangen!",
     "@startupErrorTitle": {
         "description": "The title for the error screen that shows when startup fails."
@@ -1921,7 +1797,7 @@
     "@startupErrorWorkaround": {
         "description": "The subtitle for how to manually recover from a startup error"
     },
-    "showArtistsTracksSectionSubtitle": "Ob eine Section mit bis zu 5 Titel angezeigt werden soll. Wenn aktiviert, kannst du zwischen Oft gespielt, Favoriten, Zufällig, Neu veröffentlicht, Kürzlich hinzugefügt und Kürzlich gehört wechseln.",
+    "showArtistsTracksSectionSubtitle": "Ob ein Abschnitt mit bis zu fünf Titeln angezeigt werden soll. Wenn aktiviert, kannst du zwischen \"Oft gespielt\", \"Favoriten\", \"Zufällig\", \"Neu veröffentlicht\", \"Kürzlich hinzugefügt\" und \"Kürzlich gehört\" wechseln.",
     "genreFilterArtistScreensSubtitle": "Wenn aktiviert, werden in den Künstlerseiten (die durch ein Genre geöffnet wurden) nur die Titel und Alben angezeigt, die das entsprechende Genre aufweisen. (Der Genre Filter kann jederzeit manuell entfernt werden, um alle Titel und Alben anzuzeigen.)",
     "@genreFilterArtistScreensSubtitle": {
         "description": "Description of the setting that controls if a genreFilter should get applied to ArtistScreens when accessing the ArtistScreens through a Genre."
@@ -1938,7 +1814,7 @@
     "@genreFilterArtistScreens": {
         "description": "Label for the setting that controls if a genreFilter should get applied to ArtistScreens when accessing the ArtistScreens through a Genre."
     },
-    "genreListsInheritSortingSubtitle": "Wenn aktiviert, werden die „Alle“ Listen die Sortierung und den Filter von der Genreseite übernehmen. Wenn deaktiviert, werden die Einstellungen der Bibliothek-Tabs verwendet. Beim Tippen auf die Item-Zahlen ganz oben oder auf den \\\"Playlists durchsuchen\\\" Button werden die Listen immer mit den Einstellungen der Bibliothek-Tabs geöffnet.",
+    "genreListsInheritSortingSubtitle": "Wenn aktiviert, werden die „Alle“ Listen die Sortierung und den Filter von der Genreseite übernehmen. Wenn deaktiviert, werden die Einstellungen der Bibliothek-Tabs verwendet. Beim Tippen auf die Element-Zahlen ganz oben oder auf die Schaltfläche \\\"Wiedergabelisten durchsuchen\\\" werden die Listen immer mit den Einstellungen der Bibliothek-Tabs geöffnet.",
     "@genreListsInheritSortingSubtitle": {
         "description": "Description of the setting that controls if a See All Genre Lists should inherit the Genre Sorting and Filtering."
     },
@@ -2003,7 +1879,7 @@
     "unknown": "Unbekannt",
     "favorite": "Favorit",
     "duration": "Dauer",
-    "genreNoItems": "Du hast keine {itemType, select, playlists{Playlists} artists{Künstler} albums{Alben} tracks{Titel} other{Items}} aus diesem Genre.",
+    "genreNoItems": "Du hast keine {itemType, select, playlists{Wiedergabeliste} artists{Künstler} albums{Alben} tracks{Titel} other{Elemente}} aus diesem Genre.",
     "@genreNoItems": {
         "description": "Message for empty See All lists for a genre.",
         "placeholders": {
@@ -2020,11 +1896,11 @@
     "@noDateLastPlayed": {
         "description": "Placeholder text if an item has no lastPlayedDate set."
     },
-    "browsePlaylists": "Playlists durchsuchen",
+    "browsePlaylists": "Wiedergabelisten durchsuchen",
     "@browsePlaylists": {
         "description": "Label for a button on the genre screen that brings you to a list of genre-filtered playlists."
     },
-    "genreFilterPlaylistScreens": "Playlists filtern",
+    "genreFilterPlaylistScreens": "Wiedergabelisten filtern",
     "@genreFilterPlaylistScreens": {
         "description": "Label for the setting that controls if a genreFilter should get applied to PlaylistScreens when accessing the PlaylistScreens through a Genre."
     },
@@ -2068,7 +1944,7 @@
             }
         }
     },
-    "genreFilterPlaylistScreensSubtitle": "Wenn aktiviert, werden in den Playlists (die durch ein Genre geöffnet wurden) nur die Titel angezeigt, die das entsprechende Genre aufweisen. (Der Genre Filter kann jederzeit manuell entfernt werden, um alle Titel anzuzeigen.)",
+    "genreFilterPlaylistScreensSubtitle": "Wenn aktiviert, werden in den Wiedergabelisten (die durch ein Genre geöffnet wurden) nur die Titel angezeigt, die das entsprechende Genre aufweisen. (Der Genrefilter kann jederzeit manuell entfernt werden, um alle Titel anzuzeigen.)",
     "@genreFilterPlaylistScreensSubtitle": {
         "description": "Description of the setting that controls if a genreFilter should get applied to PlaylistScreens when accessing the PlaylistScreens through a Genre."
     },
@@ -2101,7 +1977,7 @@
     "@applyFilterOnGenreChipTapTitle": {
         "description": "Title for the setting that controls if taps on genre chips should apply a genre filter to the current screen or should redirect to the GenreScreen."
     },
-    "applyFilterOnGenreChipTapSubtitle": "Standardmäßig öffnet ein Tippen die entsprechende Genreseite, während ein Gedrückthalten die momentane Künstlerseite oder Playlist filtert. Ist diese Option aktiviert, wird das Verhalten umgekehrt.",
+    "applyFilterOnGenreChipTapSubtitle": "Standardmäßig öffnet ein Tippen die entsprechende Genreseite, während ein Gedrückthalten die momentane Künstlerseite oder Wiedergabeliste filtert. Ist diese Option aktiviert, wird das Verhalten umgekehrt.",
     "@applyFilterOnGenreChipTapSubtitle": {
         "description": "Subtitle for the setting that controls if taps on genres should apply a genre filter to the current screen or should redirect to the GenreScreen."
     },
@@ -2109,7 +1985,7 @@
     "@defaultOrder": {
         "description": "Default sorting order for playlists (server order)"
     },
-    "editItemTitle": "{itemType, select, playlist{Playlist} other{}} bearbeiten",
+    "editItemTitle": "{itemType, select, playlist{Wiedergabeliste} other{}} bearbeiten",
     "@editItemTitle": {
         "placeholders": {
             "itemType": {
@@ -2127,7 +2003,7 @@
             }
         }
     },
-    "itemCountLoading": "{childType, select, track{Titel} album{Alben} other{Items}}",
+    "itemCountLoading": "{childType, select, track{Titel} album{Alben} other{Elemente}}",
     "@itemCountLoading": {
         "description": "Shown while the item count is being calculated.",
         "placeholders": {
@@ -2176,7 +2052,7 @@
     "@preferLocalNetworkActiveAddressInfoText": {
         "description": "Shows the active address inside the network settings screen so the user can see if this feature works"
     },
-    "itemCount": "{childType, select, track{{amount, plural, =1{1 Titel} other{{amount} Titel}}} album{{amount, plural, =1{1 Album} other{{amount} Alben}}} other{{amount, plural, =1{1 Item} other{{amount} Items}}}}",
+    "itemCount": "{childType, select, track{{amount, plural, =1{1 Titel} other{{amount} Titel}}} album{{amount, plural, =1{1 Album} other{{amount} Alben}}} other{{amount, plural, =1{1 Element} other{{amount} Elemente}}}}",
     "@itemCount": {
         "description": "Error shown when the library select screen fails to load.",
         "placeholders": {
@@ -2189,10 +2065,6 @@
                 "type": "int"
             }
         }
-    },
-    "preferLocalNetworkInfoBox": "Diese Funktion erfordert Standortberechtigungen (und der Standort muss aktiviert sein), um den Netzwerknamen zu lesen.",
-    "@preferLocalNetworkInfoBox": {
-        "description": "This is only shown on ios and android since desktop doesnt require location permissions"
     },
     "automaticOfflineModeOverrideActiveTitle": "Automatisches Wechseln pausiert",
     "@automaticOfflineModeOverrideActiveTitle": {
@@ -2228,30 +2100,22 @@
     "@autoOfflineOptionUnreachable": {
         "description": "This is shown when the autoOffline feature is set to Unreachable, this means offline mode will be automatically enabled when - after a network change - the server cant be pinged"
     },
-    "syncPlaybackSpeedAndPitchLabel": "Wiedergabegeschwindigkeit und Tonhöhe synchronisieren",
+    "syncPlaybackSpeedAndPitchLabel": "Tempo & Tonhöhe synchronisieren",
     "@syncPlaybackSpeedAndPitchLabel": {
         "description": "Label for the checkbox that toggled is the pitch is adjusted along with the playback speed, or if the pitch is kept constant. Shown in the speed submenu on the track menu"
     },
     "adaptive": "Adaptiv",
-    "shuffleCountButton": "Zufällig ({count,plural,=1{{count} Titel} other{{count} Titel}})",
-    "@shuffleCountButton": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "logoutButtonSubtitle": "Das Anmelden an einem anderen Server löscht die aktuellen Downloads",
     "none": "Nichts",
-    "createPlaylistFromCurrentQueue": "Wiedergabeverlauf in Playlist speichern",
+    "createPlaylistFromCurrentQueue": "Warteschlange in Wiedergabeliste speichern",
     "@createPlaylistFromCurrentQueue": {
         "description": "Label for a button that creates a new playlist from the current queue."
     },
-    "additionalBaseItemInfoTitle": "Zusätzliche Item Info",
+    "additionalBaseItemInfoTitle": "Zusätzliche Element-Info",
     "@additionalBaseItemInfoTitle": {
         "description": "Title for the setting that controls the displayed additional item info."
     },
-    "additionalBaseItemInfoSubtitle": "Legt fest, welche zusätzlichen Informationen für Items in Listen angezeigt werden. Bei der Einstellung „Adaptiv“ werden die Informationen automatisch basierend auf der aktuellen Sortierung oder dem Kontext ausgewählt.",
+    "additionalBaseItemInfoSubtitle": "Legt fest, welche zusätzlichen Informationen für Elemente in Listen angezeigt werden. Bei der Einstellung „Adaptiv“ werden die Informationen automatisch basierend auf der aktuellen Sortierung oder dem Kontext ausgewählt.",
     "@additionalBaseItemInfoSubtitle": {
         "description": "Subtitle for the setting that controls the displayed additional item info."
     },
@@ -2315,7 +2179,7 @@
     "@quickConnectAuthorizationMenuStateSubtitleIdle": {
         "description": "Subtitle for the quick connect authorization menu state info (above the input field) while the code hasn't been submitted yet"
     },
-    "quickConnectAuthorizationMenuStateTitleProcessing": "Versuche, die Anfrage zu autorisieren",
+    "quickConnectAuthorizationMenuStateTitleProcessing": "Autorisiere Anfrage",
     "@quickConnectAuthorizationMenuStateTitleProcessing": {
         "description": "Title for the quick connect authorization menu state info (above the input field) while a request is being processed"
     },
@@ -2395,7 +2259,7 @@
     "@autoExpandPlayerScreenSubtitle": {
         "description": "Subtitle for the setting that controls if the player screen is opened directly after starting a new queue"
     },
-    "confirmAddCollectionItemToPlaylist": "Bist du sicher, dass du alle Titel von {itemType, select, album{dem Album} playlist{der Playlist} artist{dem Künstler} genre{dem Genre} other{dem Item}} '{itemName}' zu dieser Playlist hinzufügen möchtest? Sie können nur einzeln wieder entfernt werden.",
+    "confirmAddCollectionItemToPlaylist": "Bist du sicher, dass du alle Titel von {itemType, select, album{dem Album} playlist{der Wiedergabeliste} artist{dem Künstler} genre{dem Genre} other{dem Element}} '{itemName}' zu dieser Wiedergabeliste hinzufügen möchtest? Sie können nur einzeln wieder entfernt werden.",
     "@confirmAddCollectionItemToPlaylist": {
         "description": "Warning dialog for adding an album, artist, etc. or multiple tracks to a playlist, clarifying that this cannot be undone without removing all tracks individually and manually.",
         "placeholders": {
@@ -2408,7 +2272,7 @@
             }
         }
     },
-    "confirmAddMultipleTracksToPlaylist": "Bist du sicher, dass du {trackCount} Titel zu dieser Playlist hinzufügen möchtest? Sie können nur einzeln wieder entfernt werden.",
+    "confirmAddMultipleTracksToPlaylist": "Bist du sicher, dass du {trackCount} Titel zu dieser Wiedergabeliste hinzufügen möchtest? Sie können nur einzeln wieder entfernt werden.",
     "@confirmAddMultipleTracksToPlaylist": {
         "description": "Warning dialog for adding multiple tracks to a playlist, clarifying that this cannot be undone without removing all tracks individually and manually.",
         "placeholders": {
@@ -2421,7 +2285,7 @@
     "@preferAddingToFavoritesOverPlaylistsTitle": {
         "description": "Title for the setting that swaps the default behavior of short- vs. long-press on the heart/favorite icon"
     },
-    "preferAddingToFavoritesOverPlaylistsSubtitle": "Wenn aktiviert, wird durch kurzes Tippen ein Titel zu den Favoriten hinzugefügt, und durch langes Drücken wird das Menü „Zur Playlist hinzufügen“ geöffnet. Standardmäßig ist es umgekehrt.",
+    "preferAddingToFavoritesOverPlaylistsSubtitle": "Wenn aktiviert, wird durch kurzes Tippen ein Titel zu den Favoriten hinzugefügt, und durch langes Drücken wird das Menü „Zur Wiedergabeliste hinzufügen“ geöffnet. Standardmäßig ist es umgekehrt.",
     "@preferAddingToFavoritesOverPlaylistsSubtitle": {
         "description": "Subtitle for the setting that swaps the default behavior of short- vs. long-press on the heart/favorite icon"
     },
@@ -2447,7 +2311,7 @@
         "description": "Label shown on drag handles of track list  tiles in the queue list"
     },
     "shuffleSome": "Zufällig",
-    "playbackActionPageNewQueue": "Neue Warteschleife",
+    "playbackActionPageNewQueue": "Neue Warteschlange",
     "@playbackActionPageNewQueue": {
         "description": "Label for the playback action page that contains all actions related to starting a new queue"
     },
@@ -2519,15 +2383,11 @@
     "@androidImageErrorPrompt": {
         "description": "Label shown on popup dialog when adding a download location when writing songs succeeds but writing images fails, which can occur on android."
     },
-    "addDownloadLocationsErrorButton": "Trotzdem hinzufügen",
-    "@addDownloadLocationsErrorButton": {
-        "description": "Label shown on button for adding a download location we suspect to be buggy"
-    },
     "syncFailedWarningShort": "Warnung: Einige Downloads konnten nicht mit dem Server synchronisiert werden.",
     "@syncFailedWarningShort": {
         "description": "Simple warning message for when download sync fails due to items being deleted from the server."
     },
-    "syncFailedWarningLong": "Einige Downloads konnten nicht mit dem Server synchronisiert werden. Das zugehörige Item auf dem Server wurde wahrscheinlich gelöscht. Der fehlgeschlagene Download sollte gelöscht werden, um veraltete Dateien zu bereinigen.",
+    "syncFailedWarningLong": "Einige Downloads konnten nicht mit dem Server synchronisiert werden. Das zugehörige Element auf dem Server wurde wahrscheinlich gelöscht. Der fehlgeschlagene Download sollte gelöscht werden, um veraltete Dateien zu bereinigen.",
     "@syncFailedWarningLong": {
         "description": "Expanded warning message for when download sync fails due to items being deleted from the server."
     },
@@ -2551,7 +2411,7 @@
     "@missingBlurhashWarning": {
         "description": "A warning message displayed on the downloads screen if the jellyfin server is missing blurhashes."
     },
-    "updatePlaylistButtonLabel": "Playlist aktualisieren",
+    "updatePlaylistButtonLabel": "Wiedergabeliste aktualisieren",
     "@updatePlaylistButtonLabel": {
         "description": "Label for the button that updates the playlist on the edit playlist screen"
     },
@@ -2587,17 +2447,17 @@
     "@discardChangesConfirmButton": {
         "description": "Positive action button for the dialog shown when the user tries to leave the playlist edit screen with unsaved changes"
     },
-    "accentColor": "Akzent Farbe",
+    "accentColor": "Akzentfarbe",
     "@accentColor": {
         "description": "Title of the accent color setting"
     },
-    "accentColorTitle": "Wähle eine Akzent Farbe",
+    "accentColorTitle": "Wähle eine Akzentfarbe",
     "@accentColorTitle": {
         "description": "Title for the accent color picker sheet"
     },
     "defaultWord": "Standard",
     "useDefaultButton": "Zurücksetzen auf Standard-Akzentfarbe",
-    "colorCode": "Farb Code (Hex)",
+    "colorCode": "Farbcode (Hex)",
     "@colorCode": {
         "description": "Label for a text field where the user can manually enter a color in hexadecimal format"
     },
@@ -2606,15 +2466,11 @@
         "description": "Hint text for the color code input field"
     },
     "save": "Speichern",
-    "invalidColorCode": "Ungültiger Farbcode",
-    "@invalidColorCode": {
-        "description": "Snackbar message shown when the user tries to save an invalid hex color code"
-    },
-    "systemAccentColor": "Systemfarben benutzen",
+    "systemAccentColor": "System-Akzentfarbe verwenden",
     "@systemAccentColor": {
         "description": "Title of the System Accent Color setting."
     },
-    "systemAccentColorHasPriorityInfo": "Benutzerdefinierte Akzenfarben gesperrt, da Systemfarben benutzt werden",
+    "systemAccentColorHasPriorityInfo": "Benutzerdefinierte Akzentfarben gesperrt, da Systemfarben benutzt werden",
     "@systemAccentColorHasPriorityInfo": {
         "description": "Text under the AccentColorTitle which is only visible when the system color is enabled since the system color will be prioritized over custom accent color"
     },
@@ -2622,16 +2478,16 @@
     "@amoledTheme": {
         "description": "Schalter, welches dunkelgrau mit schwarz beim dunklen Farbschema ersetzt"
     },
-    "amoledThemeSubtitle": "Ersetzt das dunkle Farbschema mit einem puren schwarzen Thema.",
+    "amoledThemeSubtitle": "Ersetzt das dunkle Farbschema mit einem reinen schwarzen Thema.",
     "useMonochromeIcon": "Monochromes Logo benutzen",
     "@useMonochromeIcon": {
         "description": "Toggles the Finamp icon between classic and it being monochromic. This does not change the outside-app-icon"
     },
-    "useMonochromeIconSubtitle": "Dies betrifft nur das Logo in der App selbst, nicht das im Launcher.",
+    "useMonochromeIconSubtitle": "Dies betrifft nur das Logo in der App selbst, nicht das Logo im Launcher.",
     "@useMonochromeIconSubtitle": {
         "description": "Subtitle for the toggle that switches the Finamp icon between classic and it being monochromic."
     },
-    "downloadAllPlaylistsSettingWarning": "Hinweis: Diese Aktion wird alle Elemente aller Playlisten herunterladen, egal aus welcher Bibliothek diese stammen.",
+    "downloadAllPlaylistsSettingWarning": "Hinweis: Diese Aktion wird alle Elemente aller Wiedergabelisten herunterladen, egal aus welcher Bibliothek diese stammen.",
     "snackbarOptionsMenuTitle": "Nachrichten Verwalten",
     "@snackbarOptionsMenuTitle": {
         "description": "Title for the snackbar options menu that allows the user to manage snackbar messages"
@@ -2660,11 +2516,11 @@
     "@movePlayNext": {
         "description": "Used for moving a track to the \"Next Up\" queue at the first position, to play right after the current track finishes playing"
     },
-    "moveAddToNextUp": "Zu \"Als Nächstes\" bewegen",
+    "moveAddToNextUp": "Zu \"Als Nächstes\" verschieben",
     "@moveAddToNextUp": {
         "description": "Used for moving a track to the \"Next Up\" queue at the end, to play after all prior tracks from Next Up have played"
     },
-    "moveAddToQueue": "Ans Ende bewegen",
+    "moveAddToQueue": "Ans Ende verschieben",
     "@moveAddToQueue": {
         "description": "Used for moving a track to the end of the queue, to play after all prior tracks from the queue have played"
     },
@@ -2681,14 +2537,6 @@
                 "example": "Never Gonna Give You Up"
             }
         }
-    },
-    "radioModeSettingsTitle": "Radio Modus",
-    "@radioModeSettingsTitle": {
-        "description": "Title for the setting that controls the radio mode/algorithm."
-    },
-    "radioModeSettingsSubtitle": "Legt die Methode fest mit der das Radio-Feature neue Tracks hinzufügt.",
-    "@radioModeSettingsSubtitle": {
-        "description": "Subtitle for the setting that controls the radio mode/algorithm."
     },
     "radioModeMenuTitle": "Radio Modus wählen",
     "@radioModeMenuTitle": {
@@ -2742,16 +2590,6 @@
     "@radioModeDisableButtonSubtitle": {
         "description": "Subtitle for the option that disables radio mode."
     },
-    "radioModeOptionConfirmation": "Zum {option, select, reshuffle{Komtinuierlich-Mischen-Modus} random{Zufallsmodus} similar{Ähnlichkeits-Modus} continuous{Kontinuierlich-Modus} albumMix{Album Mix} other{{option}}} gewechselt",
-    "@radioModeOptionConfirmation": {
-        "placeholders": {
-            "option": {
-                "type": "String",
-                "description": "Corresponds to RadioMode.name"
-            }
-        },
-        "description": "Confirmation displayed when the radio mode is changed."
-    },
     "radioModeEnabledSubtitle": "Tippen zum Konfigurieren",
     "@radioModeEnabledSubtitle": {
         "description": "Subtitle displayed in the queue to show when radio mode is enabled."
@@ -2759,10 +2597,6 @@
     "radioModeDisabledSubtitle": "Tippen zum Aktivieren",
     "@radioModeDisabledSubtitle": {
         "description": "Subtitle displayed in the queue to show that radio mode is disabled."
-    },
-    "radioModeDisabledBecauseNotAvailableOfflineSubtitle": "Momentaner Radio-Modus nicht im Offline-Modus verfügbar.",
-    "@radioModeDisabledBecauseNotAvailableOfflineSubtitle": {
-        "description": "Subtitle displayed in the queue to show that radio mode is disabled because the current mode is not available offline."
     },
     "radioModeDescription": "{mode, select, reshuffle{Die Warteschlange wird kontinuierlich durchgemischt} random{Tracks der ursprünglichen Auswahl werden zufällig hinzugefügt} similar{Tracks werden basierend auf der ursprünglichen Warteschlange hinzugefügt} continuous{Tracks werden basierend auf dem derzeitigen Track hinzugefügt} albumMix{Ähnliche Alben werden hinzugefügt} other{}}",
     "@radioModeDescription": {
@@ -2888,7 +2722,7 @@
     "@explicit": {
         "description": "Label for content that is considered explicit, usually marked by an 'E' in music apps"
     },
-    "lyricsEmptyStateLoading": "Songtexte werden geladen...",
+    "lyricsEmptyStateLoading": "Songtexte werden geladen…",
     "@lyricsEmptyStateLoading": {
         "description": "Message shown while lyrics are being loaded"
     },
@@ -2928,5 +2762,956 @@
             }
         },
         "description": "Options in multi-channel handling dropdown"
-    }
+    },
+    "ascending": "Aufsteigend",
+    "@ascending": {
+        "description": "Label for ascending order."
+    },
+    "descending": "Absteigend",
+    "@descending": {
+        "description": "Label for descending order."
+    },
+    "volumeControlHint": "Mit {shortcut} Lautstärke anpassen",
+    "@volumeControlHint": {
+        "description": "Hint text displayed below the volume bar to inform users about keyboard shortcuts for volume control.",
+        "placeholders": {
+            "shortcut": {
+                "type": "String",
+                "example": "Ctrl + ↑/↓"
+            }
+        }
+    },
+    "seekControlHint": "{shortcut} um -5s/+30s zu springen",
+    "@seekControlHint": {
+        "description": "Shortcut hint for seeking backward 5s or forward 30s.",
+        "placeholders": {
+            "shortcut": {
+                "type": "String",
+                "example": "Ctrl + ←/→"
+            }
+        }
+    },
+    "previousTracksPersistenceModeSelectorTitle": "Sichtbarkeit vorheriger Titel im Warteschleife-Panel",
+    "@previousTracksPersistenceModeSelectorTitle": {
+        "description": "Title for setting that allows to override state of previous tracks header in queue list"
+    },
+    "previousTracksPersistenceModeSelectorSubtitle": "Wenn du die Warteschlange öffnest, sollte der \"Vorherige Tracks\"-Abschnitt … sein.",
+    "@previousTracksPersistenceModeSelectorSubtitle": {
+        "description": "Subtitle for setting that allows to override state of previous tracks header in queue list"
+    },
+    "previousTracksPersistenceModePersistent": "wie zuvor (auf-/zugeklappt)",
+    "@previousTracksPersistenceModePersistent": {
+        "description": "Does nothing to previous tracks header in queue list, using its saved value"
+    },
+    "previousTracksPersistenceModeCollapsed": "zugeklappt (versteckt)",
+    "@previousTracksPersistenceModeCollapsed": {
+        "description": "Overrides saved value to collapse previous tracks header on queue list open"
+    },
+    "previousTracksPersistenceModeExpanded": "aufgeklappt (sichtbar)",
+    "@previousTracksPersistenceModeExpanded": {
+        "description": "Overrides saved value to expand previous tracks header on queue list open"
+    },
+    "home": "Home",
+    "@home": {
+        "description": "Label for the home tab in the main navigation bar"
+    },
+    "homeScreenSettingsTitle": "Home Screen",
+    "@homeScreenSettingsTitle": {
+        "description": "Title for the home screen settings"
+    },
+    "homeScreenSectionPresetPickerMenuTitle": "Wähle ein Preset",
+    "@homeScreenSectionPresetPickerMenuTitle": {
+        "description": "Title for the preset picker menu, which allows users to pick a preset section to add to the home screen"
+    },
+    "homeScreenSectionCustomSectionTitle": "Manuelle Section",
+    "@homeScreenSectionCustomSectionTitle": {
+        "description": "Title for the custom section type, which can be added to the home screen"
+    },
+    "homeScreenSectionCustomSectionDescription": "Konfiguriere deine eigene Section",
+    "@homeScreenSectionCustomSectionDescription": {
+        "description": "Description for the custom section type, which can be added to the home screen"
+    },
+    "homeScreenQuickActionPickerMenuTitle": "Wähle eine Aktion",
+    "@homeScreenQuickActionPickerMenuTitle": {
+        "description": "Title for the quick action picker menu, which allows users to pick a quick action to add to the home screen"
+    },
+    "homeScreenSectionPresetFavoriteTracksTitle": "Favorisierte Titel",
+    "@homeScreenSectionPresetFavoriteTracksTitle": {
+        "description": "Title for the favorite tracks preset section, which can be added to the home screen"
+    },
+    "homeScreenSectionPresetFavoriteTracksDescription": "Favorisierte Titel in zufälliger Reihenfolge",
+    "@homeScreenSectionPresetFavoriteTracksDescription": {
+        "description": "Description for the favorite tracks preset section, which can be added to the home screen"
+    },
+    "homeScreenSectionPresetForgottenFavoriteTracksTitle": "Vergessene favorisierte Titel",
+    "@homeScreenSectionPresetForgottenFavoriteTracksTitle": {
+        "description": "Title for the forgotten favorite tracks preset section, which can be added to the home screen"
+    },
+    "homeScreenSectionPresetForgottenFavoriteTracksDescription": "Favorisierte Titel welche am längsten nicht mehr gespielt wurden",
+    "@homeScreenSectionPresetForgottenFavoriteTracksDescription": {
+        "description": "Description for the forgotten favorite tracks preset section, which can be added to the home screen"
+    },
+    "noExternalDirectories": "Keine externen Pfade.",
+    "@noExternalDirectories": {
+        "description": "Message when the user tries to configure an Appdirectory external download directory but none are availible"
+    },
+    "nameRequired": "Name (Pflichtfeld)",
+    "@nameRequired": {
+        "description": "Descriptor for the required name field when adding download locations."
+    },
+    "exteranlStorageTip": "Wenn der Pfad \"emulated\" nicht enthält, handelt es sich vermutlich um externen Speicher.",
+    "@exteranlStorageTip": {
+        "description": "Helper text in Appdirectory download location config form"
+    },
+    "tooltipDisabled": "{tip} (Deaktiviert)",
+    "@tooltipDisabled": {
+        "placeholders": {
+            "tip": {
+                "type": "String"
+            }
+        },
+        "description": "Added to tooltips on disabled buttons"
+    },
+    "noDownloadsInLocation": "An diesem Ort sind derzeit keine Downloads vorhanden.",
+    "@noDownloadsInLocation": {
+        "description": "Message when deleting a downloads location informing the user it is empty."
+    },
+    "deleteDownloadLocation": "Ort löschen",
+    "@deleteDownloadLocation": {
+        "description": "Button for confirming deletion of deownload location"
+    },
+    "cannotDeleteLocation": "Der Speicherort kann nicht gelöscht werden",
+    "@cannotDeleteLocation": {
+        "description": "Message that a download location cannot currently be deleted."
+    },
+    "cannotDeleteLocationEplanation": "Dieser Speicherort enthält zurzeit Downloads und kann nicht gelöscht werden. Entferne zuerst die folgenden Downloads:",
+    "@cannotDeleteLocationEplanation": {
+        "description": "Explanation that the download location cannot be deleted due to not being empty."
+    },
+    "search": "Suchen",
+    "@search": {
+        "description": "Tooltip for music screen search button"
+    },
+    "globalMenu": "Menü",
+    "@globalMenu": {
+        "description": "Tooltip for menu open button on music screen"
+    },
+    "lookingForSomethingElse": "Suchst du etwas anderes?",
+    "@lookingForSomethingElse": {
+        "description": "Header for home screen customization button"
+    },
+    "builtWithByTheFinampContributors": "Mit ♥ von den Finamp-Mitwirkenden entwickelt.",
+    "@builtWithByTheFinampContributors": {
+        "description": "Message in home screen footer"
+    },
+    "showAll": "Alle",
+    "@showAll": {
+        "description": "Tooltip for show all button on home screen sections"
+    },
+    "failedToLoadSection": "Fehler beim Laden der Section.",
+    "@failedToLoadSection": {
+        "description": "Message when an error is thrown while resolving home screen section"
+    },
+    "sectionContentsNotDownloaded": "Section-Inhalte nicht heruntergeladen.",
+    "@sectionContentsNotDownloaded": {
+        "description": "Message when a home screen section has no items while offline"
+    },
+    "failedToLoadSectionMissingItem": "Fehler beim Laden des Abschnitts - Fehlendes Element.",
+    "@failedToLoadSectionMissingItem": {
+        "description": "Message when the parent item of a home screen section is missing from the server"
+    },
+    "errorLoadingItems": "Fehler beim Laden der Elemente.",
+    "@errorLoadingItems": {
+        "description": "Message when an error occurs while loading home screen section contents"
+    },
+    "noItemsAvailable": "Keine Elemente verfügbar.",
+    "@noItemsAvailable": {
+        "description": "Message when a home screen section has no items while online"
+    },
+    "filters": "Filter",
+    "@filters": {
+        "description": "Label for filters in Sort & Filter menu"
+    },
+    "removeFilter": "Filter entfernen",
+    "@removeFilter": {
+        "description": "Tooltip for removable filter chips in Sort & Filter row"
+    },
+    "removeFilters": "Filter entfernen",
+    "@removeFilters": {
+        "description": "Title for remove filters only variant of sort and filter menu"
+    },
+    "sortFilter": "Sortierung & Filter",
+    "@sortFilter": {
+        "description": "title for Sort & Filter menu"
+    },
+    "editSection": "Abschnitt bearbeiten",
+    "@editSection": {
+        "description": "Label for edit home section menu entry"
+    },
+    "connected": "Verbunden",
+    "@connected": {
+        "description": "Fallback for 'Connected to <server name>' message while server info is loaded"
+    },
+    "timerMinutes": "{minutes} min",
+    "@timerMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        },
+        "description": "Label for sleep timer duration slider"
+    },
+    "timerTracks": "{tracks} Titel",
+    "@timerTracks": {
+        "placeholders": {
+            "tracks": {
+                "type": "int"
+            }
+        },
+        "description": "Label for sleep timer track count slider"
+    },
+    "quickActionsSubtitle": "Wähle die auf dem Home-Screen angezeigten Schnellaktionen aus und ordne sie neu an.",
+    "@quickActionsSubtitle": {
+        "description": "Subtitle for quick actions edit menu"
+    },
+    "selectAnItem": "Element auswählen",
+    "@selectAnItem": {
+        "description": "Title for 'play specific item' quick action edit menu"
+    },
+    "sectionsMenu": "Sections",
+    "@sectionsMenu": {
+        "description": "Title for home screen sections edit menu"
+    },
+    "sectionMenuSubtitle": "Wähle die auf dem Home-Screen angezeigten Sections aus und ordne sie neu an.",
+    "@sectionMenuSubtitle": {
+        "description": "Subtitle for home screen sections edit menu"
+    },
+    "sectionType": "Abschnittsart",
+    "@sectionType": {
+        "description": "Title for home screen section editor section type dropdown (tab view, collection, ect...)"
+    },
+    "featuredCollection": "Hervorgehobene Sammlung",
+    "@featuredCollection": {
+        "description": "Title for home screen section editor collection selector"
+    },
+    "tabType": "Tab-Typ",
+    "@tabType": {
+        "description": "Title for home screen section editor tab type dropdown (albums, artists, ect...)"
+    },
+    "library": "Bibliothek",
+    "@library": {
+        "description": "Title for home screen section editor library selector dropdown, or a general view of the entire active music library (e.g. in CarPlay)"
+    },
+    "currentLibrary": "Ausgewählte Bibliothek",
+    "@currentLibrary": {
+        "description": "Title for dynamic current library option in home screen section editor library selector dropdown"
+    },
+    "loading": "Lade…",
+    "@loading": {
+        "description": "Message when items or libraries are loading in home screen section editor"
+    },
+    "sectionTitle": "Abschnittsname",
+    "@sectionTitle": {
+        "description": "Title for custom section title editor in home screen section editor"
+    },
+    "egFavoriteTracks": "z.B. Favoriten",
+    "@egFavoriteTracks": {
+        "description": "Placeholder text in custom section title editor in home screen section editor"
+    },
+    "customSectionTitleRequired": "Bitte gib dem benutzerdefinierten Abschnitt einen Namen",
+    "@customSectionTitleRequired": {
+        "description": "Message when a custom section title is needed in home screen section editor"
+    },
+    "editHomeScreenSection": "Abschnitt \"Home-Screen\" bearbeiten",
+    "@editHomeScreenSection": {
+        "description": "Title for home screen section editor menu"
+    },
+    "sectionConfigInvalid": "Momentane Konfiguration ist nicht gültig.",
+    "@sectionConfigInvalid": {
+        "description": "Message in home screen section edit menu preview window when a valid preview cannot be generated"
+    },
+    "searchNotAvailibleWhileOffline": "Die Suche ist im Offline-Mode nicht verfügbar!",
+    "@searchNotAvailibleWhileOffline": {
+        "description": "Message in home screen section editor search widget when offline"
+    },
+    "noSearchResults": "Keine Suchergebnisse.",
+    "@noSearchResults": {
+        "description": "Message in home screen section editor search widget when no results are returned"
+    },
+    "collectionDropdownHint": "Sammlung auswählen",
+    "@collectionDropdownHint": {
+        "description": "Hint for selector dropdown in home screen editor search widget"
+    },
+    "gridImageSizeTitle": "Grid Tile Größe",
+    "@gridImageSizeTitle": {
+        "description": "Title of grid tile image size setting"
+    },
+    "gridImageSizeSubtitle": "Wähle die Größe der Elemente in der Rasteransicht aus",
+    "@gridImageSizeSubtitle": {
+        "description": "Subtitle of grid tile image size setting"
+    },
+    "gridImageSizeLabel": "{colCountExact, plural, =0{~} =1{} other{}}{colCount, plural, =1{1 Spalte ({sizeDescriptor})} other{{colCount} Spalten ({sizeDescriptor})}}",
+    "@gridImageSizeLabel": {
+        "placeholders": {
+            "sizeDescriptor": {
+                "type": "String",
+                "example": "Very Small"
+            },
+            "colCount": {
+                "type": "int"
+            },
+            "colCountExact": {
+                "type": "int",
+                "description": "0 = not exact, add e.g. tilde character (~), 1 = exact, just show the number"
+            }
+        },
+        "description": "Slider label in grid tile image size setting"
+    },
+    "homeScreenImageSizeTitle": "Home-Screen Raster Größe",
+    "@homeScreenImageSizeTitle": {
+        "description": "Title of home screen tile image size setting"
+    },
+    "homeScreenImageSizeSubtitle": "Wähle die Größe der Elemente auf dem Home-Screen aus",
+    "@homeScreenImageSizeSubtitle": {
+        "description": "Subtitle of home screen tile image size setting"
+    },
+    "noFilterActive": "Kein Filter aktiv",
+    "@noFilterActive": {
+        "description": "Message in sort & filter row when no filters are active"
+    },
+    "activeFilterCount": "{filterCount, plural, =0{Kein Filter} =1{1 Filter} other{{filterCount} Filter}} aktiv",
+    "@activeFilterCount": {
+        "placeholders": {
+            "filterCount": {
+                "type": "int"
+            }
+        },
+        "description": "Message in sort & filter row"
+    },
+    "inPlaylist": "In Wiedergabeliste",
+    "@inPlaylist": {
+        "description": "Name of 'In Playlist' content type"
+    },
+    "inCollection": "In Sammlung",
+    "@inCollection": {
+        "description": "Name of jellyfin 'Collection' content type"
+    },
+    "tabView": "Tab-Ansicht",
+    "@tabView": {
+        "description": "Name of home screen section type which uses the contents of a music screen tab"
+    },
+    "collection": "Sammlung",
+    "@collection": {
+        "description": "Name of home screen section type which uses the contents of a supplied playable item"
+    },
+    "queues": "Warteschlangen",
+    "@queues": {
+        "description": "Name of home screen section type which shows the latest played queues"
+    },
+    "favoritePlaylists": "Favorisierte Wiedergabelisten",
+    "@favoritePlaylists": {
+        "description": "Name of a home screen section preset"
+    },
+    "favoriteGenres": "Favorisierte Genres",
+    "@favoriteGenres": {
+        "description": "Name of a home screen section preset"
+    },
+    "newlyAddedAlbums": "Neu hinzugefügte Alben",
+    "@newlyAddedAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "newlyAddedTracks": "Neu hinzugefügte Titel",
+    "@newlyAddedTracks": {
+        "description": "Name of a home screen section preset"
+    },
+    "frequentlyPlayedAlbums": "Oft gespielte Alben",
+    "@frequentlyPlayedAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "frequentlyPlayedTracks": "Oft gespielte Titel",
+    "@frequentlyPlayedTracks": {
+        "description": "Name of a home screen section preset"
+    },
+    "frequentlyPlayedArtists": "Oft gespielte Künstler",
+    "@frequentlyPlayedArtists": {
+        "description": "Name of a home screen section preset"
+    },
+    "unplayedAlbums": "Ungespielte Alben",
+    "@unplayedAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "recentQueues": "Kürzliche Warteschlangen",
+    "@recentQueues": {
+        "description": "Name of a home screen section preset"
+    },
+    "favoriteAlbumsDescription": "Favorisierte Alben in zufälliger Reihenfolge",
+    "@favoriteAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "favoriteArtistsDescription": "Favorisierte Künstler in zufälliger Reihenfolge",
+    "@favoriteArtistsDescription": {
+        "description": "Description  of a home screen section preset"
+    },
+    "favoritePlaylistsDescription": "Favorisierte Wiedergabelisten in zufälliger Reihenfolge",
+    "@favoritePlaylistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "favoriteGenresDescription": "Favorisierte Genres in zufälliger Reihenfolge",
+    "@favoriteGenresDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "recentlyAddedAlbumsDescription": "Kürzlich hinzugefügte Alben, beginnend mit dem neuesten",
+    "@recentlyAddedAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "recentlyAddedTracksDescription": "Titel die kürzlich zur Bibliothek hinzugefügt wurden, beginnend mit dem neuesten",
+    "@recentlyAddedTracksDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "frequentlyPlayedAlbumsDescription": "Häufig gehörte Alben, beginnend mit den meisten Wiedergaben",
+    "@frequentlyPlayedAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "frequentlyPlayedTracksDescription": "Häufig gehörte Titel, beginnend mit den meisten Wiedergaben",
+    "@frequentlyPlayedTracksDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "frequentlyPlayedArtistsDescription": "Häufig gehörte Künstler, beginnend mit den meisten Wiedergaben",
+    "@frequentlyPlayedArtistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "neverPlayedAlbumsDescription": "Alben die du noch nicht angehört hast, in zufälliger Reihenfolge",
+    "@neverPlayedAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "recentQueuesDescription": "Kürzlich gestartete Warteschlagen, beginnend mit der neuesten",
+    "@recentQueuesDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "shuffleTracksActionDescription": "Spielt zufällige Titel der Bibliothek",
+    "@shuffleTracksActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "browseRecentQueuesActionDescription": "Wähle aus deinen kürzlich gespielten Warteschlangen",
+    "@browseRecentQueuesActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "browsePlaybackHistoryActionDescription": "Durchsuche deinen Wiedergabeverlauf",
+    "@browsePlaybackHistoryActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "surpriseMeActionDescription": "Startet den \"Kontinuierlich\" Radio-Mode mit einem zufälligen Titel",
+    "@surpriseMeActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "playRandomFavoriteItemActionDescription": "Startet die Wiedergabe eines zufälligen favorisierten Elements",
+    "@playRandomFavoriteItemActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "playPreviousQueueActionDescription": "Stellt die zuletzt archivierte Wiedergabeliste wieder her und spielt sie ab",
+    "@playPreviousQueueActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "configureOutputActionDescription": "Öffnet die Konfiguration des Audio-Outputs",
+    "@configureOutputActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "playSpecificItemActionDescription": "Spielt ein spezifisches, konfiguriertes Element ab",
+    "@playSpecificItemActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "shuffleTracksAction": "Zufällige Titel",
+    "@shuffleTracksAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteAction": "Zufälliger Favorit",
+    "@randomFavoriteAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "previousQueueAction": "Vorherige Warteschlange",
+    "@previousQueueAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "configureOutputAction": "Audio-Output konfigurieren",
+    "@configureOutputAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "playSpecificItemAction": "Spiele {itemName, select, finamp_placeholder{<Item>} other{{itemName}}}",
+    "@playSpecificItemAction": {
+        "placeholders": {
+            "itemName": {
+                "type": "String"
+            }
+        },
+        "description": "Name of a home screen quick action"
+    },
+    "surpriseMeAction": "Überrasche mich",
+    "@surpriseMeAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "editAction": "Aktion bearbeiten",
+    "@editAction": {
+        "description": "Button to edit a quick action"
+    },
+    "swapAction": "Aktion austauschen",
+    "@swapAction": {
+        "description": "Button to swap the selected quick action"
+    },
+    "removeAction": "Aktion entfernen",
+    "@removeAction": {
+        "description": "Button to remove a quick action"
+    },
+    "addNewAction": "Neue Aktion hinzufügen",
+    "@addNewAction": {
+        "description": "Button to add a new quick action"
+    },
+    "removeSection": "Abschnitt entfernen",
+    "@removeSection": {
+        "description": "Button to remove a home screen section"
+    },
+    "addNewSection": "Neuen Abschnitt hinzufügen",
+    "@addNewSection": {
+        "description": "Button to add a new home screen section"
+    },
+    "preview": "Vorschau",
+    "unnamedCollection": "Unbenannte Sammlung",
+    "@unnamedCollection": {
+        "description": "Placeholder for unnamed collection in home screen section editor"
+    },
+    "noTracksFound": "Keine Titel für den Überraschungs-Mix gefunden.",
+    "@noTracksFound": {
+        "description": "Message if SurpriseMeMix creation fails"
+    },
+    "nothingFoundToPlay": "Nichts für die Wiedergabe gefunden.",
+    "@nothingFoundToPlay": {
+        "description": "Message if play random item fails"
+    },
+    "errorLoadingHomeSection": "Fehler beim Laden der Home Section",
+    "@errorLoadingHomeSection": {
+        "description": "Message if a home screen section cannot be loaded due to a missing item"
+    },
+    "noPreviousQueueFoundToPlay": "Keine vorherige Warteschlange gefunden.",
+    "@noPreviousQueueFoundToPlay": {
+        "description": "Message if play previous queue quick action fails"
+    },
+    "unknownVersion": "Unbekannte Version",
+    "@unknownVersion": {
+        "description": "Reported server version if request fails"
+    },
+    "isFavoriteFilter": "Favoriten",
+    "@isFavoriteFilter": {
+        "description": "Name of favorite filter"
+    },
+    "isUnplayedFilter": "Ungespielt",
+    "@isUnplayedFilter": {
+        "description": "Name of unplayed items filter"
+    },
+    "isFullyDownloadedFilter": "Vollständig heruntergeladen",
+    "@isFullyDownloadedFilter": {
+        "description": "Name of fully downloaded items filter"
+    },
+    "genreFilter": "Genre: {name}",
+    "@genreFilter": {
+        "description": "Name of genrefilter",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "startsWithFilter": "Beginnt mit: {letter}",
+    "@startsWithFilter": {
+        "description": "Name of starts with letter filter",
+        "placeholders": {
+            "letter": {
+                "type": "String"
+            }
+        }
+    },
+    "searchTermFilter": "Suche: {searchTerm}",
+    "@searchTermFilter": {
+        "description": "Name of search term filter",
+        "placeholders": {
+            "searchTerm": {
+                "type": "String"
+            }
+        }
+    },
+    "customizeHomeScreen": "Home-Screen bearbeiten",
+    "@customizeHomeScreen": {
+        "description": "Label for home screen customize button"
+    },
+    "connectedTo": "Verbunden mit",
+    "@connectedTo": {
+        "description": "Server info in music screen menu"
+    },
+    "performingArtistFilter": "Alben (erscheint auf)",
+    "albumArtistFilter": "Alben (Albumkünstler)",
+    "allTypes": "Alle Typen",
+    "itemTypeFilterHeader": "Kindtyp",
+    "useAndroidGainEffectTitle": "Gain Effekt benutzen",
+    "@useAndroidGainEffectTitle": {
+        "description": "Title for Android gain effect setting.  This setting is used to work around player errors on some devices."
+    },
+    "useAndroidGainEffectSubtitle": "Verwende den integrierten Gain-Effekt zur Lautstärkeregelung. Dies bietet mehr Flexibilität, kann aber auf manchen Geräten zu Fehlfunktionen des Players führen. Eine manuelle Änderung ist normalerweise nicht erforderlich. Ein Neustart der App ist notwendig, damit die Änderung wirksam wird.",
+    "@useAndroidGainEffectSubtitle": {
+        "description": "Subtitle for Android gain effect setting.  This setting is used to work around player errors on some devices."
+    },
+    "androidGainDisabled": "Aufgrund eines Initialisierungsfehlers wird auf den Gain-Effekt-Fallback umgeschaltet.",
+    "@androidGainDisabled": {
+        "description": "Message presented when the android gain effect fallback is enabled after an error occurs."
+    },
+    "losslessNoBitrate": "Nicht zutreffend für FLAC Transkodierung",
+    "@losslessNoBitrate": {
+        "description": "Settings text informing the user that transcoding bitrate does not apply to lossless transcodes."
+    },
+    "recentlyPlayedTracksDescription": "Kürzlich gehörte Titel, beginnend mit dem zuletzt abgespielten",
+    "@recentlyPlayedTracksDescription": {
+        "description": "Description for a home screen section preset"
+    },
+    "homeFavoritesDownloadWarning": "Möchtest du wirklich Favoriten herunterladen? Dadurch werden Favoriten aller Art heruntergeladen, nicht nur {sectionType}.",
+    "@homeFavoritesDownloadWarning": {
+        "description": "Warning presented when pressing the download button on certain home screen sections.  This is shown because home sections show a specific item type, like Albums, but the download covers all.",
+        "placeholders": {
+            "sectionType": {
+                "type": "String",
+                "example": "Albums"
+            }
+        }
+    },
+    "homeAllPlaylistsWarning": "Möchtest du wirklich alle Wiedergabelisten herunterladen? Dadurch werden alle Wiedergabelisten heruntergeladen, nicht nur die in diesem Abschnitt.",
+    "@homeAllPlaylistsWarning": {
+        "description": "Warning presented when pressing the download button on playlist home sections with a filter applied.  This is shown because the download will not apply the filter."
+    },
+    "homeRecentAlbumsDownloadWarning": "Dadurch werden die 5 neuesten Alben vom Server heruntergeladen. Diese Liste wird aktualisiert und überflüssige Downloads werden gelöscht, sobald zukünftig neue Alben hinzugefügt werden.",
+    "@homeRecentAlbumsDownloadWarning": {
+        "description": "Warning presented when pressing the download button on certain home screen sections.  This is shown because the behavior of the 5 latest albums download is not a 100% match to the home sections."
+    },
+    "alreadyRandomized": "Dieser Abschnitt wird bereits in zufälliger Reihenfolge präsentiert",
+    "@alreadyRandomized": {
+        "description": "Tooltip for shuffle button on home screen sections using a random sort order, where it is disabled due to being unneeded"
+    },
+    "libraryQualifierActive": "Aktiv",
+    "@libraryQualifierActive": {
+        "description": "Label shown next to the currently selected library in the Finamp menu/drawer"
+    },
+    "voiceSearch": "Sprachsuche",
+    "@voiceSearch": {
+        "description": "Heading for the page that prompts the user to perform a voice search."
+    },
+    "carPlaySiriHint": "Sag „Hey Siri, spiele [Titel/Interpret/Album] auf Finamp“",
+    "@carPlaySiriHint": {
+        "description": "Hint text for how to use Siri to search in CarPlay."
+    },
+    "carPlayLoginPrompt": "Öffne die Finamp App auf deinem Smartphone, um dich auf deinem Jellyfin Server anzumelden.",
+    "@carPlayLoginPrompt": {
+        "description": "Label shown when the user is trying to use CarPlay without being logged in."
+    },
+    "offlineSortFallback": "Die Sortierung nach {onlineSort} ist nur online verfügbar. Es wird derzeit die Standardsortierung verwendet",
+    "@offlineSortFallback": {
+        "description": "Warning presented in sort and filter menu when an online-only sort is chosen.",
+        "placeholders": {
+            "onlineSort": {
+                "type": "String",
+                "example": "Play Count"
+            }
+        }
+    },
+    "retry": "Erneut versuchen",
+    "retryPageLoad": "Fehler beim Laden der Elemente. Tippe für einen erneuten Versuch.",
+    "itemType": "{itemType, select, album{Album} playlist{Wiedergabeliste} artist{Künstler} genre{Genre} track{Titel} library{Bibliothek} collection{Sammlung} unknown{Element} other{{itemType}}}",
+    "@itemType": {
+        "placeholders": {
+            "itemType": {
+                "type": "String",
+                "example": "album"
+            }
+        },
+        "description": "Item type name."
+    },
+    "connectionStateInfoString": "{state, select, syncing{Synchronisiere...} downloading{Downloade...} deleting{Lösche...} connectedLocal{Lokal verbunden} syncingLocal{Synchronisiere lokal...} downloadingLocal{Downloade lokal...} other{}}",
+    "@connectionStateInfoString": {
+        "description": "String describing the current connection state to the server, shown in the music screen drawer/menu.",
+        "placeholders": {
+            "state": {
+                "type": "String",
+                "example": "syncingLocal"
+            }
+        }
+    },
+    "clientCertificatePasswordTitle": "Zertifikatspasswort",
+    "@clientCertificatePasswordTitle": {
+        "description": "Title of the dialog prompting the user to enter the password for the client certificate being imported."
+    },
+    "clientCertificatePasswordHint": "Passwort",
+    "@clientCertificatePasswordHint": {
+        "description": "Hint text for the password input field when importing a client certificate."
+    },
+    "clientCertificateDeleteConfirm": "Willst du das installierte Zertifikat entfernen? Clientauthentifizierung wird dabei deaktiviert.",
+    "@clientCertificateDeleteConfirm": {
+        "description": "Confirmation prompt shown before removing the installed client certificate."
+    },
+    "clientCertificateImportSuccess": "Zertifikat erfolgreich importiert",
+    "@clientCertificateImportSuccess": {
+        "description": "Message shown after successfully importing a client certificate."
+    },
+    "clientCertificateImportError": "Import des Zertifikats fehlgeschlagen",
+    "@clientCertificateImportError": {
+        "description": "Error message shown when importing a client certificate fails."
+    },
+    "clientCertificateRequired": "Client-Zertifikat erforderlich",
+    "@clientCertificateRequired": {
+        "description": "Message shown on the server selection screen when the server requires a client certificate to be provided."
+    },
+    "clientCertificate": "Client-Zertifikat (mTLS)",
+    "@clientCertificate": {
+        "description": "Title for the setting that allows managing SSL client certificates used for authentication"
+    },
+    "clientCertificateUnavailable": "Kein Zertifikat eingerichtet, zusätzliche Client-Authentifizierung deaktiviert",
+    "@clientCertificateUnavailable": {
+        "description": "Message shown when the user has no SSL client certificate available to use."
+    },
+    "clientCertificateInstalled": "Zertifikat installiert",
+    "@clientCertificateInstalled": {
+        "description": "Message shown when the user has successfully installed an SSL client certificate."
+    },
+    "clientCertificateDescription": "Ein TLS-Client-Zertifikat (.p12 oder .pfx) wird verwendet, um dieses Gerät beim Jellyfin-Server zu authentifizieren. Dies ist nur erforderlich, wenn der Server für gegenseitiges TLS (mutual TLS) konfiguriert ist.",
+    "@clientCertificateDescription": {
+        "description": "Explanatory text in the client certificate settings menu describing what a client certificate is used for"
+    },
+    "importClientCertificate": "Zertifikat importieren",
+    "@importClientCertificate": {
+        "description": "Label for the button to import a new SSL client certificate."
+    },
+    "removeClientCertificate": "Zertifikat entfernen",
+    "@removeClientCertificate": {
+        "description": "Label for the button to remove the currently installed SSL client certificate."
+    },
+    "verboseLoggingSubtitle": "Behält detaillierte Protokolle für Fehlerberichte. Ausgeschaltet lassen für bessere Wiedergabeleistung.",
+    "@verboseLoggingSubtitle": {
+        "description": "Subtitle explaining the verbose logging toggle"
+    },
+    "activeLibraries": "Aktive Bibliotheken",
+    "@activeLibraries": {
+        "description": "Active Libraries"
+    },
+    "volumeControlDisabledCastingHint": "Ton wird auf einem Gerät ohne in-App Lautstärkesteuerung wiedergegeben.",
+    "@volumeControlDisabledCastingHint": {
+        "description": "Hint text displayed below the volume bar when the in-app volume slider is disabled because audio is being cast to a device that bypasses the in-app volume handling and handles its own volume, such as when using Airplay."
+    },
+    "randomAlbums": "Zufällige Alben",
+    "@randomAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "recentlyAddedPlaylists": "Kürzlich erstellte Wiedergabelisten",
+    "@recentlyAddedPlaylists": {
+        "description": "Name of a home screen section preset"
+    },
+    "randomAlbumsDescription": "Alben in zufälliger Reihenfolge",
+    "@randomAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "randomArtistsDescription": "Künstler in Zufälliger Reihenfolge",
+    "@randomArtistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "randomPlaylistAction": "Zufällige Wiedergabeliste",
+    "@randomPlaylistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomArtistAction": "Zufälliger Künstler",
+    "@randomArtistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomGenreAction": "Zufälliges Genre",
+    "@randomGenreAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteAlbumAction": "Zufälliges Lieblingsalbum",
+    "@randomFavoriteAlbumAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteTrackAction": "Zufälliges Lieblingslied",
+    "@randomFavoriteTrackAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoritePlaylistAction": "Zufällige favorisierte Wiedergabeliste",
+    "@randomFavoritePlaylistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteArtistAction": "Zufälliger Lieblingskünstler",
+    "@randomFavoriteArtistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteGenreAction": "Zufälliges Lieblingsgenre",
+    "@randomFavoriteGenreAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "artistFilter": "Musiker: {name}",
+    "@artistFilter": {
+        "description": "Name of artistFilter",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "removeFromQueue": "Von der Wiedergabeliste entfernen",
+    "recentlyAddedPlaylistsDescription": "Wiedergabelisten nach Erstellungsdatum, beginnend mit der neuesten",
+    "@recentlyAddedPlaylistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "selectItemTypes": "Elementtypen auswählen",
+    "@selectItemTypes": {
+        "description": "Title for 'play random item' quick action edit menu"
+    },
+    "playRandomItemActionDescription": "Startet die Wiedergabe eines zufälligen Elements",
+    "@playRandomItemActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "applyChangesOnClose": "Änderungen werden wirksam, sobald das Menü geschlossen wird",
+    "@applyChangesOnClose": {
+        "description": "Notification on sort and filter menu that currently pending changes will be automatically applied on close."
+    },
+    "advanced": "Erweitert",
+    "@advanced": {
+        "description": "Label for the button on the login screen that opens the advanced options screen, and the title of that screen."
+    },
+    "verboseLogging": "Ausführliche Protokollierung",
+    "@verboseLogging": {
+        "description": "Title for the toggle that enables detailed logging on the logs screen"
+    },
+    "inAlbumOrPlaylist": "Reihenfolge des Albums/der Wiedergabeliste",
+    "@inAlbumOrPlaylist": {
+        "description": "Sorting order for tracks in an album or playlist (by disc, then index, then name"
+    },
+    "discUnknown": "CD unbekannt",
+    "@discUnknown": {
+        "description": "Shown when the disc number is unknown or not set for a group of tracks on the album screen"
+    },
+    "discUnknownOfAlbum": "[Disc unbekannt] {albumName}",
+    "@discUnknownOfAlbum": {
+        "description": "Used when a single disc of album is opened, but the disc number is unknown, then album name is replaced with this string",
+        "placeholders": {
+            "albumName": {
+                "type": "String"
+            }
+        }
+    },
+    "clientCertificatesUnsupported": "Client-Zertifikate werden auf dieser Plattform nicht unterstützt",
+    "@clientCertificatesUnsupported": {
+        "description": "Message shown when client certificates are not supported on the user's current platform."
+    },
+    "cancelChanges": "Änderungen abbrechen",
+    "@cancelChanges": {
+        "description": "Button on sort and filter menu that clears any pending changes."
+    },
+    "allTracks": "Alle Titel (von „{trackName}“)",
+    "@allTracks": {
+        "description": "Queue source when playing from tracks screen.",
+        "placeholders": {
+            "trackName": {
+                "type": "String",
+                "example": "Never Gonna Give You Up"
+            }
+        }
+    },
+    "perTabAlbumGrid": "Nur Alben im Raster",
+    "quickSettingsScreen": "Schnelleinstellungen",
+    "quickSettingsTranscodeLink": "Alle Transkodierungseinstellungen",
+    "quickSettingsAllSettingsLink": "Alle Einstellungen",
+    "perTabGridMode": "Auswahl pro Tab",
+    "showFastScrollerSubtitle": "Zeige oder verstecke die Alphabet-Liste rechts von Musiktabs. Das erlaubt das direkte Springen zu Buchstaben.",
+    "downloadDialogBitrateLabel": "Bitrate:",
+    "@downloadDialogBitrateLabel": {
+        "description": "Label for the original vs. transcoded bitrate line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogPath": "Pfad: {path}",
+    "@downloadDialogPath": {
+        "description": "Shows the file system path of the selected download location in the download dialog.",
+        "placeholders": {
+            "path": {
+                "type": "String",
+                "example": "/storage/emulated/0/Android/data/com.unicornsonlsd.finamp/files"
+            }
+        }
+    },
+    "downloadDialogTranscodeFilesTitle": "Dateien transkodieren?",
+    "@downloadDialogTranscodeFilesTitle": {
+        "description": "Title of the checkbox in the download dialog that toggles whether the downloaded tracks are transcoded."
+    },
+    "downloadDialogFileSizeLabel": "Dateigröße:",
+    "@downloadDialogFileSizeLabel": {
+        "description": "Label for the original vs. transcoded file size line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogFormatLabel": "Format:",
+    "@downloadDialogFormatLabel": {
+        "description": "Label for the original vs. transcoded audio format line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogDownloadLocationLabel": "Download Speicherort",
+    "@downloadDialogDownloadLocationLabel": {
+        "description": "Label for the dropdown in the download dialog that selects where the download is stored. Only shown when multiple download locations are available."
+    },
+    "downloadDialogTranscodedIntoSemanticLabel": "Transcodiert in",
+    "@downloadDialogTranscodedIntoSemanticLabel": {
+        "description": "Screen reader label for the arrow icon in the download dialog's transcode summary. It sits between the original value and the transcoded value, e.g. 'FLAC, transcoded into, OPUS'."
+    },
+    "releaseDateFormatNumerical": "Kurzes numerisches Format (lokalabhängig)",
+    "@releaseDateFormatNumerical": {
+        "description": "Date format option for the release date of an album, showing the date in a short numerical format. Changes based on locale such as DD/MM/YYYY for en_gb and MM/DD/YYYY for en_us."
+    },
+    "randomAlbumArtists": "Zufällige Album-Künstler",
+    "@randomAlbumArtists": {
+        "description": "Name of a home screen section preset"
+    },
+    "randomItemAction": "Zufällig {itemType, select, albums{Album} tracks{Track} playlists{Playlist} performingArtists{Performing Artist} albumArtists{Album Artist} none{Item of <Type>} other{Item}}",
+    "@randomItemAction": {
+        "placeholders": {
+            "itemType": {
+                "type": "String",
+                "description": "Localized name of item type to be selected, or placeholder 'multiple'"
+            }
+        },
+        "description": "Name of a home screen quick action"
+    },
+    "featureChipDescription": "{chipName, select, explicit{Kennzeichnet Titel, die explizite Inhalte enthalten} additionalPeople{Mit dem Titel verbundene Personen, die keine Interpreten sind, sofern verfügbar (Komponisten, Texter usw.)} playbackMode{Statusinformationen zu Streaming und Transkodierung} bitDepth{Bits pro Audio-Sample. Gilt nur für verlustfreie Codecs, in der Regel 16 Bit.} sampleRate {Audio-Samples pro Sekunde.  In der Regel 44,1 kHz.} normalizationGain{Derzeit aktiver ReplayGain-Pegel} size{Die ursprüngliche Dateigröße des Titels} other{null}}",
+    "@featureChipDescription": {
+        "placeholders": {
+            "chipName": {
+                "type": "String",
+                "example": "playCount"
+            }
+        },
+        "description": "Descriptions of different pieces of advanced track info."
+    },
+    "collapsePlayer": "Player in die Sidebar minimieren",
+    "addSpecialDownloads": "Speziellen Download hinzufügen",
+    "@addSpecialDownloads": {
+        "description": "Button on downloads screen which allows adding special downloads, such as all playlists or all favorites."
+    },
+    "quickActionBanner": "Schauen Sie sich einige häufig geänderte Einstellungen an!",
+    "@quickActionBanner": {
+        "description": "Banner directing new users to the quick settings, where they can adjust the most commonly used settings"
+    },
+    "themeSettingTitle": "App-Farbthema (dunkel/hell)",
+    "@themeSettingTitle": {
+        "description": "Title for the setting that allows you to override the system theme and force dark or light mode"
+    },
+    "perTabGridModeScreen": "Ansichtstypen pro Tab einstellen",
+    "quickSettingsScreenDescription": "Passen Sie Finamp auf Ihre Präferenzen mit diesen Kernoptionen an. Sie kommen jederzeit über Einstellungen hierher zurück.",
+    "quickSettingsTabsLink": "Tabs umorganisieren und verstecken",
+    "quickSettingsLayoutLink": "Alle Layout- und Themeneinstellungen",
+    "quickSettingsNetworkLink": "Konfigurieren Sie die lokale Adresse für Ihren Server",
+    "loginFlowLocalNetworkServersNoResults": "Noch keine Server erkannt - Sie müssen die Serveradresse eventuell manuell eingeben.",
+    "featureChipName": "{chipName, select, explicit{Explizit} playCount{Anzahl der Aufrufe} additionalPeople{Weitere Personen} playbackMode{Wiedergabemodus} codec{Codec} bitRate{Bitrate} bitDepth{Bit Tiefe} sampleRate{Sample Rate} size{Größe} normalizationGain{Normalisierungs-Gain} other{{chipName}}}",
+    "@featureChipName": {
+        "placeholders": {
+            "chipName": {
+                "type": "String",
+                "example": "playCount"
+            }
+        },
+        "description": "Titles for settings controlling which pieces of advanced track info are displayed."
+    },
+    "maximizePlayer": "Player maximieren"
 }

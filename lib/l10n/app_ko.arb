@@ -4,81 +4,45 @@
         "description": "Extra info for which IP to use for remote access, and info on whether or not the user needs to specify a port."
     },
     "next": "다음",
-    "@next": {},
     "selectMusicLibraries": "음악 라이브러리 선택",
     "@selectMusicLibraries": {
         "description": "App bar title for library select screen"
     },
     "genres": "장르",
-    "@genres": {},
     "startMix": "믹스 시작하기",
-    "@startMix": {},
     "serverUrl": "서버 URL",
-    "@serverUrl": {},
     "emptyServerUrl": "서버 URL은 필수값 입니다",
     "@emptyServerUrl": {
         "description": "Error message that shows when the user submits a login without a server URL"
     },
     "username": "사용자 이름(아이디)",
-    "@username": {},
     "password": "암호",
-    "@password": {},
     "logs": "로그(사용기록)",
-    "@logs": {},
-    "couldNotFindLibraries": "라이브러리를 찾을 수 없습니다.",
-    "@couldNotFindLibraries": {
-        "description": "Error message when the user does not have any libraries"
-    },
     "unknownName": "알 수 없는 이름",
-    "@unknownName": {},
     "tracks": "노래",
-    "@tracks": {},
     "albums": "앨범",
-    "@albums": {},
     "artists": "아티스트",
-    "@artists": {},
     "playlists": "플레이리스트",
-    "@playlists": {},
     "startMixNoTracksAlbum": "믹스를 시작하기 전에 '앨범'을 길게 탭하여 앨범을 믹스 빌더에 추가하거나 빼세요",
     "@startMixNoTracksAlbum": {
         "description": "Snackbar message that shows when the user presses the instant mix button with no albums selected"
     },
     "music": "음악",
-    "@music": {},
     "clear": "삭제(비우기)",
-    "@clear": {},
     "shuffleAll": "임의 재생(모두)",
-    "@shuffleAll": {},
     "finamp": "핀앰프(Finamp)",
-    "@finamp": {},
-    "sortOrder": "정렬 순서",
-    "@sortOrder": {},
+    "sortOrder": "순서",
     "sortBy": "정렬 기준",
-    "@sortBy": {},
     "budget": "예산",
-    "@budget": {},
     "communityRating": "커뮤니티 평점",
-    "@communityRating": {},
     "criticRating": "비평가 평점",
-    "@criticRating": {},
     "dateAdded": "추가된 날짜",
-    "@dateAdded": {},
     "datePlayed": "최근 재생 날짜",
-    "@datePlayed": {},
     "premiereDate": "발매일",
-    "@premiereDate": {},
     "productionYear": "제작년도",
-    "@productionYear": {},
     "name": "이름",
-    "@name": {},
     "random": "랜덤",
-    "@random": {},
     "revenue": "수익",
-    "@revenue": {},
-    "syncDownloadedPlaylists": "다운로드한 플레이리스트 동기화",
-    "@syncDownloadedPlaylists": {},
-    "downloadMissingImages": "누락된 이미지 다운로드",
-    "@downloadMissingImages": {},
     "downloadCount": "{count,plural, =1{{count}건 다운로드} other{{count}건 다운로드}}",
     "@downloadCount": {
         "placeholders": {
@@ -119,12 +83,8 @@
             }
         }
     },
-    "failedToGetTrackFromDownloadId": "다운로드 ID에서 곡을 가져오지 못했습니다",
-    "@failedToGetTrackFromDownloadId": {},
     "playButtonLabel": "재생",
-    "@playButtonLabel": {},
     "shuffleButtonLabel": "임의 재생",
-    "@shuffleButtonLabel": {},
     "trackCount": "{count,plural,=1{{count} 곡} other{{count} 곡(들)}}",
     "@trackCount": {
         "placeholders": {
@@ -134,137 +94,58 @@
         }
     },
     "required": "필수 항목",
-    "@required": {},
-    "updateButtonLabel": "업데이트",
-    "@updateButtonLabel": {},
     "addDownloads": "다운로드 추가",
-    "@addDownloads": {},
     "location": "위치",
-    "@location": {},
     "shareLogs": "로그(사용기록) 공유",
-    "@shareLogs": {},
     "logsCopied": "로그(사용기록) 복사함.",
-    "@logsCopied": {},
     "message": "메시지",
-    "@message": {},
     "stackTrace": "스택 추적",
-    "@stackTrace": {},
     "applicationLegalese": "Mozilla Public License 2.0에 따라 라이선스가 부여됐습니다.\n소스 코드는 {sourceCodeLink}에서 확인할 수 있습니다.",
-    "@applicationLegalese": {},
     "transcoding": "트랜스코딩",
-    "@transcoding": {},
     "downloadLocations": "다운로드 위치",
-    "@downloadLocations": {},
     "interactions": "상호작용",
-    "@interactions": {},
     "layoutAndTheme": "레이아웃 & 테마",
-    "@layoutAndTheme": {},
     "areYouSure": "확실한가요?",
-    "@areYouSure": {},
     "enableTranscoding": "트랜스코딩 활성화",
-    "@enableTranscoding": {},
     "enableTranscodingSubtitle": "서버 측에서 음악 스트리밍을 트랜스코딩 합니다.",
-    "@enableTranscodingSubtitle": {},
     "bitrate": "비트레이트",
-    "@bitrate": {},
     "customLocation": "사용자 지정 위치",
-    "@customLocation": {},
     "unknownError": "알수 없는 오류",
-    "@unknownError": {},
-    "directoryMustBeEmpty": "디렉토리는 비어 있어야 합니다",
-    "@directoryMustBeEmpty": {},
     "shuffleAllTrackCount": "전곡 임의 재생시 곡 수",
-    "@shuffleAllTrackCount": {},
     "shuffleAllTrackCountSubtitle": "노래 또는 장르 탭에서 '전곡 임의 재생' 버튼을 사용할 때 불러올 곡(들)의 개수입니다.",
-    "@shuffleAllTrackCountSubtitle": {},
-    "viewTypeSubtitle": "음악 화면 보기 유형",
-    "@viewTypeSubtitle": {},
+    "viewTypeSubtitle": "모든 음악 화면 탭에서 그리드나 리스트 모드를 제어합니다. (단, 홈스크린은 제외).",
     "list": "목록",
-    "@list": {},
     "grid": "그리드(격자)",
-    "@grid": {},
-    "portrait": "세로 보기",
-    "@portrait": {},
     "landscape": "가로 보기",
-    "@landscape": {},
-    "gridCrossAxisCount": "{value} 그리드 열 갯수",
-    "@gridCrossAxisCount": {
-        "description": "List tile title for grid cross axis count. Value will either be the portrait or landscape key.",
-        "placeholders": {
-            "value": {
-                "type": "String",
-                "example": "Portrait"
-            }
-        }
-    },
     "showTextOnGridView": "그리드 보기에서 텍스트를 보여줌",
-    "@showTextOnGridView": {},
-    "hideTrackArtistsIfSameAsAlbumArtists": "앨범 아티스트와 동일한 경우, 곡 아티스트를 숨김",
-    "@hideTrackArtistsIfSameAsAlbumArtists": {},
-    "showTextOnGridViewSubtitle": "그리드 음악 화면에서 '텍스트(곡목, 아티스트 등)' 표시 여부를 설정합니다.",
-    "@showTextOnGridViewSubtitle": {},
-    "hideTrackArtistsIfSameAsAlbumArtistsSubtitle": "앨범 화면에서 앨범 아티스트와 동일한 '곡 아티스트' 표시 여부를 설정합니다.",
-    "@hideTrackArtistsIfSameAsAlbumArtistsSubtitle": {},
+    "showTextOnGridViewSubtitle": "그리드 음악 화면에서 '텍스트(곡목, 아티스트 등)' 표시 여부를 설정합니다. 홈스크린은 이 설정과 무관하게 '텍스트'가 표시됩니다.",
     "disableGesture": "제스처 비활성화",
-    "@disableGesture": {},
     "disableGestureSubtitle": "제스처 비활성화 여부를 설정합니다.",
-    "@disableGestureSubtitle": {},
     "showFastScroller": "빠른 스크롤 표시",
-    "@showFastScroller": {},
     "theme": "테마",
-    "@theme": {},
-    "system": "시스템",
-    "@system": {},
+    "system": "시스템 설정을 따름",
     "light": "밝은 테마",
-    "@light": {},
     "tabs": "탭",
-    "@tabs": {},
     "yesButtonLabel": "네",
-    "@yesButtonLabel": {},
     "noButtonLabel": "아니오",
-    "@noButtonLabel": {},
     "minutes": "분",
-    "@minutes": {},
-    "invalidNumber": "잘못된 숫자",
-    "@invalidNumber": {},
     "addToPlaylistTooltip": "플레이리스트에 추가",
-    "@addToPlaylistTooltip": {},
     "addToPlaylistTitle": "플레이리스트에 추가",
-    "@addToPlaylistTitle": {},
     "removeFromPlaylistTooltip": "이 플레이리스트에서 삭제",
-    "@removeFromPlaylistTooltip": {},
     "newPlaylist": "새 플레이리스트",
-    "@newPlaylist": {},
     "createButtonLabel": "만들기",
-    "@createButtonLabel": {},
     "noAlbum": "앨범 없음",
-    "@noAlbum": {},
     "noItem": "곡 없음",
-    "@noItem": {},
-    "noArtist": "아티스트 없음",
-    "@noArtist": {},
     "unknownArtist": "알 수 없는 아티스트",
-    "@unknownArtist": {},
     "queue": "대기열",
-    "@queue": {},
     "addToQueue": "대기열에 추가",
     "@addToQueue": {
         "description": "Popup menu item title for adding an item to the end of the play queue."
     },
     "instantMix": "인스턴트 믹스",
-    "@instantMix": {},
     "goToAlbum": "앨범으로 이동",
-    "@goToAlbum": {},
-    "insertedIntoQueue": "대기열 사이에 추가됨.",
-    "@insertedIntoQueue": {
-        "description": "Snackbar message that shows when the user successfully inserts items into the play queue at a location that is not necessarily the end."
-    },
-    "queueReplaced": "대기열이 교체됨.",
-    "@queueReplaced": {},
     "startingInstantMix": "인스턴트 믹스 시작.",
-    "@startingInstantMix": {},
     "anErrorHasOccured": "오류가 발생했습니다.",
-    "@anErrorHasOccured": {},
     "responseError": "{error} 상태 코드 {statusCode}.",
     "@responseError": {
         "placeholders": {
@@ -292,66 +173,30 @@
         }
     },
     "removeFromMix": "믹스에서 삭제",
-    "@removeFromMix": {},
     "addToMix": "믹스에 추가",
-    "@addToMix": {},
-    "redownloadedItems": "{count,plural, =0{다시 다운로드할 필요가 없습니다.} =1{{count} 아이템 다시 다운로드함} other{{count} 아이템 다시 다운로드함}}",
-    "@redownloadedItems": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "bufferDuration": "버퍼 시간",
-    "@bufferDuration": {},
     "bufferDurationSubtitle": "버퍼링 해야 하는 시간(초) 입니다. 변경시 다시 시작해야 합니다.",
-    "@bufferDurationSubtitle": {},
     "language": "언어",
-    "@language": {},
     "showUncensoredLogMessage": "이 로그(사용기록)는 귀하의 로그인 정보를 포함합니다. 표시할까요?",
-    "@showUncensoredLogMessage": {},
-    "resetTabs": "탭 초기화",
-    "@resetTabs": {},
     "noMusicLibrariesTitle": "음악 라이브러리 없음",
     "@noMusicLibrariesTitle": {
         "description": "Title for message that shows on the views screen when no music libraries could be found."
     },
     "noMusicLibrariesBody": "핀앰프 Finamp가 음악 라이브러리를 찾을 수 없습니다. 귀하의 젤리핀 Jellyfin 서버에 콘텐츠 유형이 \"음악\"으로 설정된 라이브러리가 하나 이상 있는지 확인하세요.",
-    "@noMusicLibrariesBody": {},
     "startMixNoTracksArtist": "믹스를 시작하기 전에 '아티스트'를 길게 탭하여 아티스트를 믹스 빌더에 추가하거나 빼세요",
     "@startMixNoTracksArtist": {
         "description": "Snackbar message that shows when the user presses the instant mix button with no artists selected"
     },
     "playCount": "재생 횟수",
-    "@playCount": {},
-    "downloadedMissingImages": "{count,plural, =0{누락된 이미지 없음} =1{누락된 이미지 {count}건 다운로드} other{누락된 이미지 {count}건 다운로드}}",
-    "@downloadedMissingImages": {
-        "description": "Message that shows when the user downloads missing images",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "album": "앨범",
-    "@album": {},
     "downloads": "다운로드",
-    "@downloads": {},
     "settings": "설정",
-    "@settings": {},
     "offlineMode": "오프라인 모드",
-    "@offlineMode": {},
     "albumArtist": "앨범 아티스트",
-    "@albumArtist": {},
     "artist": "아티스트",
-    "@artist": {},
     "refresh": "새로고침",
-    "@refresh": {},
     "errorScreenError": "오류 목록을 가져오지 못했습니다! 이 시점에서는 GitHub에 문제를 등록하고 앱 데이터를 삭제해야 합니다",
-    "@errorScreenError": {},
     "error": "오류",
-    "@error": {},
     "discNumber": "디스크 {number}",
     "@discNumber": {
         "placeholders": {
@@ -360,76 +205,32 @@
             }
         }
     },
-    "downloadsDeleted": "다운로드 항목을 삭제했습니다.",
-    "@downloadsDeleted": {},
     "playlistUpdated": "플레이리스트 이름을 갱신했습니다.",
-    "@playlistUpdated": {},
     "addButtonLabel": "추가",
-    "@addButtonLabel": {},
     "audioService": "오디오 서비스",
-    "@audioService": {},
     "notAvailableInOfflineMode": "오프라인 모드에서는 사용할 수 없습니다",
-    "@notAvailableInOfflineMode": {},
     "logOut": "로그아웃",
-    "@logOut": {},
     "bitrateSubtitle": "비트레이트가 높으면 고품질의 음악을 들을 수 있습니다. 데이터 사용량도 증가합니다. FLAC 등 무손실 코덱에는 적용되지 않습니다",
-    "@bitrateSubtitle": {},
     "appDirectory": "앱 디렉토리",
-    "@appDirectory": {},
     "addDownloadLocation": "다운로드 위치 추가",
-    "@addDownloadLocation": {},
     "selectDirectory": "디렉토리 선택",
-    "@selectDirectory": {},
     "pathReturnSlashErrorMessage": "\"/\"로 끝나는 경로는 사용할 수 없습니다",
-    "@pathReturnSlashErrorMessage": {},
-    "gridCrossAxisCountSubtitle": "{value} 일때 한 행당 그리드 타일의 개수.",
-    "@gridCrossAxisCountSubtitle": {
-        "description": "List tile subtitle for grid cross axis count. Value will either be the portrait or landscape key.",
-        "placeholders": {
-            "value": {
-                "type": "String",
-                "example": "landscape"
-            }
-        }
-    },
     "customLocationsBuggy": "사용자 지정 위치는 대부분의 상황에서 권장하지 않습니다(버그가 매우 많이 발생할 수 있습니다). 운영체제 '음악'폴더 위치의 경우 시스템 제한 때문에 앨범 커버를 저장할 수 없습니다.",
-    "@customLocationsBuggy": {},
     "enterLowPriorityStateOnPause": "일시 중지시 낮은 우선순위 상태로 전환합니다",
-    "@enterLowPriorityStateOnPause": {},
-    "enterLowPriorityStateOnPauseSubtitle": "일시 중지시 알림창을 밀어서 사라지게 합니다. 안드로이드(OS)에서는 일시 중지시 서비스를 강제 종료할 수 있게 합니다.",
-    "@enterLowPriorityStateOnPauseSubtitle": {},
-    "viewType": "보기 유형",
-    "@viewType": {},
+    "enterLowPriorityStateOnPauseSubtitle": "일시 중지시 알림창을 밀어서 사라지게 합니다. 안드로이드에서는 일시 중지시 서비스를 강제 종료할 수 있게 합니다.",
+    "viewType": "음악 화면 표시 유형",
     "dark": "어두운 테마",
-    "@dark": {},
     "sleepTimerTooltip": "취침 타이머",
-    "@sleepTimerTooltip": {},
     "cancelSleepTimer": "취침 타이머를 취소할까요?",
-    "@cancelSleepTimer": {},
     "removeFromPlaylistTitle": "이 플레이리스트에서 삭제",
-    "@removeFromPlaylistTitle": {},
     "playlistCreated": "플레이리스트 생성됨.",
-    "@playlistCreated": {},
-    "replaceQueue": "대기열 교체",
-    "@replaceQueue": {},
-    "addedToQueue": "대기열 끝에 추가됨.",
-    "@addedToQueue": {
-        "description": "Snackbar message that shows when the user successfully adds items to the end of the play queue."
-    },
     "removedFromPlaylist": "플레이리스트에서 삭제됨.",
-    "@removedFromPlaylist": {},
     "playNext": "다음 곡 재생",
     "@playNext": {
         "description": "Popup menu item title for inserting an item into the play queue after the currently-playing item."
     },
     "confirm": "확인",
-    "@confirm": {},
-    "swipeInsertQueueNext": "스와이프한 곡 다음 재생",
-    "@swipeInsertQueueNext": {},
-    "swipeInsertQueueNextSubtitle": "곡 목록에서 스와이프 했을 때, 곡을 대기열 끝에 추가하는 대신 바로 다음 곡으로 삽입할 수 있습니다.",
-    "@swipeInsertQueueNextSubtitle": {},
     "about": "Finamp(핀앰프) 소개",
-    "@about": {},
     "changeLanguage": "언어 변경",
     "@changeLanguage": {
         "description": "Label for button shown during the login process that allows the user to change the app language"
@@ -495,7 +296,6 @@
         "description": "Label for the back button."
     },
     "downloadSettings": "다운로드",
-    "@downloadSettings": {},
     "showNullLibraryItemsTitle": "알 수 없는 라이브러리의 미디어 보여주기.",
     "@showNullLibraryItemsTitle": {
         "description": "Title of setting that shows tracks/albums from an unknown library in all libraries when on, or in no libraries when off."
@@ -562,17 +362,13 @@
         "description": "Hint text for the password input field."
     },
     "activeDownloads": "진행중인 다운로드",
-    "@activeDownloads": {},
     "activeDownloadsTitle": "진행중인 다운로드",
-    "@activeDownloadsTitle": {},
     "noActiveDownloads": "진행중인 다운로드가 없음.",
-    "@noActiveDownloads": {},
     "confirmDownloadStarted": "다운로드 시작함",
     "@confirmDownloadStarted": {
         "description": "A confirmation message that is shown after successfully adding an item to the download queue, before it starts being processed and enqueued for download"
     },
     "downloadsQueued": "파일을 다운로드 합니다",
-    "@downloadsQueued": {},
     "offlineTrackCountArtist": "{count,plural,=1{{count} 곡} other{{count} 곡(들)}} 다운로드 됨",
     "@offlineTrackCountArtist": {
         "placeholders": {
@@ -590,13 +386,11 @@
         "description": "Used for a button in the playback speed menu"
     },
     "useCoverAsBackground": "흐릿한 앨범 커버를 배경화면으로 사용하기",
-    "@useCoverAsBackground": {},
     "playerScreenMinimumCoverPaddingEditorTitle": "앨범 커버 여백 최소값",
     "@playerScreenMinimumCoverPaddingEditorTitle": {
         "description": "Title for the editor that allows the user to set the minimum padding around the album cover on the player screen."
     },
     "hours": "시간",
-    "@hours": {},
     "trackCountTooltip": "{currentTrackIndex} / {totalTrackCount} 곡",
     "@trackCountTooltip": {
         "description": "Tooltip and accessibility label for the queue progress. {currentTrackIndex} and {totalTrackCount} are both numbers",
@@ -620,17 +414,12 @@
             }
         }
     },
-    "addToMorePlaylistsTooltip": "더 많은 플레이리스트에 추가하기",
-    "@addToMorePlaylistsTooltip": {},
     "addToMorePlaylistsTitle": "더 많은 플레이리스트에 추가하기",
-    "@addToMorePlaylistsTitle": {},
-    "unknownAlbum": "알 수 없는 앨범",
-    "@unknownAlbum": {},
     "playbackModeDirectPlaying": "직접 재생",
     "@playbackModeDirectPlaying": {
         "description": "Feature chip that is shown when tracks are being played directly from the server, without transcoding"
     },
-    "kiloBitsPerSecondLabel": "{bitrate} kbps",
+    "kiloBitsPerSecondLabel": "{bitrate} KiB/초",
     "@kiloBitsPerSecondLabel": {
         "description": "Label for the bitrate of a track or for transcoding. The value will be the bitrate in kilobits per second.",
         "placeholders": {
@@ -640,8 +429,6 @@
             }
         }
     },
-    "confirmFavoriteRemoved": "즐겨찾기에서 삭제됨",
-    "@confirmFavoriteRemoved": {},
     "skipToPreviousTrackButtonTooltip": "곡의 처음 또는 이전 곡으로 넘기기",
     "@skipToPreviousTrackButtonTooltip": {
         "description": "Tooltip for the button that skips to the beginning of the current track or to the previous track"
@@ -662,7 +449,7 @@
     "@loopModeNoneButtonLabel": {
         "description": "Label for the button that toggles the loop mode between off, loop one, and loop all, while the queue is in loop off mode"
     },
-    "queuesScreen": "‘지금 재생중’ 복원",
+    "queuesScreen": "이전 대기열 복원",
     "@queuesScreen": {
         "description": "Title for the screen where older now playing queues can be restored"
     },
@@ -719,7 +506,6 @@
         "description": "Description of the setting that controls how frequently (in seconds) the current playback session is reported to the Jellyfin server"
     },
     "topTracks": "최고 인기곡들",
-    "@topTracks": {},
     "albumCount": "{count,plural,=1{{count} 앨범} other{{count} 앨범}}",
     "@albumCount": {
         "placeholders": {
@@ -749,7 +535,6 @@
         "description": "Snackbar message that shows when the user presses the instant mix button with no genres selected"
     },
     "title": "제목",
-    "@title": {},
     "customizationSettingsTitle": "사용자 정의",
     "@customizationSettingsTitle": {
         "description": "Title for the customization settings screen"
@@ -824,26 +609,14 @@
         "description": "Hint text for the server URL input field. Should be the address to an actual, public Jellyfin server."
     },
     "seconds": "초",
-    "@seconds": {},
     "loginFlowAuthenticationHeading": "계정 로그인하기",
     "@loginFlowAuthenticationHeading": {
         "description": "Heading for the authentication step during the login flow."
     },
     "useCoverAsBackgroundSubtitle": "앱 배경화면으로 흐릿한 앨범 커버를 사용할지 여부를 설정.",
-    "@useCoverAsBackgroundSubtitle": {},
     "playerScreenMinimumCoverPaddingEditorSubtitle": "재생 화면에서 앨범 커버 가장자리의 최소 여백 값을 설정 (화면 너비 기준 %단위).",
     "@playerScreenMinimumCoverPaddingEditorSubtitle": {
         "description": "Subtitle for the editor that allows the user to set the minimum padding around the album cover on the player screen."
-    },
-    "removeFromPlaylistNamedTooltip": "'{playlistName}' 플레이리스트에서 삭제",
-    "@removeFromPlaylistNamedTooltip": {
-        "description": "Tooltip for the action that removes a track from a specific playlist. The playlist name is a placeholder.",
-        "placeholders": {
-            "playlistName": {
-                "type": "String",
-                "example": "My Favorite Tracks"
-            }
-        }
     },
     "timeFractionTooltip": "{currentTime} / {totalTime}",
     "@timeFractionTooltip": {
@@ -857,18 +630,7 @@
     "@playerScreen": {
         "description": "Name for the expanded player"
     },
-    "removeFromPlaylistNamedTitle": "'{playlistName}' 플레이리스트에서 삭제",
-    "@removeFromPlaylistNamedTitle": {
-        "description": "Tooltip for the action that removes a track from a specific playlist. The playlist name is a placeholder.",
-        "placeholders": {
-            "playlistName": {
-                "type": "String",
-                "example": "My Favorite Tracks"
-            }
-        }
-    },
     "goToArtist": "아티스트로 가기",
-    "@goToArtist": {},
     "playbackModeTranscoding": "트랜스코딩",
     "@playbackModeTranscoding": {
         "description": "Feature chip that is shown when tracks are being transcoded by the server"
@@ -877,8 +639,6 @@
     "@playbackModeLocal": {
         "description": "Feature chip that is shown when tracks are being played from local downloads, without using the server"
     },
-    "confirmFavoriteAdded": "즐겨찾기에 추가됨",
-    "@confirmFavoriteAdded": {},
     "togglePlaybackButtonTooltip": "재생 또는 일시정지",
     "@togglePlaybackButtonTooltip": {
         "description": "Tooltip for the button that toggles playback"
@@ -938,7 +698,6 @@
         "description": "Heading for the account selection step during the login flow."
     },
     "goToGenre": "장르로 가기",
-    "@goToGenre": {},
     "nextUp": "넥스트 업",
     "@nextUp": {
         "description": "Description in the queue panel for the list of tracks were manually added to be played after the current track. This should be capitalized (if applicable) to be more recognizable throughout the UI"
@@ -959,7 +718,7 @@
     "@shuffleToNextUp": {
         "description": "Used for shuffling a list (album, playlist, etc.) to the end of the \"Next Up\" queue, to play after all prior tracks from Next Up have played"
     },
-    "confirmAddToNextUp": "넥스트 업에 추가됨 : {type, select, track{곡} album{앨범} artist{아티스트} playlist{플레이리스트} genre{장르} disc{디스크} other{아이템}}",
+    "confirmAddToNextUp": "넥스트 업에 {type, select, track{곡} album{앨범} artist{아티스트} playlist{플레이리스트} genre{장르} disc{디스크} other{아이템}} 추가됨",
     "@confirmAddToNextUp": {
         "description": "A confirmation message that is shown after successfully adding a track to the end of the \"Next Up\" queue",
         "placeholders": {
@@ -968,7 +727,7 @@
             }
         }
     },
-    "confirmPlayNext": "다음 재생 : {type, select, track{곡} album{앨범} artist{아티스트} playlist{플레이리스트} genre{장르} other{아이템}}",
+    "confirmPlayNext": "다음 재생 : {type, select, track{곡} album{앨범} artist{아티스트} playlist{플레이리스트} genre{장르} disc{디스크} other{아이템}}",
     "@confirmPlayNext": {
         "description": "A confirmation message that is shown after successfully adding a track to the front of the \"Next Up\" queue",
         "placeholders": {
@@ -978,7 +737,6 @@
         }
     },
     "bufferSizeTitle": "버퍼 크기",
-    "@bufferSizeTitle": {},
     "confirmAddToQueue": "대기열에 {type, select, track{곡} album{앨범} artist{아티스트} playlist{플레이리스트} genre{장르} disc{디스크} other{아이템}} 추가됨",
     "@confirmAddToQueue": {
         "description": "A confirmation message that is shown after successfully adding a track to the end of the regular queue",
@@ -989,9 +747,7 @@
         }
     },
     "bufferDisableSizeConstraintsTitle": "버퍼 크기를 제한하지 않습니다",
-    "@bufferDisableSizeConstraintsTitle": {},
-    "bufferSizeSubtitle": "버퍼의 크기(MB단위). 변경시 재시작이 필요합니다",
-    "@bufferSizeSubtitle": {},
+    "bufferSizeSubtitle": "버퍼의 크기(MiB단위). 변경시 재시작이 필요합니다",
     "placeholderSource": "출처 미상",
     "@placeholderSource": {
         "description": "Placeholder text used when the source of the current track/queue is unknown"
@@ -1008,7 +764,7 @@
     "@playbackHistory": {
         "description": "Title for the playback history screen, where the user can see a list of recently played tracks, sorted by "
     },
-    "yourLikes": "내가 좋아하는 노래들",
+    "yourLikes": "내가 좋아하는 노래들 (\"{trackName}\"에서)",
     "@yourLikes": {
         "description": "Title for the queue source when the user is playing their liked tracks"
     },
@@ -1031,14 +787,9 @@
         "description": "A confirmation message that is shown after successfully shuffling a list (album, playlist, etc.) to the front of the \"Next Up\" queue"
     },
     "bufferDisableSizeConstraintsSubtitle": "버퍼 크기 제한을 비활성화 합니다(버퍼 크기). 버퍼는 항상 설정한 시간만큼 로드되며(버퍼 시간), 용량이 아주 큰 파일에서는 충돌을 일으킬 수 있습니다. 옵션 적용을 위해 재시작이 필요합니다.",
-    "@bufferDisableSizeConstraintsSubtitle": {},
     "tracksFormerNextUp": "Next Up으로 추가된 곡(들)",
     "@tracksFormerNextUp": {
         "description": "Title for the queue source for tracks that were once added to the queue via the \"Next Up\" feature, but have since been played"
-    },
-    "deleteDownloadsConfirmButtonText": "삭제",
-    "@deleteDownloadsConfirmButtonText": {
-        "description": "Shown in the confirmation dialog for deleting downloaded media from the local device."
     },
     "playbackOrderShuffledButtonLabel": "셔플 재생",
     "@playbackOrderShuffledButtonLabel": {
@@ -1078,7 +829,6 @@
         "description": "Label for the button in the speed menu that decreases the playback speed."
     },
     "resetToDefaults": "초기화",
-    "@resetToDefaults": {},
     "savedQueue": "저장된 재생목록",
     "@savedQueue": {
         "description": "Title for the queue source for tracks were previously in the queue before an app restart and have been reloaded"
@@ -1105,8 +855,7 @@
         }
     },
     "close": "닫기",
-    "@close": {},
-    "couldNotLoad": "{source, select, album{앨범} playlist{플레이리스트} trackMix{트랙 믹스} artistMix{아티스트 믹스} albumMix{앨범 믹스} genreMix{장르 믹스} favorites{즐겨찾기} allTracks{전체 트랙} filteredList{트랙 목록} genre{장르} artist{아티스트} track{트랙} nextUpAlbum{Next Up 앨범} nextUpPlaylist{Next Up 플레이리스트 } nextUpArtist{Next Up 아티스트 } nextUpGenre{Next Up 장르} other{}} 로딩에 실패하였습니다",
+    "couldNotLoad": "{source, select, album{앨범} playlist{플레이리스트} trackMix{트랙 믹스} artistMix{아티스트 믹스} albumMix{앨범 믹스} genreMix{장르 믹스} favorites{즐겨찾기} allTracks{전체 트랙} filteredList{트랙 목록} genre{장르} artist{아티스트} track{트랙} nextUpAlbum{Next Up 앨범} nextUpPlaylist{Next Up 플레이리스트 } nextUpArtist{Next Up 아티스트 } nextUpGenre{Next Up 장르} other{}} 로딩할 수 없습니다",
     "@couldNotLoad": {
         "placeholders": {
             "source": {
@@ -1122,20 +871,6 @@
     "@shuffleAlbums": {
         "description": "Label for action that shuffles all albums of an artist or genre"
     },
-    "deleteDownloadsPrompt": "이 기기에서 {itemType, select, album{앨범 } playlist{플레이리스트 } artist{아티스트 } genre{장르 } track{트랙 } library{라이브러리 } other{item}} '{itemName}'을/를 삭제하시겠습니까?",
-    "@deleteDownloadsPrompt": {
-        "placeholders": {
-            "itemName": {
-                "type": "String",
-                "example": "Abandon Ship"
-            },
-            "itemType": {
-                "type": "String",
-                "example": "album"
-            }
-        },
-        "description": "Confirmation prompt shown before deleting downloaded media from the local device, destructive action, doesn't affect the media on the server."
-    },
     "playbackSpeedFeatureText": "x{speed}배속",
     "@playbackSpeedFeatureText": {
         "description": "Label for the feature chip that is shown if the playback speed is different from x1, {speed} is the current playback speed.",
@@ -1145,7 +880,7 @@
             }
         }
     },
-    "playingFromType": "{source, select, album{앨범} playlist{플레이리스트} trackMix{곡 믹스} artistMix{아티스트 믹스} albumMix{앨범 믹스} genreMix{장르 믹스} favorites{즐겨찾기} allTracks{전곡} filteredList{선별한 곡들} genre{장르} artist{아티스트} track{곡} nextUpAlbum{Next Up의 앨범} nextUpPlaylist{다음 Next Up의 플레이리스트} nextUpArtist{Next Up의 아티스트} nextUpGenre{Next Up의 장르} remoteClient{원격 클라이언트} radio{라디오} other{}} 재생 중",
+    "playingFromType": "{source, select, album{앨범} playlist{플레이리스트} trackMix{곡 믹스} artistMix{아티스트 믹스} albumMix{앨범 믹스} genreMix{장르 믹스} favorites{즐겨찾기} allTracks{전곡} filteredList{선별한 곡들} genre{장르} artist{아티스트} track{곡} nextUpAlbum{Next Up의 앨범} nextUpPlaylist{다음 Next Up의 플레이리스트} nextUpArtist{Next Up의 아티스트} nextUpGenre{Next Up의 장르} remoteClient{원격 클라이언트} radio{라디오} homeScreenSection{} collection{콜렉션} collectionMix{콜렉션 믹스} other{}} 재생 중",
     "@playingFromType": {
         "description": "Prefix shown before the type of the main queue source at the top of the player screen. Example: \"Playing From Album\"",
         "placeholders": {
@@ -1216,7 +951,6 @@
         }
     },
     "moreInfo": "상세정보",
-    "@moreInfo": {},
     "volumeNormalizationSettingsTitle": "볼륨 표준화",
     "@volumeNormalizationSettingsTitle": {
         "description": "Title for the replay gain settings screen"
@@ -1255,8 +989,7 @@
             }
         }
     },
-    "startInstantMixForIndividualTracksSwitchSubtitle": "활성화하면 (노래 탭에서) 곡을 탭했을 때 단일 곡 재생 대신 해당 곡으로 인스턴트 믹스를 시작합니다.",
-    "@startInstantMixForIndividualTracksSwitchSubtitle": {},
+    "startInstantMixForIndividualTracksSwitchSubtitle": "활성화하면 (노래 탭에서) 곡을 탭했을 때 노래를 순서대로 재생하는 대신 해당 노래로 인스턴트 믹스를 시작합니다.",
     "downloadItem": "다운로드",
     "@downloadItem": {
         "description": "Option to download item in long-press menu."
@@ -1402,7 +1135,6 @@
         "description": "Title for Download Bitrate settings slider"
     },
     "swipeRightToLeftActionSubtitle": "리스트에 있는 트랙을 오른쪽에서 왼쪽으로 밀었을 때 실행할 동작.",
-    "@swipeRightToLeftActionSubtitle": {},
     "transcodingStreamingFormatTitle": "트랜스코딩 형식 선택",
     "@transcodingStreamingFormatTitle": {
         "description": "Title for the dropdown that selects the format for transcoded streams"
@@ -1430,7 +1162,6 @@
         "description": "Track info line in downloads screen lists"
     },
     "swipeLeftToRightActionSubtitle": "리스트에 있는 트랙을 왼쪽에서 오른쪽으로 밀었을 때 실행할 동작.",
-    "@swipeLeftToRightActionSubtitle": {},
     "collectionDownloadInfo": "{size}{codec, select, ORIGINAL{} other{ {codec} @ {bitrate}로/으로}}{location, select, null{} other{ ({location})}}",
     "@collectionDownloadInfo": {
         "placeholders": {
@@ -1450,11 +1181,8 @@
         "description": "Collection info line in downloads screen lists"
     },
     "swipeRightToLeftAction": "왼쪽 스와이프 동작",
-    "@swipeRightToLeftAction": {},
     "transcodingStreamingFormatSubtitle": "트랜스코딩한 오디오를 스트리밍할 때 사용할 형식을 지정하십시오. 이미 대기열에 있는 곡들은 영향받지 않습니다.",
-    "@transcodingStreamingFormatSubtitle": {},
     "swipeLeftToRightAction": "오른쪽 스와이프 동작",
-    "@swipeLeftToRightAction": {},
     "doTranscode": "{codec} @ {bitrate}{size, select, null{} other{ - ~{size}}}로 다운로드",
     "@doTranscode": {
         "placeholders": {
@@ -1494,16 +1222,10 @@
     "@defaultOrder": {
         "description": "Default sorting order for playlists (server order)"
     },
-    "playbackReporting": "재생 보고",
-    "@playbackReporting": {},
     "favorite": "즐겨찾기",
-    "@favorite": {},
     "albumArtists": "앨범 아티스트",
-    "@albumArtists": {},
     "performingArtist": "공연 아티스트",
-    "@performingArtist": {},
     "duration": "노래 길이",
-    "@duration": {},
     "formattedRelativeTime": "{type, select, just_now{지금} minutes{{value} 분 전} hours{{value} 시간 전} yesterday{어제} days{{value, plural, =1{하루 전} other{{value} 일 전}}} other{value}}",
     "@formattedRelativeTime": {
         "description": "Returns a relative time string based on how long ago something happened. Used for various DateTime values such as Date Last Played and Date Added.",
@@ -1531,9 +1253,7 @@
         }
     },
     "appearsOnAlbums": "참여 앨범",
-    "@appearsOnAlbums": {},
     "performingArtists": "공연 아티스트",
-    "@performingArtists": {},
     "startupErrorTitle": "앱 시작중에 (원인불명의) 오류가 발생했습니다!",
     "@startupErrorTitle": {
         "description": "The title for the error screen that shows when startup fails."
@@ -1546,12 +1266,8 @@
     "@noGenres": {
         "description": "Gets shown when there are no genres available for an album or artist"
     },
-    "onlineMode": "온라인 모드",
-    "@onlineMode": {},
     "favorites": "즐겨찾기",
-    "@favorites": {},
     "exportLogs": "로그 저장",
-    "@exportLogs": {},
     "startupErrorCallToAction": "\"github.com/jmshrv/finamp\"에 문제점을 등록해주세요. 로그와 스크린샷을 함께 등록하시면 우리가 최대한 빠르게 조치할 수 있습니다.",
     "@startupErrorCallToAction": {
         "description": "The subtitle / call to action for what to do after encountering a startup error"
@@ -1561,15 +1277,10 @@
         "description": "The subtitle for how to manually recover from a startup error"
     },
     "notAvailable": "사용 불가",
-    "@notAvailable": {},
     "autoSwitchItemCurationTypeTitle": "큐레이션 유형 자동 전환",
-    "@autoSwitchItemCurationTypeTitle": {},
     "autoSwitchItemCurationTypeSubtitle": "활성화했을 경우, 아티스트와 장르 섹션에서 사용 가능한 항목이 없을 때 자동으로 다른 큐레이션 유형으로 전환됩니다 (예를 들어 특정 아티스트에 대한 즐겨찾기가 없을 때).",
-    "@autoSwitchItemCurationTypeSubtitle": {},
     "showArtistsTracksSection": "노래 섹션 보이기",
-    "@showArtistsTracksSection": {},
     "showArtistsTracksSectionSubtitle": "활성화 했을 경우 섹션에서 최다 재생, 즐겨찾기, 랜덤, 최신 발매, 최근 추가 중 하나의 범주로 최대 5곡까지 보여줍니다.",
-    "@showArtistsTracksSectionSubtitle": {},
     "sleepTimerRemainingTracks": "{time,plural,=1{이 곡이 끝나면} other{{time} 분 분량의 곡(들) 재생후}} 취침",
     "@sleepTimerRemainingTracks": {
         "description": "Button label for sleep timer. {time} is the amount of minutes left.",
@@ -1584,9 +1295,7 @@
         "description": "Label for a button on the genre screen that brings you to a list of genre-filtered playlists."
     },
     "removeFavorite": "즐겨찾기 삭제",
-    "@removeFavorite": {},
     "addFavorite": "즐겨찾기 추가",
-    "@addFavorite": {},
     "stopAndClearQueue": "정지 후 대기열 삭제",
     "@stopAndClearQueue": {
         "description": "Label for a button that stops playback and removes all tracks from the queue."
@@ -1606,11 +1315,8 @@
         "description": "Label for the setting that controls how long a PlayOn remote session is considered active"
     },
     "latestAlbums": "최신 앨범(들)",
-    "@latestAlbums": {},
     "latestArtists": "최신 아티스트(들)",
-    "@latestArtists": {},
     "recentlyPlayedTracks": "최근 재생곡들",
-    "@recentlyPlayedTracks": {},
     "playOnStaleDelaySubtitle": "명령을 수신한 후 'Play On'세션을 활성 상태로 간주하는 시간입니다. 활성 상태에서는 재생 정보를 더 자주 보고하며 데이터 사용량이 증가할 수 잇씁니다.",
     "@playOnStaleDelaySubtitle": {
         "description": "Description of the setting that controls how long a PlayOn remote session is considered active"
@@ -1632,9 +1338,7 @@
         "description": "Description of the setting that controls the reconnection attempts frequency of a disconnected PlayOn session"
     },
     "topAlbums": "최고 인기 앨범",
-    "@topAlbums": {},
     "topArtists": "최고 인기 아티스트",
-    "@topArtists": {},
     "recentlyAddedTracks": "최근 추가된 곡(들)",
     "@recentlyAddedTracks": {
         "description": "Label for the artist section that shows tracks that were recently added to the library, sorted by the date they were added."
@@ -1648,33 +1352,16 @@
         "description": "Label for the genre section that shows artists that were recently added to the library, sorted by the date they were added."
     },
     "latestTracks": "최신곡들",
-    "@latestTracks": {},
     "recentlyPlayedAlbums": "최근 재생 앨범(들)",
-    "@recentlyPlayedAlbums": {},
     "recentlyPlayedArtists": "최근 재생 아티스트(들)",
-    "@recentlyPlayedArtists": {},
     "favoriteTracks": "즐겨찾기 곡들",
-    "@favoriteTracks": {},
     "favoriteAlbums": "즐겨찾기 앨범(들)",
-    "@favoriteAlbums": {},
     "favoriteArtists": "즐겨찾기 아티스트(들)",
-    "@favoriteArtists": {},
     "randomTracks": "노래 (랜덤 선택)",
-    "@randomTracks": {},
-    "randomAlbums": "앨범(들) (랜덤 선택)",
-    "@randomAlbums": {},
-    "randomArtists": "아티스트(들) (랜덤 선택)",
-    "@randomArtists": {},
     "mostPlayed": "최다 재생",
-    "@mostPlayed": {},
-    "randomFavoritesFirst": "랜덤 (즐겨찾기 우선)",
-    "@randomFavoritesFirst": {},
     "recentlyAdded": "최근 추가됨",
-    "@recentlyAdded": {},
     "recentlyPlayed": "최근 재생",
-    "@recentlyPlayed": {},
     "latestReleases": "최신 발매",
-    "@latestReleases": {},
     "releaseDateFormatYear": "연도",
     "@releaseDateFormatYear": {
         "description": "Date format option for the release date of an album, showing only the year"
@@ -1687,7 +1374,7 @@
     "@releaseDateFormatMonthYear": {
         "description": "Date format option for the release date of an album, showing the year and month. Example: March 2022"
     },
-    "releaseDateFormatMonthDayYear": "월, 일 & 연도",
+    "releaseDateFormatMonthDayYear": "월, 일 & 연도 (지역 기반)",
     "@releaseDateFormatMonthDayYear": {
         "description": "Date format option for the release date of an album, showing the year and month and day/date. Example: March 2, 2022"
     },
@@ -1765,10 +1452,6 @@
     "@showCoversOnAlbumScreenTitle": {
         "description": "Title for the setting that controls if album covers are shown for each track separately on the album screen"
     },
-    "emptyTopTracksList": "아직 이 아티스트의 곡을 듣지 않았습니다.",
-    "@emptyTopTracksList": {
-        "description": "Message shown as a placeholder when the top tracks list for an artist is empty"
-    },
     "largeDownloadWarning": "경고: {count} 곡을 다운로드 하려고 합니다.",
     "@largeDownloadWarning": {
         "description": "A line of warning text on the download dialog when large numbers of tracks are downloaded at once.",
@@ -1783,19 +1466,8 @@
         "description": "Subtitle for the setting controlling when to warn about a large download"
     },
     "adaptive": "적응형",
-    "@adaptive": {},
-    "shuffleCountButton": "({count,plural,=1{{count} 곡} other{{count} 곡(들)}}) 임의 재생",
-    "@shuffleCountButton": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "logoutButtonSubtitle": "이미 다운로드 한 곡들은 다른 서버로 로그인 할 경우 삭제됩니다",
-    "@logoutButtonSubtitle": {},
     "none": "없음",
-    "@none": {},
     "createPlaylistFromCurrentQueue": "대기열을 플레이리스트로 저장",
     "@createPlaylistFromCurrentQueue": {
         "description": "Label for a button that creates a new playlist from the current queue."
@@ -1805,7 +1477,6 @@
         "description": "Label for the setting that controls the order of item sections on the screens."
     },
     "unknown": "알 수 없음",
-    "@unknown": {},
     "itemSectionsOrderSubtitle": "아이템 섹션의 정렬을 설정합니다.",
     "@itemSectionsOrderSubtitle": {
         "description": "Description of the setting that controls the order of item sections on the screens."
@@ -1833,10 +1504,6 @@
     "genreListsInheritSortingSubtitle": "활성화하면 \"전체 보기\" 리스트가 장르 화면의 정렬과 필터링 설정을 상속받습니다(따릅니다). 비활성화하면 해당 라이브러리 탭의 설정을 대신 사용합니다. 장르 화면 상단의 카운팅이나 \"플레이리스트 탐색\" 버튼을 탭하면 항상 라이브러리 탭의 정렬 설정을 사용합니다.",
     "@genreListsInheritSortingSubtitle": {
         "description": "Description of the setting that controls if a See All Genre Lists should inherit the Genre Sorting and Filtering."
-    },
-    "curatedItemsMostPlayedOfflineTooltip": "오프라인 모드에서 사용 불가.",
-    "@curatedItemsMostPlayedOfflineTooltip": {
-        "description": "Tooltip for Most Played on Curated Items in Offline Mode."
     },
     "curatedItemsNoFavorites": "{itemType, select, artistGenreFilter{ 이 장르의 해당 아티스트의} artist{ 이 아트스트의} genre{ 이 장르의} other{}} 즐겨찾기가 없습니다.",
     "@curatedItemsNoFavorites": {
@@ -1874,17 +1541,11 @@
     "@defaultDownloadLocationButton": {
         "description": "Tooltip for button that sets a download location as the default."
     },
-    "fixedGridSizeSwitchTitle": "고정 사이즈의 그리드 타일 사용",
-    "@fixedGridSizeSwitchTitle": {},
-    "fixedGridSizeSwitchSubtitle": "그리드 타일 사이즈가 창 및 화면 크기에 반응하지 않습니다.",
-    "@fixedGridSizeSwitchSubtitle": {},
-    "fixedGridSizeTitle": "그리드 타일 사이즈",
-    "@fixedGridSizeTitle": {},
     "useHighContrastColorsSubtitle": "가독성을 높이기 위해 고대비 동적 색상을 사용합니다.",
     "@useHighContrastColorsSubtitle": {
         "description": "Subtitle for the setting that controls if high contrast colors are used throughout the app"
     },
-    "fixedGridTileSizeEnum": "{size, select, small{소형} medium{중형} large{대형} veryLarge{초대형} other{???}}",
+    "fixedGridTileSizeEnum": "{size, select, tiny{미세하게} verySmall{매우 작게} small{작게} medium{중간} large{크게} veryLarge{매우 크게} huge{거대하게} giant{더 거대하게} other{???}}",
     "@fixedGridTileSizeEnum": {
         "placeholders": {
             "size": {
@@ -1894,47 +1555,24 @@
         "description": "Localized names of fixed size grid tile sizes."
     },
     "allowSplitScreenTitle": "분할 화면 모드 허용",
-    "@allowSplitScreenTitle": {},
     "allowSplitScreenSubtitle": "더 큰 디스플레이어에서 재생화면은 다른 보기화면과 함께 표시됩니다.",
-    "@allowSplitScreenSubtitle": {},
     "enableVibration": "진동 활성화",
-    "@enableVibration": {},
     "enableVibrationSubtitle": "진동을 활성화 할지 설정함.",
-    "@enableVibrationSubtitle": {},
-    "hideQueueButton": "대기열 버튼 숨기기",
-    "@hideQueueButton": {},
-    "hideQueueButtonSubtitle": "재생화면에서 대기열 버튼을 숨깁니다. 위로 스와이프하여 대기열에 접근합니다.",
-    "@hideQueueButtonSubtitle": {},
     "oneLineMarqueeTextButton": "긴 제목 자동 스크롤",
-    "@oneLineMarqueeTextButton": {},
     "oneLineMarqueeTextButtonSubtitle": "곡 제목이 너무 길어서 두 줄로 표시할 수 없을 경우, 자동으로 스크롤합니다",
-    "@oneLineMarqueeTextButtonSubtitle": {},
-    "marqueeOrTruncateButton": "긴 곡 제목에 줄임표 사용",
-    "@marqueeOrTruncateButton": {},
-    "marqueeOrTruncateButtonSubtitle": "곡 제목이 긴 경우 스크롤 하는 대신 끝부분에 줄임표(...)를 보여줍니다",
-    "@marqueeOrTruncateButtonSubtitle": {},
     "hidePlayerBottomActionsSubtitle": "재생화면에서 대기열과 가사 버튼을 숨깁니다. 위로 스와이프하여 대기열에 접근하며, 가사가 존재할 경우 (앨범 커버 아래쪽에서) 좌로 스와이프하여 가사를 봅니다.",
-    "@hidePlayerBottomActionsSubtitle": {},
     "hidePlayerBottomActions": "아래쪽 기능 버튼 숨기기",
-    "@hidePlayerBottomActions": {},
     "prioritizePlayerCover": "앨범 커버 표시 우선",
-    "@prioritizePlayerCover": {},
     "prioritizePlayerCoverSubtitle": "재생 화면에서 앨범 커버를 큰 사이즈로 보여주는 것에 우선순위를 줍니다. 이를 위해 작은 디스플레이 화면의 경우 중요하지 않은 기능들을 숨깁니다.",
-    "@prioritizePlayerCoverSubtitle": {},
     "suppressPlayerPadding": "재생 컨트롤의 여백 억제",
-    "@suppressPlayerPadding": {},
     "suppressPlayerPaddingSubtitle": "앨범 커버가 본래 사이즈보다 작은 경우 재생화면(각 버튼, 기능들)의 여백을 최소화 합니다.",
-    "@suppressPlayerPaddingSubtitle": {},
     "allPlaylistsInfoSetting": "플레이리스트 메타데이터 다운로드",
-    "@allPlaylistsInfoSetting": {},
     "lockDownload": "기기에 다운로드 데이터를 항상 유지함",
     "@lockDownload": {
         "description": "Text shown on button to require an item which is already downloaded by a parent collection, preventing it from being deleted if the parent is removed."
     },
     "showArtistChipImage": "아티스트 이미지와 이름을 표시함",
-    "@showArtistChipImage": {},
     "showArtistChipImageSubtitle": "이 설정은 재생 화면과 같이 작은 아티스트 이미지 미리보기에 영향을 줍니다.",
-    "@showArtistChipImageSubtitle": {},
     "scrollToCurrentTrack": "현재 곡으로 스크롤하기",
     "@scrollToCurrentTrack": {
         "description": "Tooltip for button that scrolls the queue list back to the current track"
@@ -1982,7 +1620,6 @@
         }
     },
     "removeFromPlaylistConfirm": "삭제",
-    "@removeFromPlaylistConfirm": {},
     "removeFromPlaylistPrompt": "'{playlistName}' 플레이리스트의 '{itemName}'을 삭제하시겠습니까?",
     "@removeFromPlaylistPrompt": {
         "placeholders": {
@@ -2012,23 +1649,14 @@
         "description": "Subheader for adding to a playlist in the add to/remove from playlist popup menu"
     },
     "trackOfflineFavorites": "모든 즐겨찾기 상태 동기화",
-    "@trackOfflineFavorites": {},
     "trackOfflineFavoritesSubtitle": "이 설정은 오프라인 모드에서 가장 최신의 즐겨찾기 상태를 보여줄 수 있게 합니다.  파일을 추가로 다운로드 받지는 않습니다.",
-    "@trackOfflineFavoritesSubtitle": {},
     "allPlaylistsInfoSettingSubtitle": "플레이리스트의 모든 메타 데이터를 동기화하여 사용자의 플레이리스트 경험을 개선합니다",
-    "@allPlaylistsInfoSettingSubtitle": {},
     "downloadFavoritesSetting": "모든 즐겨찾기 다운로드",
-    "@downloadFavoritesSetting": {},
     "downloadAllPlaylistsSetting": "모든 플레이리스트 다운로드",
-    "@downloadAllPlaylistsSetting": {},
     "fiveLatestAlbumsSetting": "최신 5개 앨범 다운로드",
-    "@fiveLatestAlbumsSetting": {},
     "fiveLatestAlbumsSettingSubtitle": "다운로드한 곡들은 시간이 지나면 삭제됩니다. 앨범이 제거되지 않도록 다운로드 잠금을 설정하십시오.",
-    "@fiveLatestAlbumsSettingSubtitle": {},
     "cacheLibraryImagesSettings": "현재 라이브러리 이미지 캐시하기",
-    "@cacheLibraryImagesSettings": {},
     "cacheLibraryImagesSettingsSubtitle": "현재 활성화된 라이브리의 모든 앨범, 아티스트, 장르, 플레이리스트의 커버 이미지들을 다운로드 합니다.",
-    "@cacheLibraryImagesSettingsSubtitle": {},
     "showProgressOnNowPlayingBarTitle": "인앱 미니 플레이어에 곡 진행률을 표시함",
     "@showProgressOnNowPlayingBarTitle": {
         "description": "Title for the setting that controls if the in-app miniplayer / now playing bar at the bottom of the music screen functions as a progress bar"
@@ -2058,7 +1686,6 @@
         "description": "Title for the setting that controls if the media notification has a stop button."
     },
     "shuffleSome": "임의 재생",
-    "@shuffleSome": {},
     "playbackActionPageNewQueue": "새 대기열",
     "@playbackActionPageNewQueue": {
         "description": "Label for the playback action page that contains all actions related to starting a new queue"
@@ -2092,9 +1719,7 @@
         "description": "Title for the accent color picker sheet"
     },
     "defaultWord": "기본값",
-    "@defaultWord": {},
     "useDefaultButton": "강조 색상 초기화",
-    "@useDefaultButton": {},
     "colorCode": "색상 코드 (Hex)",
     "@colorCode": {
         "description": "Label for a text field where the user can manually enter a color in hexadecimal format"
@@ -2104,11 +1729,6 @@
         "description": "Hint text for the color code input field"
     },
     "save": "저장",
-    "@save": {},
-    "invalidColorCode": "잘못된 색상 코드",
-    "@invalidColorCode": {
-        "description": "Snackbar message shown when the user tries to save an invalid hex color code"
-    },
     "showStopButtonOnMediaNotificationSubtitle": "미디어 알림에 정지 버튼을 표시할지 결정합니다. 앱을 열지 않고 음악 재생을 멈출 수 있습니다.",
     "@showStopButtonOnMediaNotificationSubtitle": {
         "description": "Subtitle for the setting that controls if the media notification has a stop button."
@@ -2190,21 +1810,15 @@
         "description": "Option to keep the screen on while using the app"
     },
     "keepScreenOnSubtitle": "어떤 상황에서 화면을 꺼지지 않게 할지 선택",
-    "@keepScreenOnSubtitle": {},
     "keepScreenOnDisabled": "비활성",
-    "@keepScreenOnDisabled": {},
     "keepScreenOnAlwaysOn": "항상 켜놓기",
-    "@keepScreenOnAlwaysOn": {},
     "keepScreenOnWhilePlaying": "음악이 재생중일 때",
-    "@keepScreenOnWhilePlaying": {},
     "keepScreenOnWhileLyrics": "가사가 표시될 때",
-    "@keepScreenOnWhileLyrics": {},
     "genericToggleButtonTooltip": "탭하여 토글하기.",
     "@genericToggleButtonTooltip": {
         "description": "Tooltip for toggle buttons that can be tapped to toggle their state"
     },
     "artwork": "앨범아트",
-    "@artwork": {},
     "artworkTooltip": "{title}의 앨범아트",
     "@artworkTooltip": {
         "placeholders": {
@@ -2312,5 +1926,1831 @@
     "playbackActionPageMoveWithinQueue": "대기열로 이동",
     "@playbackActionPageMoveWithinQueue": {
         "description": "Label for the playback action page that contains all actions related to moving tracks within the queue"
-    }
+    },
+    "playbackActionPageRegularTrackOptions": "재생",
+    "@playbackActionPageRegularTrackOptions": {
+        "description": "Label for the playback action page that contains all actions of the normal track menu, like starting a new queue or duplicating the track within the existing queue"
+    },
+    "systemAccentColor": "시스템 강조 색상을 사용합니다",
+    "@systemAccentColor": {
+        "description": "Title of the System Accent Color setting."
+    },
+    "systemAccentColorHasPriorityInfo": "현재 시스템 강조(색상) 설정을 사용중이므로 사용자 설정 강조 색상은 비활성화 됩니다",
+    "@systemAccentColorHasPriorityInfo": {
+        "description": "Text under the AccentColorTitle which is only visible when the system color is enabled since the system color will be prioritized over custom accent color"
+    },
+    "amoledTheme": "AMOLED 테마 사용",
+    "@amoledTheme": {
+        "description": "Toggles the dark color scheme between dark gray and pure black."
+    },
+    "amoledThemeSubtitle": "검정 색상 구성을 순수한 검정 테마로 교체합니다.",
+    "useMonochromeIcon": "흑백 로고를 사용합니다",
+    "@useMonochromeIcon": {
+        "description": "Toggles the Finamp icon between classic and it being monochromic. This does not change the outside-app-icon"
+    },
+    "useMonochromeIconSubtitle": "이것은 앱 내의 아이콘에만 영향을 줍니다. 런처 아이콘은 바뀌지 않습니다.",
+    "@useMonochromeIconSubtitle": {
+        "description": "Subtitle for the toggle that switches the Finamp icon between classic and it being monochromic."
+    },
+    "startRadio": "라디오를 시작합니다",
+    "@startRadio": {
+        "description": "Menu label for starting a radio from a playlist, album, etc."
+    },
+    "shuffleSomeNext": "Next Up에 임의 재생 곡 추가",
+    "@shuffleSomeNext": {
+        "description": "Used for shuffling some tracks to the \"Next Up\" queue at the first position, to play right after the current track finishes playing"
+    },
+    "shuffleSomeToNextUp": "Next Up에 임의 재생 곡 추가",
+    "@shuffleSomeToNextUp": {
+        "description": "Used for shuffling some tracks to the end of the \"Next Up\" queue, to play after all prior tracks from Next Up have played"
+    },
+    "shuffleSomeToQueue": "대기열에 임의 재생 추가",
+    "@shuffleSomeToQueue": {
+        "description": "Used for shuffling some tracks to the end of the regular queue, to play after all prior tracks from the queue have played"
+    },
+    "movePlayNext": "\"Next Up\" 재생",
+    "@movePlayNext": {
+        "description": "Used for moving a track to the \"Next Up\" queue at the first position, to play right after the current track finishes playing"
+    },
+    "moveAddToNextUp": "\"Next Up\"에 추가",
+    "@moveAddToNextUp": {
+        "description": "Used for moving a track to the \"Next Up\" queue at the end, to play after all prior tracks from Next Up have played"
+    },
+    "moveAddToQueue": "현재 대기열에 추가",
+    "@moveAddToQueue": {
+        "description": "Used for moving a track to the end of the queue, to play after all prior tracks from the queue have played"
+    },
+    "radio": "라디오",
+    "@radio": {
+        "description": "Title for the queue source when the user is playing a track added via radio"
+    },
+    "radioForItem": "{radioSource} - 라디오",
+    "@radioForItem": {
+        "description": "Suffix added to a queue source when playing a radio track. Example: \"Never Gonna Give You Up - Radio\"",
+        "placeholders": {
+            "radioSource": {
+                "type": "String",
+                "example": "Never Gonna Give You Up"
+            }
+        }
+    },
+    "ascending": "오름차순",
+    "@ascending": {
+        "description": "Label for ascending order."
+    },
+    "descending": "내림차순",
+    "@descending": {
+        "description": "Label for descending order."
+    },
+    "shuffleSomeAlbums": "앨범 임의 재생",
+    "@shuffleSomeAlbums": {
+        "description": "Label for action that shuffles some albums of a genre"
+    },
+    "lyricsEmptyStateFailed": "가사를 불러올 수 없음",
+    "@lyricsEmptyStateFailed": {
+        "description": "Message shown when lyrics failed to load"
+    },
+    "shuffleSomeAlbumsNext": "\"Next Up\"에 임의 앨범 추가",
+    "@shuffleSomeAlbumsNext": {
+        "description": "Label for action that shuffles some albums of a genre and adds them at the start of Next Up"
+    },
+    "shuffleSomeAlbumsToNextUp": "\"Next Up\"에 임의 앨범 추가",
+    "@shuffleSomeAlbumsToNextUp": {
+        "description": "Label for action that shuffles all albums of a genre and adds them at the end of Next Up"
+    },
+    "shuffleSomeAlbumsToQueue": "재생 대기열에 임의 앨범 추가",
+    "@shuffleSomeAlbumsToQueue": {
+        "description": "Label for action that shuffles all albums of a genre and adds them at the end of the regular queue"
+    },
+    "volumeNormalizationIOSBaseGainEditorDescription": "현재 안드로이드 이외의 플랫폼에서 볼륨 정규화를 적용하려면 Gain값 변화를 구현하기 위해 재생 볼륨 조정이 필요합니다. 볼륨을 100% 이상으로 높일 수 없으므로 소리가 작은 트랙의 볼륨을 높일 수 있도록 기본 볼륨을 낮춰야 했습니다.\n\n이 값은 데시벨(dB) 단위로, -10 dB는 약 30% 볼륨, -4.5 dB는 약 60% 볼륨, -2 dB는 약 80% 볼륨에 해당합니다.\n양수 값은 임계값까지 볼륨 감소가 적용되지 않음을 의미합니다(예: +6.4 dB 오프셋의 경우 -6.4 dB 게인(또는 그보다 더 큰 양수 값)), 하지만 소리가 작은 트랙의 볼륨이 과도하게 커지는 것은 방지합니다.\n\n이 값은 라이브러리에서 가장 높은(가장 양수인) 게인의 역수로 설정해야 합니다. 즉, 라이브러리에서 가장 높은 게인이 -3dB이고(다른 모든 트랙의 게인이 -5dB, -8dB, -10dB 등인 경우) +3dB로 설정해야 합니다.",
+    "@volumeNormalizationIOSBaseGainEditorDescription": {
+        "description": "Description for the input that sets the replay gain base gain on iOS and other non-Android platforms"
+    },
+    "multichannelHandlingTitle": "다채널 트랜스코딩 처리",
+    "@multichannelHandlingTitle": {
+        "description": "Title for multi-channel handling dropdown"
+    },
+    "multichannelHandlingSubtitle": "트랜스코딩 할 때 다채널 트랙(>2채널) 처리 방법. 스트리밍과 다운로드 모두 적용됩니다.",
+    "@multichannelHandlingSubtitle": {
+        "description": "Subtitle for multi-channel handling dropdown"
+    },
+    "multichannelHandlingOption": "{option, select, stereoDownmixLossy{스테레오로 다운믹스(손실압축으로만)} stereoDownmixAll{스테레오로 다운믹스(전체 사운드)} fixedBitrate{다운믹스 안 함} other{{option}} }",
+    "@multichannelHandlingOption": {
+        "placeholders": {
+            "option": {
+                "type": "String"
+            }
+        },
+        "description": "Options in multi-channel handling dropdown"
+    },
+    "keepScreenOnWhilePluggedIn": "전원이 연결됐을 때만 화면 켜짐을 유지합니다",
+    "keepScreenOnWhilePluggedInSubtitle": "전원 연결이 안 된 경우 화면 켜짐 유지 설정을 무시합니다",
+    "additionalPeople": "참여 인원",
+    "@additionalPeople": {
+        "description": "Label for the feature chips showing additional people in the credits of a track or album"
+    },
+    "playbackMode": "재생 모드",
+    "@playbackMode": {
+        "description": "Label for the feature chips showing the playback mode of a track. See [playbackModeLocal], [playbackModeDirectPlaying], and [playbackModeTranscoding]"
+    },
+    "codec": "코덱",
+    "@codec": {
+        "description": "Label for the feature chips showing the codec of a track"
+    },
+    "bitRate": "비트레이트",
+    "@bitRate": {
+        "description": "Label for the feature chips showing the bit rate of a track"
+    },
+    "bitDepth": "비트 심도",
+    "@bitDepth": {
+        "description": "Label for the feature chips showing the bit depth of a track"
+    },
+    "size": "용량",
+    "@size": {
+        "description": "Label for the feature chips showing the size (original file size or transcoded size, if available) of a track"
+    },
+    "normalizationGain": "게인",
+    "@normalizationGain": {
+        "description": "Label for the feature chips showing the normalization gain / LUFS offset of a track"
+    },
+    "sampleRate": "샘플레이트",
+    "@sampleRate": {
+        "description": "Label for the feature chips showing the sample rate of a track"
+    },
+    "showFeatureChipsToggleTitle": "곡의 고급 정보 표시",
+    "@showFeatureChipsToggleTitle": {
+        "description": "Title for the setting that controls if the feature chips showing advanced track info are shown on the player screen"
+    },
+    "showFeatureChipsToggleSubtitle": "재생 화면에 코덱, 비트레이트 등 곡의 고급 정보를 표시합니다.",
+    "@showFeatureChipsToggleSubtitle": {
+        "description": "Subtitle for the setting that controls if the feature chips showing advanced track info are shown on the player screen"
+    },
+    "seeAll": "모두 보기",
+    "@seeAll": {
+        "description": ""
+    },
+    "albumScreen": "앨범 화면",
+    "@albumScreen": {
+        "description": "Name for the view/screen that shows albums"
+    },
+    "downloadAllPlaylistsSettingWarning": "주의: 라이브러리 출처와 관계없이 모든 플레이리스트의 모든 항목들을 다운로드 합니다.",
+    "lyricsEmptyStateLoading": "가사 불러오는 중…",
+    "@lyricsEmptyStateLoading": {
+        "description": "Message shown while lyrics are being loaded"
+    },
+    "lyricsEmptyStateNoLyrics": "가사를 찾을 수 없습니다",
+    "@lyricsEmptyStateNoLyrics": {
+        "description": "Message shown when no lyrics are available for the current track"
+    },
+    "lyricsMissingLyricLinePlaceholder": "가사 누락 구간",
+    "@lyricsMissingLyricLinePlaceholder": {
+        "description": "Placeholder text for missing lyric lines in synchronized lyrics"
+    },
+    "showCoversOnAlbumScreenSubtitle": "앨범 화면에서 각 곡들의 앨범 커버를 구분하여 보여줍니다.",
+    "@showCoversOnAlbumScreenSubtitle": {
+        "description": "Subtitle for the setting that controls if album covers are shown for each track separately on the album screen"
+    },
+    "artistScreen": "아티스트 화면",
+    "@artistScreen": {
+        "description": "Name for the view/screen that shows artists"
+    },
+    "applyFilterOnGenreChipTapTitle": "장르 탭에 필터 적용",
+    "@applyFilterOnGenreChipTapTitle": {
+        "description": "Title for the setting that controls if taps on genre chips should apply a genre filter to the current screen or should redirect to the GenreScreen."
+    },
+    "applyFilterOnGenreChipTapSubtitle": "기본적으로 장르를 누르면 장르 화면이 열리고 , 길게 누르면 아티스트나 재생 목록이 해당 장르로 필터링됩니다. 이 기능을 활성화하면 두 동작이 반전됩니다.",
+    "@applyFilterOnGenreChipTapSubtitle": {
+        "description": "Subtitle for the setting that controls if taps on genres should apply a genre filter to the current screen or should redirect to the GenreScreen."
+    },
+    "applyFilterOnGenreChipTapPrompt": "장르 필터 적용됨",
+    "@applyFilterOnGenreChipTapPrompt": {
+        "description": "A snackbar that is shown to the user if a genre filter was applied due to their selected settings"
+    },
+    "applyFilterOnGenreChipTapPromptButton": "장르 열기",
+    "@applyFilterOnGenreChipTapPromptButton": {
+        "description": "The button for the snackbar that is shown to the user if a genre filter was applied due to their selected settings"
+    },
+    "genreScreen": "장르 화면",
+    "@genreScreen": {
+        "description": "Name for the view/screen that shows genres"
+    },
+    "emptyFilteredListTitle": "항목이 없습니다",
+    "@emptyFilteredListTitle": {
+        "description": "Message shown when a list of items is filtered and no items match the filter"
+    },
+    "emptyFilteredListSubtitle": "필터 조건에 맞는 항목이 없습니다. 필터를 끄거나 검색 조건을 바꿔보세요.",
+    "@emptyFilteredListSubtitle": {
+        "description": "Message shown when a list of items is filtered and no items match the filter"
+    },
+    "resetFiltersButton": "필터 초기화",
+    "@resetFiltersButton": {
+        "description": "Button to reset filters on a list of items"
+    },
+    "resetSettingsPromptGlobal": "모든 설정을 기본 값으로 초기화 하시겠습니까?",
+    "@resetSettingsPromptGlobal": {
+        "description": "Prompt which gets shown when the user is about to reset all settings to their default values"
+    },
+    "resetSettingsPromptGlobalConfirm": "모든 설정 초기화",
+    "@resetSettingsPromptGlobalConfirm": {
+        "description": "A differently worded Confirm button to prevent the user from instandly clicking confirm because they are about to reset all settings to their default value"
+    },
+    "resetSettingsPromptLocal": "이 설정들을 기본값으로 초기화 하시겠습니까?",
+    "@resetSettingsPromptLocal": {
+        "description": "Prompt which gets shown when the user is about to reset all settings in the current settings window to their default values"
+    },
+    "genericCancel": "취소",
+    "@genericCancel": {
+        "description": "Used when the user stops an action from taking place inside a popup dialog window"
+    },
+    "itemDeletedSnackbar": "{deviceType, select, device{클라이언트} server{서버} other{미식별 기기}} 에서 {itemType, select, album{앨범} playlist{플레이리스트} artist{아티스트} genre{장르} track{트랙} library{라이브러리} other{아이템}} 삭제됨",
+    "@itemDeletedSnackbar": {
+        "description": "Used whenever item gets deleted from the device or server, message in snackbar"
+    },
+    "allowDeleteFromServerTitle": "서버쪽 삭제를 허용",
+    "@allowDeleteFromServerTitle": {
+        "description": "Title for the setting that controls if items can be deleted from the server"
+    },
+    "allowDeleteFromServerSubtitle": "(삭제가 가능한 경우) 서버 파일 시스템에서 항목을 영구적으로 삭제하는 옵션을 활성화 또는 비활성화 합니다.",
+    "@allowDeleteFromServerSubtitle": {
+        "description": "Subtitle for the setting that controls if items can be deleted from the server"
+    },
+    "verboseLogging": "상세 로깅",
+    "@verboseLogging": {
+        "description": "Title for the toggle that enables detailed logging on the logs screen"
+    },
+    "verboseLoggingSubtitle": "버그 리포트를 위해 상세한 로그를 유지합니다. 재생 성능을 높이려면 설정을 끄십시오.",
+    "@verboseLoggingSubtitle": {
+        "description": "Subtitle explaining the verbose logging toggle"
+    },
+    "activeLibraries": "활성 라이브러리",
+    "@activeLibraries": {
+        "description": "Active Libraries"
+    },
+    "inAlbumOrPlaylist": "앨범/플레이리스트 정렬 순서",
+    "@inAlbumOrPlaylist": {
+        "description": "Sorting order for tracks in an album or playlist (by disc, then index, then name"
+    },
+    "discUnknown": "디스크 번호 알 수 없음",
+    "@discUnknown": {
+        "description": "Shown when the disc number is unknown or not set for a group of tracks on the album screen"
+    },
+    "perTabGridMode": "탭별로 선택하십시오",
+    "showFastScrollerSubtitle": "글자 단위로 검색하게 해주는 알파벳 리스트를 음악 탭 오른쪽 가장자리에 표시하거나 숨깁니다.",
+    "noDateLastPlayed": "최초 재생 대기중",
+    "@noDateLastPlayed": {
+        "description": "Placeholder text if an item has no lastPlayedDate set."
+    },
+    "librarySelectError": "이용 가능한 라이브러리를 불러오는데 실패했습니다",
+    "@librarySelectError": {
+        "description": "Error shown when the library select screen fails to load."
+    },
+    "autoOfflineOptionOff": "비활성화됨",
+    "@autoOfflineOptionOff": {
+        "description": "This is shown when the autoOffline feature is turned off and has no effects"
+    },
+    "autoOfflineOptionNetwork": "근거리 네트워크",
+    "@autoOfflineOptionNetwork": {
+        "description": "This is shown when the autoOffline feature is set to \"local Network\", this means offline mode will be automatically enabled when no wifi or ethernet connection is active"
+    },
+    "autoOfflineOptionDisconnected": "연결 끊김",
+    "@autoOfflineOptionDisconnected": {
+        "description": "This is shown when the autoOffline feature is set to Disconnected, this means offline mode will be automatically enabled when either wifi, ethernet or cellular is active"
+    },
+    "autoOfflineOptionUnreachable": "연결 불가",
+    "@autoOfflineOptionUnreachable": {
+        "description": "This is shown when the autoOffline feature is set to Unreachable, this means offline mode will be automatically enabled when - after a network change - the server cant be pinged"
+    },
+    "autoOfflineSettingSubtitle": "네트워크 및 서버 연결 상태에 따라 오프라인 모드를 자동으로 활성화 합니다.",
+    "@autoOfflineSettingSubtitle": {
+        "description": "Subtitle for the automated offline mode setting."
+    },
+    "audioFadeOutDurationSettingTitle": "페이드 아웃 지속시간",
+    "@audioFadeOutDurationSettingTitle": {
+        "description": "Title for the audio fade-out duration setting."
+    },
+    "audioFadeOutDurationSettingSubtitle": "오디오 페이드 아웃의 지속시간을 밀리초 단위로 설정합니다.",
+    "@audioFadeOutDurationSettingSubtitle": {
+        "description": "Subtitle for the audio fade-out duration setting. Set to 0 to disable fade-out."
+    },
+    "audioFadeInDurationSettingTitle": "페이드 인 지속시간",
+    "@audioFadeInDurationSettingTitle": {
+        "description": "Title for the audio fade-in duration setting."
+    },
+    "audioFadeInDurationSettingSubtitle": "오디오 페이드 인의 지속시간을 밀리초 단위로 설정합니다. 0으로 설정하면 비활성화 합니다.",
+    "@audioFadeInDurationSettingSubtitle": {
+        "description": "Subtitle for the audio fade-in duration setting. Set to 0 to disable fade-in."
+    },
+    "outputMenuButtonTitle": "출력",
+    "@outputMenuButtonTitle": {
+        "description": "Button title for opening the output menu/panel"
+    },
+    "outputMenuTitle": "출력 변경",
+    "@outputMenuTitle": {
+        "description": "Title for the output menu that allows the user to change the audio output device and volume"
+    },
+    "outputMenuVolumeSectionTitle": "볼륨",
+    "@outputMenuVolumeSectionTitle": {
+        "description": "Title for the volume section in the output menu"
+    },
+    "outputMenuDevicesSectionTitle": "이용할 수 있는 기기",
+    "@outputMenuDevicesSectionTitle": {
+        "description": "Title for the available devices section in the output menu"
+    },
+    "outputMenuOpenConnectionSettingsButtonTitle": "기기에 연결하기",
+    "@outputMenuOpenConnectionSettingsButtonTitle": {
+        "description": "Button title for connecting to a device from the output menu"
+    },
+    "deviceType": "{type, select, speaker{기기 스피커} tv{TV} bluetooth{블루투스} other{알 수 없음}}",
+    "@deviceType": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        },
+        "description": "Label for the type of device in the output menu"
+    },
+    "itemCountCalculating": "아이템 개수 계산",
+    "@itemCountCalculating": {
+        "description": "Shown to screen readers while the item count is being calculated."
+    },
+    "preferLocalNetworkActiveAddressInfoText": "활성화된 주소",
+    "@preferLocalNetworkActiveAddressInfoText": {
+        "description": "Shows the active address inside the network settings screen so the user can see if this feature works"
+    },
+    "preferLocalNetworkTargetAddressLocalSettingTitle": "근거리 네트워크 주소",
+    "preferLocalNetworkTargetAddressLocalSettingDescription": "근거리 네트워크에 속한 젤리핀 서버의 주소",
+    "preferLocalNetworkEnableSwitchTitle": "근거리 네트워크 선호",
+    "preferLocalNetworkEnableSwitchDescription": "젤리핀 서버가 근거리 네트워크에 속한 경우 다른 주소를 사용할지 여부",
+    "preferLocalNetworkPublicAddressSettingTitle": "공용 주소",
+    "preferLocalNetworkPublicAddressSettingDescription": "젤리핀 서버에 연결하기 위한 기본 주소",
+    "networkSettingsTitle": "네트워크",
+    "@networkSettingsTitle": {
+        "description": "Title for the network settings screen"
+    },
+    "downloadPaused": "기기가 와이파이에 연결되어 있지 않아서 다운로드를 일시중지 했습니다",
+    "@downloadPaused": {
+        "description": "Gets shown in the snackbar if loosing wifi connection while downloads are running and the 'requireWifiForDownloads' is enabled"
+    },
+    "missingSchemaError": "인터넷 주소(URL)는 'http://' 또는 'https://'로 시작해야 합니다",
+    "@missingSchemaError": {
+        "description": "Snackbar message when the user changes their home/public address but it doesn't start with http"
+    },
+    "testConnectionButtonLabel": "두 가지 연결 테스트",
+    "@testConnectionButtonLabel": {
+        "description": "Button to test the public and local url inside the network settings tab"
+    },
+    "ping": "{status, select, true_true{두 가지 연결 가능} true_false{근거리 네트워크 연결 실패} false_true{공용 주소 연결 실패} false_false{두 가지 연결 실패} other{알 수 없음}}",
+    "@ping": {
+        "description": "Gets shown in the Snackbar when using the Test Connection Button inside the Network Settings. true means reachable, false means unreachable. the first value is for the public address, the second value is fot the home address."
+    },
+    "autoReloadQueueTitle": "대기열 자동으로 다시 불러오기",
+    "@autoReloadQueueTitle": {
+        "description": "Title for the setting that controls if the queue is automatically reloaded when the source changes"
+    },
+    "autoReloadQueueSubtitle": "출처(소스)가 바뀌면 대기열을 자동으로 다시 불러옵니다 (오프라인 모드가 활성화되거나 서버 주소가 바뀐 경우). 설정을 비활성화 하면 Finamp는 확인 메시지를 띄웁니다.",
+    "@autoReloadQueueSubtitle": {
+        "description": "Subtitle for the setting that controls if the queue is automatically reloaded when the source changes"
+    },
+    "clearQueueOnStopEventTitle": "외부 요인에 의한 정지시 대기열을 초기화함",
+    "@clearQueueOnStopEventTitle": {
+        "description": "Title for the setting that controls if OS stop commands clear the queue."
+    },
+    "deleteFromTargetConfirmButton": "{target, select, device{ 기기에서} server{ 서버에서} other{}} 삭제",
+    "@deleteFromTargetConfirmButton": {
+        "description": "(Important: Note the space in front of some cases) The button the user needs to press to execute the delete action. If no target is set, the text should just be a generic 'delete' text. This button is both visible before and after the delete confirm prompt."
+    },
+    "downloadSizeWarningCutoff": "다운로드 용량 경고의 기준",
+    "@downloadSizeWarningCutoff": {
+        "description": "Title for the setting controlling when to warn about a large download"
+    },
+    "publiclyVisiblePlaylist": "공개됨:",
+    "@publiclyVisiblePlaylist": {
+        "description": "Toggle for playlist creation where true means the playlist is publicly visible, false means only the creator can see it."
+    },
+    "additionalBaseItemInfoTitle": "추가적인 아이템 정보",
+    "@additionalBaseItemInfoTitle": {
+        "description": "Title for the setting that controls the displayed additional item info."
+    },
+    "deleteFromTargetDialogText": "지정한 {itemType, select, album{앨범} playlist{플레이리스트} artist{아티스트} genre{장르} track{곡} library{라이브러리} other{아이템}}을(를) {device, select, device{이 기기} server{서버 파일과 라이브러리.{deleteType, select, canDelete{ 삭제시 이 기기의 항목도 함께 삭제합니다.} cantDelete{ 이 항목은 다음 동기화 시점까지 이 기기에 유지됩니다.} notDownloaded{} other{}}\n이 작업은 되돌릴 수 없습니다} other{}}에서 지우려고 합니다.",
+    "@deleteFromTargetDialogText": {
+        "description": "(Important: Note the space in front of some cases) A Confirm Prompt used whenever an item is about to be deleted from the device or server. The Server case should explain that this cannot be reverted, this information is not needed for the device since the user can just download the track again. The delete Type adapts the server text even more in can the user can or cant delete the item."
+    },
+    "additionalBaseItemInfoSubtitle": "아이템 목록에서 어떤 유형의 추가 정보를 보여줄지 설정합니다. \"적응형\"을 선택하면 추가 정보 유형은 현재 정렬이나 내용에 기반하여 자동으로 선택됩니다.",
+    "@additionalBaseItemInfoSubtitle": {
+        "description": "Subtitle for the setting that controls the displayed additional item info."
+    },
+    "noDateAdded": "추가된 날짜 정보 없음",
+    "@noDateAdded": {
+        "description": "Placeholder text if an item has no dateAdded set."
+    },
+    "autoOfflineSettingDescription": "{disabledModeName}:\n오프라인 모드로 자동 전환하지 않습니다. 배터리를 절약할 수 있습니다.\n\n{localNetworkModeName}:\n와이파이나 이더넷에 연결되지 않은 경우 오프라인 모드로 전환합니다.\n\n{disconnectedModeName}:\n아무것도 연결되지 않은 경우 오프라인 모드로 전환합니다.\n\n{unreachableModeName}:\n네트워크 변경 후 서버 연결(Ping)이 안 될 경우 오프라인 모드로 전환합니다.\n\n오프라인 모드는 언제라도 수동으로 켜고 끌 수 있으며, 이 때 오프라인 모드 자동전환 기능은 사용자가 다시 활성화 할 때까지 중단됩니다.",
+    "@autoOfflineSettingDescription": {
+        "description": "Setting description. Make sure the Mode names match the translations.",
+        "placeholders": {
+            "disabledModeName": {
+                "type": "String"
+            },
+            "localNetworkModeName": {
+                "type": "String"
+            },
+            "disconnectedModeName": {
+                "type": "String"
+            },
+            "unreachableModeName": {
+                "type": "String"
+            }
+        }
+    },
+    "autoOfflineSettingTitle": "오프라인 모드로 자동 전환",
+    "autoOfflineNotification": "오프라인 모드가 자동으로 {state, select, enabled{활성화됨} disabled{비활성화됨} other{번역:조형래}}",
+    "@autoOfflineNotification": {
+        "description": "The text for 'other' should never be seen anyway, so feel free to put in a little harmless easter egg :)"
+    },
+    "radioModeActiveTitle": "라디오 모드 활성화됨",
+    "@radioModeActiveTitle": {
+        "description": "Title displayed in the queue to show that radio mode is enabled and active."
+    },
+    "radioModeDisabledTitle": "라디오 모드 비활성화됨",
+    "@radioModeDisabledTitle": {
+        "description": "Title displayed in the queue to show that radio mode is disabled."
+    },
+    "radioModeInactiveTitle": "라디오 모드 일시 정지",
+    "@radioModeInactiveTitle": {
+        "description": "Title displayed in the queue to show that the radio is enabled but not active."
+    },
+    "radioModeEnableButtonTitle": "라디오 모드 켜기",
+    "@radioModeEnableButtonTitle": {
+        "description": "Title for the option that enables radio mode."
+    },
+    "radioModeDisableButtonTitle": "라디오 모드 끄기",
+    "@radioModeDisableButtonTitle": {
+        "description": "Title for the option that disables radio mode."
+    },
+    "clearQueueOnStopEventSubtitle": "시스템(OS)에서 정지 명령을 수신하면 대기열을 비우고 앱을 종료합니다. 앱 내에서는 정지 동작이 항상 대기열을 비우고 앱을 종료합니다.",
+    "@clearQueueOnStopEventSubtitle": {
+        "description": "Subtitle for the setting that controls if OS stop commands clear the queue."
+    },
+    "radioModeMenuTitle": "라디오 모드 선택",
+    "@radioModeMenuTitle": {
+        "description": "Title for menu that allows users to choose the radio mode."
+    },
+    "loopingOverriddenByRadioSubtitle": "라디오 모드가 활성화되면 대기열 반복은 비활성화 됩니다",
+    "@loopingOverriddenByRadioSubtitle": {
+        "description": "Subtitle displayed in the radio menu to show that queue looping is disabled while radio mode is enabled."
+    },
+    "radioModeOptionName": "{option, select, reshuffle{임의 재생 다시 하기} random{무작위} similar{비슷한 분위기} continuous{연속} albumMix{앨범 믹스} other{{option}}}",
+    "@radioModeOptionName": {
+        "placeholders": {
+            "option": {
+                "type": "String",
+                "description": "Corresponds to RadioMode.name"
+            }
+        },
+        "description": "Radio mode names in radio mode/algorithm dropdown"
+    },
+    "radioModeOptionTitle": "{option, select, reshuffle{임의 재생 다시 하기 모드} random{무작위 모드} similar{비슷한 분위기 모드} continuous{연속 모드} albumMix{앨범 믹스} other{{option}}} 활성화됨",
+    "@radioModeOptionTitle": {
+        "placeholders": {
+            "option": {
+                "type": "String",
+                "description": "Corresponds to RadioMode.name"
+            }
+        },
+        "description": "Title displayed in the queue, showing which radio mode/algorithm is currently being used."
+    },
+    "radioModeDisableButtonSubtitle": "기존의 반복 모드로 되돌아갑니다",
+    "@radioModeDisableButtonSubtitle": {
+        "description": "Subtitle for the option that disables radio mode."
+    },
+    "radioModeEnabledSubtitle": "설정하려면 탭하세요",
+    "@radioModeEnabledSubtitle": {
+        "description": "Subtitle displayed in the queue to show when radio mode is enabled."
+    },
+    "radioModeDisabledSubtitle": "활성화 하려면 탭하세요",
+    "@radioModeDisabledSubtitle": {
+        "description": "Subtitle displayed in the queue to show that radio mode is disabled."
+    },
+    "radioModeUnavailableWhileOfflineDescription": "오프라인 모드에서는 이용 불가합니다",
+    "@radioModeUnavailableWhileOfflineDescription": {
+        "description": "Shown as the subtitle for radio modes when the user is offline and the radio mode requires the user to be online to function."
+    },
+    "radioModeUnavailableWhileOfflineSubtitle": "{modeName} 오프라인 모드에서는 이용 불가능합니다",
+    "@radioModeUnavailableWhileOfflineSubtitle": {
+        "placeholders": {
+            "modeName": {
+                "type": "String",
+                "description": "The pre-translated radio mode name"
+            }
+        },
+        "description": "Shown as the subtitle for radio modes when the user is offline and the radio mode requires the user to be online to function."
+    },
+    "radioModeUnavailableForSourceItemDescription": "이 대기열의 출처에서는 이용 불가합니다",
+    "@radioModeUnavailableForSourceItemDescription": {
+        "description": "Shown as the subtitle for radio modes when the queue source item type is not supported."
+    },
+    "radioModeUnavailableForSourceItemSubtitle": "{modeName} 이 대기열의 출처에서는 이용 불가합니다",
+    "@radioModeUnavailableForSourceItemSubtitle": {
+        "placeholders": {
+            "modeName": {
+                "type": "String",
+                "description": "The pre-translated radio mode name"
+            }
+        },
+        "description": "Shown as the subtitle for radio modes when the queue source item type is not supported."
+    },
+    "radioModeUnavailableQueueEmptyDescription": "대기열이 비어있어서 이용 불가합니다",
+    "@radioModeUnavailableQueueEmptyDescription": {
+        "description": "Shown as the subtitle for radio modes when the queue is empty."
+    },
+    "radioModeUnavailableQueueEmptySubtitle": "{modeName} 대기열이 비어있어서 이용 불가합니다",
+    "@radioModeUnavailableQueueEmptySubtitle": {
+        "placeholders": {
+            "modeName": {
+                "type": "String",
+                "description": "The pre-translated radio mode name"
+            }
+        },
+        "description": "Shown as the subtitle for radio modes when the queue is empty."
+    },
+    "radioModeRandomUnavailableNotDownloadedDescription": "'{sourceName}'이/가 다운로드 되지 않아서 이용 불가합니다",
+    "@radioModeRandomUnavailableNotDownloadedDescription": {
+        "description": "Shown as the subtitle for radio modes when the user is offline and the random radio mode can't be used since the queue source hasn't been downloaded.",
+        "placeholders": {
+            "sourceName": {
+                "type": "String"
+            }
+        }
+    },
+    "radioModeRandomUnavailableNotDownloadedSubtitle": "{modeName} '{sourceName}'이/가 다운로드 되지 않아서 이용불가합니다",
+    "@radioModeRandomUnavailableNotDownloadedSubtitle": {
+        "description": "Shown as the subtitle for radio modes when the user is offline and the random radio mode can't be used since the queue source hasn't been downloaded.",
+        "placeholders": {
+            "modeName": {
+                "type": "String",
+                "description": "The pre-translated radio mode name"
+            },
+            "sourceName": {
+                "type": "String"
+            }
+        }
+    },
+    "radioModeRandomUnavailableNotDownloadedGenericDescription": "대기열의 곡들(음원)이 다운로드 되지 않아서 이용 불가합니다",
+    "@radioModeRandomUnavailableNotDownloadedGenericDescription": {
+        "description": "Shown as the generic subtitle for radio modes when the user is offline and the random radio mode can't be used since the queue source hasn't been downloaded, when the queue source has no name."
+    },
+    "radioModeRandomUnavailableNotDownloadedGenericSubtitle": "{modeName} 대기열의 곡들(음원)이 다운로드 되지 않아서 이용 불가합니다",
+    "@radioModeRandomUnavailableNotDownloadedGenericSubtitle": {
+        "placeholders": {
+            "modeName": {
+                "type": "String",
+                "description": "The pre-translated radio mode name"
+            }
+        },
+        "description": "Shown as the generic subtitle for radio modes when the user is offline and the random radio mode can't be used since the queue source hasn't been downloaded, when the queue source has no name."
+    },
+    "loopingUnavailableWhileRadioActiveWarning": "라디오 모드가 활성화 되어 있을때는 대기열이 무한으로 계속되기 때문에 반복 재생 모드를 바꿀 수 없습니다.",
+    "@loopingUnavailableWhileRadioActiveWarning": {
+        "description": "Warning message when trying to change the loop mode while radio is active."
+    },
+    "autoReloadPrompt": "새로운 {type, select, network{네트워크 설정} transcoding{트랜스코딩 설정} other{설정}}을 적용하려면 대기열을 다시 불러오세요",
+    "@autoReloadPrompt": {
+        "description": "Prompt shown when the queue needs to be reloaded after changing network settings",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "menuButtonLabel": "추가 작업",
+    "@menuButtonLabel": {
+        "description": "Generic label for menu buttons shown throughout the app. Used for the album, artist, playlist, etc. menus"
+    },
+    "autoReloadPromptReloadButton": "다시 불러오기",
+    "@autoReloadPromptReloadButton": {
+        "description": "Button title for reloading the queue after network settings change"
+    },
+    "notImplementedYet": "아직 미구현 상태입니다.",
+    "@notImplementedYet": {
+        "description": "Message shown when a feature is not implemented yet"
+    },
+    "automaticOfflineModeOverrideActiveTitle": "자동 전환 일시 중지됨",
+    "@automaticOfflineModeOverrideActiveTitle": {
+        "description": "Title for the label shown below the offline mode toggle when automatic offline mode switching is paused"
+    },
+    "automaticOfflineModeOverrideActiveSubtitle": "다시 재생하려면 탭하세요",
+    "@automaticOfflineModeOverrideActiveSubtitle": {
+        "description": "Subtitle for the label shown below the offline mode toggle when automatic offline mode switching is paused"
+    },
+    "sleepTimerFinishLastTrack": "이번 곡에서 종료하시겠습니까?",
+    "@sleepTimerFinishLastTrack": {
+        "description": "Option for the sleep timer that will finish the last track before stopping playback."
+    },
+    "sleepTimerAfterCurrentTrack": "이 노래가 끝난 후",
+    "@sleepTimerAfterCurrentTrack": {
+        "description": "Option for the sleep timer that will stop playback after the current track finishes."
+    },
+    "sleepTimerStartTimer": "타이머 시작",
+    "@sleepTimerStartTimer": {
+        "description": "Label for the button that starts the sleep timer"
+    },
+    "syncPlaybackSpeedAndPitchLabel": "속도와 피치 동기화",
+    "@syncPlaybackSpeedAndPitchLabel": {
+        "description": "Label for the checkbox that toggled is the pitch is adjusted along with the playback speed, or if the pitch is kept constant. Shown in the speed submenu on the track menu"
+    },
+    "serverSharingMenuTitle": "근거리 네트워크에서 서버 공유",
+    "@serverSharingMenuTitle": {
+        "description": "Title for the server sharing menu that allows the user to share their server address with other devices on the local network"
+    },
+    "serverSharingMenuButtonTitle": "서버 공유",
+    "@serverSharingMenuButtonTitle": {
+        "description": "Title for the button in the drawer that opens the server sharing menu"
+    },
+    "serverSharingMenuConfirmationDialogText": "오프라인 모드에서도 서버 공유 기능을 활성화 하시겠습니까? Finamp가 근거리 네트워크를 통해 데이터를 송신하게 됩니다.",
+    "@serverSharingMenuConfirmationDialogText": {
+        "description": "Dialog text shown when enabling server sharing while offline mode is enabled"
+    },
+    "serverSharingMenuConfirmationDialogConfirmationButtonLabel": "확인 및 활성화",
+    "@serverSharingMenuConfirmationDialogConfirmationButtonLabel": {
+        "description": "Positive action label for the dialog shown when enabling server sharing while offline mode is enabled"
+    },
+    "serverSharingMenuControlTitleSharingEnabled": "서버 공유",
+    "@serverSharingMenuControlTitleSharingEnabled": {
+        "description": "Title of the toggle control in the server sharing menu used to turn server sharing on or off, when it's currently turned on"
+    },
+    "serverSharingMenuControlSubtitleSharingDisabled": "공유하려면 탭하세요",
+    "@serverSharingMenuControlSubtitleSharingDisabled": {
+        "description": "Subtitle of the toggle control in the server sharing menu used to turn server sharing on or off, when it's currently turned off"
+    },
+    "serverSharingMenuControlTitleSharingDisabled": "공유하지 않음",
+    "@serverSharingMenuControlTitleSharingDisabled": {
+        "description": "Title of the toggle control in the server sharing menu used to turn server sharing on or off, when it's currently turned off"
+    },
+    "serverSharingMenuControlSubtitleSharingEnabled": "정지하려면 탭하세요",
+    "@serverSharingMenuControlSubtitleSharingEnabled": {
+        "description": "Subtitle of the toggle control in the server sharing menu used to turn server sharing on or off, when it's currently turned on"
+    },
+    "useHighContrastColorsTitle": "고대비 색상 사용",
+    "@useHighContrastColorsTitle": {
+        "description": "Title for the setting that controls if high contrast colors are used throughout the app"
+    },
+    "autoExpandPlayerScreenTitle": "재생을 시작하면 재생 화면을 엽니다",
+    "@autoExpandPlayerScreenTitle": {
+        "description": "Title for the setting that controls if the player screen is opened directly after starting a new queue"
+    },
+    "discordRPCSettingDescription": "디스코드 상태에 재생중인 노래를 보여주고 싶다면 디스코드 커스텀 상태 메시지를 활성화 하세요. 오프라인 모드가 활성화되면 디스코드에 연결하지 않습니다.",
+    "@discordRPCSettingDescription": {
+        "description": "Description for the setting that controls if the Discord RPC (Rich Presence) feature is enabled"
+    },
+    "discordRPCIconSettingTitle": "디스코드 상태 메시지 대체 아이콘",
+    "@discordRPCIconSettingTitle": {
+        "description": "Title for the setting that controls which icon gets shown in the Discord RPC (Rich Presence) in case the local address is in use"
+    },
+    "discordRPCIconSettingDescription": "대체 아이콘은 공용 주소가 감지되지 않을 때 표시됩니다. (디스코드는 근거리 네티워크의 이미지를 가져올 수 없으므로 대체 아이콘을 사용합니다)",
+    "@discordRPCIconSettingDescription": {
+        "description": "Description for the setting that controls which Icon the discord RPC displays as a Fallback in case no public address is detected (it doenst matter what connection is active)."
+    },
+    "discordRPCIconDark": "Finamp - 검은 테마",
+    "@discordRPCIconDark": {
+        "description": "A REALLY short description of the icon in use. Its format is 'ICON, BACKGROUND'. This one is the Finamp logo with the Dark-Theme Background"
+    },
+    "discordRPCIconBlack": "Finamp - 검은 테마",
+    "@discordRPCIconBlack": {
+        "description": "A REALLY short description of the icon in use. Its format is 'ICON, BACKGROUND'. This one is the Finamp logo with a Black Background"
+    },
+    "discordRPCIconLight": "Finamp - 하얀 테마",
+    "@discordRPCIconLight": {
+        "description": "A REALLY short description of the icon in use. Its format is 'ICON, BACKGROUND'. This one is the Finamp logo with a White Background"
+    },
+    "discordRPCIconJFTransparent": "Jellyfin - 반투명 로고",
+    "@discordRPCIconJFTransparent": {
+        "description": "A REALLY short description of the icon in use. Its format is 'ICON, BACKGROUND'. This one is the Jellyfin logo with a Transparent Background"
+    },
+    "discordRPCIconTransparent": "Finamp - 반투명 로고",
+    "@discordRPCIconTransparent": {
+        "description": "A REALLY short description of the icon in use. Its format is 'ICON, BACKGROUND'. This one is the Finamp logo with a Transparent Background"
+    },
+    "discordRPCIconWhiteTransparent": "Finamp - 흰색 반투명 로고",
+    "@discordRPCIconWhiteTransparent": {
+        "description": "A REALLY short description of the icon in use. Its format is 'ICON, BACKGROUND'. This one is the full white Finamp logo with a Transparent Background"
+    },
+    "preferAddingToFavoritesOverPlaylistsTitle": "하트 아이콘을 탭하여 즐겨찾기에 추가",
+    "@preferAddingToFavoritesOverPlaylistsTitle": {
+        "description": "Title for the setting that swaps the default behavior of short- vs. long-press on the heart/favorite icon"
+    },
+    "preferAddingToFavoritesOverPlaylistsSubtitle": "활성화 되면, 짧게 탭하여 즐겨찾기에 추가하고 길게 눌러서 '플레이리스트 추가' 메뉴를 엽니다. 기본값은 반대로 동작합니다.",
+    "@preferAddingToFavoritesOverPlaylistsSubtitle": {
+        "description": "Subtitle for the setting that swaps the default behavior of short- vs. long-press on the heart/favorite icon"
+    },
+    "preferNextUpPrependingTitle": "'Next Up' 맨 앞에 추가하는 것을 선호함",
+    "@preferNextUpPrependingTitle": {
+        "description": "Title for the setting to prefer prepending to Next Up over appending"
+    },
+    "releaseDateFormatNumerical": "짧은 숫자양식 (지역 기반)",
+    "@releaseDateFormatNumerical": {
+        "description": "Date format option for the release date of an album, showing the date in a short numerical format. Changes based on locale such as DD/MM/YYYY for en_gb and MM/DD/YYYY for en_us."
+    },
+    "serverSharingMenuDescription": "서버 주소 공유는 Jellyfin 서버와 동일 근거리 네트워크에 포함되지 않은 신규 클라이언트 설정에 유용합니다(예를 들면 호텔 TV, 직장 PC, 이동중인 휴대폰).",
+    "@serverSharingMenuDescription": {
+        "description": "Description text shown in the server sharing menu, right below the controls"
+    },
+    "quickConnectAuthorizationMenuPrompt": "빠른 연결 코드를 입력함",
+    "@quickConnectAuthorizationMenuPrompt": {
+        "description": "Title for the button in server sharing menu that opens the quick connect authorization menu"
+    },
+    "quickConnectAuthorizationMenuTitle": "빠른 연결 요청 승인",
+    "@quickConnectAuthorizationMenuTitle": {
+        "description": "Title for the quick connect authorization menu that allows the user to authorize a quick connect request from another device"
+    },
+    "quickConnectAuthorizationMenuInputLabel": "빠른 연결 코드",
+    "@quickConnectAuthorizationMenuInputLabel": {
+        "description": "Label for the quick connect code input, shown below the input field"
+    },
+    "quickConnectAuthorizationMenuStateSubtitleIdle": "아래의 코드를 입력하거나 붙여넣으세요",
+    "@quickConnectAuthorizationMenuStateSubtitleIdle": {
+        "description": "Subtitle for the quick connect authorization menu state info (above the input field) while the code hasn't been submitted yet"
+    },
+    "quickConnectAuthorizationMenuStateTitleProcessing": "빠른 연결 승인중",
+    "@quickConnectAuthorizationMenuStateTitleProcessing": {
+        "description": "Title for the quick connect authorization menu state info (above the input field) while a request is being processed"
+    },
+    "quickConnectAuthorizationMenuStateTitleSuccess": "빠른 연결 요청 승인됨",
+    "@quickConnectAuthorizationMenuStateTitleSuccess": {
+        "description": "Title for the quick connect authorization menu state info (above the input field) when the authorization was successful"
+    },
+    "quickConnectAuthorizationMenuStateTitleFailed": "빠른 연결 코드 틀림",
+    "@quickConnectAuthorizationMenuStateTitleFailed": {
+        "description": "Title for the quick connect authorization menu state info (above the input field) when the authorization was unsuccessful"
+    },
+    "quickConnectAuthorizationMenuStateSubtitleFailed": "빠른 연결 코드를 다시 확인하고 입력하세요",
+    "@quickConnectAuthorizationMenuStateSubtitleFailed": {
+        "description": "Subtitle for the quick connect authorization menu state info (above the input field) when the authorization was unsuccessful"
+    },
+    "quickConnectAuthorizationMenuButtonTitle": "빠른 연결 승인",
+    "@quickConnectAuthorizationMenuButtonTitle": {
+        "description": "Title for the button in the drawer that opens the quick connect authorization menu"
+    },
+    "quickConnectAuthorizationMenuDescription": "빠른 연결 기능으로 다른 Jellyfin 클라이언트에 로그인 하려는 경우 상단 입력란에 6자리 숫자 코드를 입력하세요. 이렇게 하면 다른 클라이언트의 로그인 요청이 승인되고 Finamp에서 사용중인 계정으로 로그인 합니다.",
+    "@quickConnectAuthorizationMenuDescription": {
+        "description": "Description for the quick connect authorization menu, shown at the bottom"
+    },
+    "accessibility": "접근성",
+    "@accessibility": {
+        "description": "Title for the accessibility settings screen"
+    },
+    "preferNextUpPrependingSubtitle": "활성화하면 Next Up이 비어있을 때 \"다음곡 재생\" 버튼을 보여줍니다. 그렇지 않으면 \"Next Up에 추가하기\"가 기본값으로 사용됩니다.",
+    "@preferNextUpPrependingSubtitle": {
+        "description": "Subtitle for the setting that swaps the default behavior of short- vs. long-press on the heart/favorite icon"
+    },
+    "rememberLastUsedPlaybackActionRowPageTitle": "마지막 재생 모드 기억하기",
+    "@rememberLastUsedPlaybackActionRowPageTitle": {
+        "description": "Title for the setting to remember the last used playback mode."
+    },
+    "rememberLastUsedPlaybackActionRowPageSubtitle": "활성화 하면 마지막으로 사용한 재생 모드(예를들어 Next Up)를 기억합니다.",
+    "@rememberLastUsedPlaybackActionRowPageSubtitle": {
+        "description": "Subtitle for the setting to remember the last used playback mode."
+    },
+    "discOfAlbum": "[디스크 {number}] {albumName}",
+    "@discOfAlbum": {
+        "description": "Used when a single disc of album is opened, then album name is replaced with this string",
+        "placeholders": {
+            "number": {
+                "type": "int",
+                "example": "1"
+            },
+            "albumName": {
+                "type": "String"
+            }
+        }
+    },
+    "discUnknownOfAlbum": "[디스크 알 수 없음] {albumName}",
+    "@discUnknownOfAlbum": {
+        "description": "Used when a single disc of album is opened, but the disc number is unknown, then album name is replaced with this string",
+        "placeholders": {
+            "albumName": {
+                "type": "String"
+            }
+        }
+    },
+    "moreActionsOnAlbumDisc": "앨범 디스크에 대한 추가 작업",
+    "@moreActionsOnAlbumDisc": {
+        "description": "Label for the disc header menu button."
+    },
+    "dragToReorder": "드래그하여 재정렬",
+    "@dragToReorder": {
+        "description": "Label shown on drag handles of track list  tiles in the queue list"
+    },
+    "addDownloadLocationsErrorTitle": "다운로드 위치를 사용할 수 없습니다",
+    "@addDownloadLocationsErrorTitle": {
+        "description": "Title of popup dialog when adding a download location fails"
+    },
+    "addDownloadLocationsErrorPrompt": "지정한 폴더에 저장할 수 없습니다.  쓰기 권한을 수정하거나 다른 위치를 지정하세요.",
+    "@addDownloadLocationsErrorPrompt": {
+        "description": "Label shown on popup dialog when adding a download location when writing songs fails"
+    },
+    "androidImageErrorPrompt": "안드로이드 운영체제 제한으로 뮤직 폴더에 이미지를 저장할 수 없습니다. 다른 위치를 지정하세요.",
+    "@androidImageErrorPrompt": {
+        "description": "Label shown on popup dialog when adding a download location when writing songs succeeds but writing images fails, which can occur on android."
+    },
+    "syncFailedWarningShort": "경고: 일부 다운로드 파일을 서버와 동기화하지 못했습니다.",
+    "@syncFailedWarningShort": {
+        "description": "Simple warning message for when download sync fails due to items being deleted from the server."
+    },
+    "discardChangesTitle": "변경 사항을 무시할까요?",
+    "@discardChangesTitle": {
+        "description": "Title for the dialog shown when the user tries to leave the playlist edit screen with unsaved changes"
+    },
+    "discardChangesDescription": "저장하지 않은 변경 사항이 있습니다. 이들을 무시하고 나갈까요?",
+    "@discardChangesDescription": {
+        "description": "Description for the dialog shown when the user tries to leave the playlist edit screen with unsaved changes"
+    },
+    "discardChangesConfirmButton": "변경 사항 무시하기",
+    "@discardChangesConfirmButton": {
+        "description": "Positive action button for the dialog shown when the user tries to leave the playlist edit screen with unsaved changes"
+    },
+    "snackbarOptionsMenuTitle": "메시지 관리",
+    "@snackbarOptionsMenuTitle": {
+        "description": "Title for the snackbar options menu that allows the user to manage snackbar messages"
+    },
+    "snackbarOptionsMenuClearAllButton": "모든 메시지 지우기",
+    "@snackbarOptionsMenuClearAllButton": {
+        "description": "Button title for clearing all snackbar messages"
+    },
+    "snackbarOptionsMenuViewLogsButton": "로그 보기",
+    "@snackbarOptionsMenuViewLogsButton": {
+        "description": "Button title for opening the logs screen from the snackbar options menu"
+    },
+    "duckOnAudioInterruptionTitle": "외부 알림이 올 때 볼륨 줄이기",
+    "@duckOnAudioInterruptionTitle": {
+        "description": "Title for the setting that controls ducking."
+    },
+    "duckOnAudioInterruptionSubtitle": "다른 앱에서 짧게 오디오를 재생할 때 볼륨을 줄입니다(볼륨 낮춤). 앱을 재시작 해야 합니다.",
+    "@duckOnAudioInterruptionSubtitle": {
+        "description": "Subtitle for the setting that controls ducking."
+    },
+    "forceAudioOffloadingOnAndroidTitle": "강제로 오디오 오프로딩 수행",
+    "@forceAudioOffloadingOnAndroidTitle": {
+        "description": "Title for the setting that controls audio offloading on Android."
+    },
+    "forceAudioOffloadingOnAndroidSubtitle": "기기가 지원하는 경우 오디오 처리를 전용 하드웨어가 수행합니다.",
+    "@forceAudioOffloadingOnAndroidSubtitle": {
+        "description": "Subtitle for the setting that controls audio offloading on Android."
+    },
+    "explicit": "19금",
+    "@explicit": {
+        "description": "Label for content that is considered explicit, usually marked by an 'E' in music apps"
+    },
+    "volumeControlHint": "{shortcut}으로 볼륨을 조절합니다",
+    "@volumeControlHint": {
+        "description": "Hint text displayed below the volume bar to inform users about keyboard shortcuts for volume control.",
+        "placeholders": {
+            "shortcut": {
+                "type": "String",
+                "example": "Ctrl + ↑/↓"
+            }
+        }
+    },
+    "previousTracksPersistenceModePersistent": "기존과 같이 (확장/축소 기억)",
+    "@previousTracksPersistenceModePersistent": {
+        "description": "Does nothing to previous tracks header in queue list, using its saved value"
+    },
+    "previousTracksPersistenceModeCollapsed": "축소 (숨김)",
+    "@previousTracksPersistenceModeCollapsed": {
+        "description": "Overrides saved value to collapse previous tracks header on queue list open"
+    },
+    "previousTracksPersistenceModeExpanded": "확장 (보임)",
+    "@previousTracksPersistenceModeExpanded": {
+        "description": "Overrides saved value to expand previous tracks header on queue list open"
+    },
+    "home": "메인 화면",
+    "@home": {
+        "description": "Label for the home tab in the main navigation bar"
+    },
+    "homeScreenSettingsTitle": "메인 화면",
+    "@homeScreenSettingsTitle": {
+        "description": "Title for the home screen settings"
+    },
+    "homeScreenSectionPresetPickerMenuTitle": "프리셋 선택",
+    "@homeScreenSectionPresetPickerMenuTitle": {
+        "description": "Title for the preset picker menu, which allows users to pick a preset section to add to the home screen"
+    },
+    "homeScreenSectionCustomSectionTitle": "사용자 정의 섹션",
+    "@homeScreenSectionCustomSectionTitle": {
+        "description": "Title for the custom section type, which can be added to the home screen"
+    },
+    "exteranlStorageTip": "경로에 \"에뮬레이트됨\"이 포함되어 있지 않으면 외부 저장소일 것입니다.",
+    "@exteranlStorageTip": {
+        "description": "Helper text in Appdirectory download location config form"
+    },
+    "tooltipDisabled": "{tip} (비활성화됨)",
+    "@tooltipDisabled": {
+        "placeholders": {
+            "tip": {
+                "type": "String"
+            }
+        },
+        "description": "Added to tooltips on disabled buttons"
+    },
+    "homeScreenSectionCustomSectionDescription": "사용자 정의 섹션 설정",
+    "@homeScreenSectionCustomSectionDescription": {
+        "description": "Description for the custom section type, which can be added to the home screen"
+    },
+    "homeScreenQuickActionPickerMenuTitle": "빠른 실행 작업 선택",
+    "@homeScreenQuickActionPickerMenuTitle": {
+        "description": "Title for the quick action picker menu, which allows users to pick a quick action to add to the home screen"
+    },
+    "homeScreenSectionPresetFavoriteTracksTitle": "즐겨찾기 트랙",
+    "@homeScreenSectionPresetFavoriteTracksTitle": {
+        "description": "Title for the favorite tracks preset section, which can be added to the home screen"
+    },
+    "homeScreenSectionPresetFavoriteTracksDescription": "좋아하는 곡들 (임의 순서)",
+    "@homeScreenSectionPresetFavoriteTracksDescription": {
+        "description": "Description for the favorite tracks preset section, which can be added to the home screen"
+    },
+    "noDownloadsInLocation": "현재 이 폴더에는 다운로드 항목이 없습니다.",
+    "@noDownloadsInLocation": {
+        "description": "Message when deleting a downloads location informing the user it is empty."
+    },
+    "deleteDownloadLocation": "다운로드 폴더 삭제",
+    "@deleteDownloadLocation": {
+        "description": "Button for confirming deletion of deownload location"
+    },
+    "cannotDeleteLocation": "다운로드 폴더를 삭제 할 수 없습니다",
+    "@cannotDeleteLocation": {
+        "description": "Message that a download location cannot currently be deleted."
+    },
+    "cannotDeleteLocationEplanation": "이 폴더는 현재 다운로드 항목을 포함하고 있어서 삭제할 수 없습니다.  다운로드 항목을 먼저 지우세요:",
+    "@cannotDeleteLocationEplanation": {
+        "description": "Explanation that the download location cannot be deleted due to not being empty."
+    },
+    "search": "검색",
+    "@search": {
+        "description": "Tooltip for music screen search button"
+    },
+    "globalMenu": "메뉴",
+    "@globalMenu": {
+        "description": "Tooltip for menu open button on music screen"
+    },
+    "lookingForSomethingElse": "다른 것을 찾고 있나요?",
+    "@lookingForSomethingElse": {
+        "description": "Header for home screen customization button"
+    },
+    "builtWithByTheFinampContributors": "Finamp 공헌자 분들이 ❤️을 담아 만들었습니다.",
+    "@builtWithByTheFinampContributors": {
+        "description": "Message in home screen footer"
+    },
+    "showAll": "모두 보기",
+    "@showAll": {
+        "description": "Tooltip for show all button on home screen sections"
+    },
+    "failedToLoadSection": "섹션 불러오기 실패.",
+    "@failedToLoadSection": {
+        "description": "Message when an error is thrown while resolving home screen section"
+    },
+    "sectionContentsNotDownloaded": "섹션 컨텐츠가 다운로드되지 않았습니다.",
+    "@sectionContentsNotDownloaded": {
+        "description": "Message when a home screen section has no items while offline"
+    },
+    "failedToLoadSectionMissingItem": "섹션 불러오기 실패 - 항목 누락.",
+    "@failedToLoadSectionMissingItem": {
+        "description": "Message when the parent item of a home screen section is missing from the server"
+    },
+    "errorLoadingItems": "항목 불러오기 실패.",
+    "@errorLoadingItems": {
+        "description": "Message when an error occurs while loading home screen section contents"
+    },
+    "noItemsAvailable": "이용 가능한 항목이 없습니다.",
+    "@noItemsAvailable": {
+        "description": "Message when a home screen section has no items while online"
+    },
+    "filters": "필터",
+    "@filters": {
+        "description": "Label for filters in Sort & Filter menu"
+    },
+    "removeFilter": "이 필터 해제",
+    "@removeFilter": {
+        "description": "Tooltip for removable filter chips in Sort & Filter row"
+    },
+    "removeFilters": "필터 해제",
+    "@removeFilters": {
+        "description": "Title for remove filters only variant of sort and filter menu"
+    },
+    "sortFilter": "정렬 & 필터",
+    "@sortFilter": {
+        "description": "title for Sort & Filter menu"
+    },
+    "editSection": "섹션 편집",
+    "@editSection": {
+        "description": "Label for edit home section menu entry"
+    },
+    "connected": "연결됨",
+    "@connected": {
+        "description": "Fallback for 'Connected to <server name>' message while server info is loaded"
+    },
+    "timerMinutes": "{minutes} 분",
+    "@timerMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        },
+        "description": "Label for sleep timer duration slider"
+    },
+    "timerTracks": "{tracks} 곡",
+    "@timerTracks": {
+        "placeholders": {
+            "tracks": {
+                "type": "int"
+            }
+        },
+        "description": "Label for sleep timer track count slider"
+    },
+    "nameRequired": "이름 (필수)",
+    "@nameRequired": {
+        "description": "Descriptor for the required name field when adding download locations."
+    },
+    "quickActionsSubtitle": "홈 화면에 표시되는 빠른 작업을 선택하여 순서를 변경합니다.",
+    "@quickActionsSubtitle": {
+        "description": "Subtitle for quick actions edit menu"
+    },
+    "selectAnItem": "항목 선택",
+    "@selectAnItem": {
+        "description": "Title for 'play specific item' quick action edit menu"
+    },
+    "selectItemTypes": "항목 유형 선택",
+    "@selectItemTypes": {
+        "description": "Title for 'play random item' quick action edit menu"
+    },
+    "sectionsMenu": "섹션",
+    "@sectionsMenu": {
+        "description": "Title for home screen sections edit menu"
+    },
+    "sectionMenuSubtitle": "홈 화면에 표시되는 섹션을 선택하여 순서를 변경합니다.",
+    "@sectionMenuSubtitle": {
+        "description": "Subtitle for home screen sections edit menu"
+    },
+    "sectionType": "섹션 유형",
+    "@sectionType": {
+        "description": "Title for home screen section editor section type dropdown (tab view, collection, ect...)"
+    },
+    "featuredCollection": "추천 모음집",
+    "@featuredCollection": {
+        "description": "Title for home screen section editor collection selector"
+    },
+    "tabType": "탭 유형",
+    "@tabType": {
+        "description": "Title for home screen section editor tab type dropdown (albums, artists, ect...)"
+    },
+    "library": "라이브러리",
+    "@library": {
+        "description": "Title for home screen section editor library selector dropdown, or a general view of the entire active music library (e.g. in CarPlay)"
+    },
+    "currentLibrary": "현재 라이브러리",
+    "@currentLibrary": {
+        "description": "Title for dynamic current library option in home screen section editor library selector dropdown"
+    },
+    "loading": "불러오는중…",
+    "@loading": {
+        "description": "Message when items or libraries are loading in home screen section editor"
+    },
+    "sectionTitle": "섹션 제목",
+    "@sectionTitle": {
+        "description": "Title for custom section title editor in home screen section editor"
+    },
+    "egFavoriteTracks": "예시: 즐겨찾기 곡",
+    "@egFavoriteTracks": {
+        "description": "Placeholder text in custom section title editor in home screen section editor"
+    },
+    "inCollection": "모읍집",
+    "@inCollection": {
+        "description": "Name of jellyfin 'Collection' content type"
+    },
+    "tabView": "탭 보기",
+    "@tabView": {
+        "description": "Name of home screen section type which uses the contents of a music screen tab"
+    },
+    "collection": "모음집",
+    "@collection": {
+        "description": "Name of home screen section type which uses the contents of a supplied playable item"
+    },
+    "queues": "대기열",
+    "@queues": {
+        "description": "Name of home screen section type which shows the latest played queues"
+    },
+    "favoritePlaylists": "즐겨찾기 (플레이리스트)",
+    "@favoritePlaylists": {
+        "description": "Name of a home screen section preset"
+    },
+    "favoriteGenres": "즐겨찾기 (장르)",
+    "@favoriteGenres": {
+        "description": "Name of a home screen section preset"
+    },
+    "newlyAddedAlbums": "새로운 앨범",
+    "@newlyAddedAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "newlyAddedTracks": "새로운 노래",
+    "@newlyAddedTracks": {
+        "description": "Name of a home screen section preset"
+    },
+    "frequentlyPlayedAlbums": "자주 듣는 앨범",
+    "@frequentlyPlayedAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "frequentlyPlayedTracks": "자주 듣는 노래",
+    "@frequentlyPlayedTracks": {
+        "description": "Name of a home screen section preset"
+    },
+    "frequentlyPlayedArtists": "자주 듣는 아티스트",
+    "@frequentlyPlayedArtists": {
+        "description": "Name of a home screen section preset"
+    },
+    "unplayedAlbums": "아직 들어보지 않은 앨범",
+    "@unplayedAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "recentQueues": "최근 대기열",
+    "@recentQueues": {
+        "description": "Name of a home screen section preset"
+    },
+    "randomAlbums": "임의의 앨범",
+    "@randomAlbums": {
+        "description": "Name of a home screen section preset"
+    },
+    "randomAlbumArtists": "임의의 앨범 아티스트",
+    "@randomAlbumArtists": {
+        "description": "Name of a home screen section preset"
+    },
+    "recentlyAddedPlaylists": "최근 만든 플레이리스트",
+    "@recentlyAddedPlaylists": {
+        "description": "Name of a home screen section preset"
+    },
+    "favoriteAlbumsDescription": "임의의 좋아하는 앨범",
+    "@favoriteAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "favoriteArtistsDescription": "임의의 좋아하는 아티스트",
+    "@favoriteArtistsDescription": {
+        "description": "Description  of a home screen section preset"
+    },
+    "favoritePlaylistsDescription": "임의의 좋아하는 플레이리스트",
+    "@favoritePlaylistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "favoriteGenresDescription": "임의의 좋아하는 장르",
+    "@favoriteGenresDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "downloadDialogDownloadLocationLabel": "다운로드 폴더",
+    "@downloadDialogDownloadLocationLabel": {
+        "description": "Label for the dropdown in the download dialog that selects where the download is stored. Only shown when multiple download locations are available."
+    },
+    "downloadDialogPath": "경로: {path}",
+    "@downloadDialogPath": {
+        "description": "Shows the file system path of the selected download location in the download dialog.",
+        "placeholders": {
+            "path": {
+                "type": "String",
+                "example": "/storage/emulated/0/Android/data/com.unicornsonlsd.finamp/files"
+            }
+        }
+    },
+    "downloadDialogTranscodeFilesTitle": "트랜스코딩 할까요?",
+    "@downloadDialogTranscodeFilesTitle": {
+        "description": "Title of the checkbox in the download dialog that toggles whether the downloaded tracks are transcoded."
+    },
+    "downloadDialogFileSizeLabel": "파일 용량:",
+    "@downloadDialogFileSizeLabel": {
+        "description": "Label for the original vs. transcoded file size line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogFormatLabel": "형식:",
+    "@downloadDialogFormatLabel": {
+        "description": "Label for the original vs. transcoded audio format line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogBitrateLabel": "비트레이트:",
+    "@downloadDialogBitrateLabel": {
+        "description": "Label for the original vs. transcoded bitrate line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogTranscodedIntoSemanticLabel": "트랜스코딩 됨",
+    "@downloadDialogTranscodedIntoSemanticLabel": {
+        "description": "Screen reader label for the arrow icon in the download dialog's transcode summary. It sits between the original value and the transcoded value, e.g. 'FLAC, transcoded into, OPUS'."
+    },
+    "missingBlurhashWarning": "경고: Jellyfin 서버 설정 오류로 미리보기 이미지 데이터가 누락되었습니다.  이로인해 Finamp가 이미지 다운로드의 중복 제거를 할 수 없습니다.  서버 설정을 수정하고 다운로드 복구를실행하세요.",
+    "@missingBlurhashWarning": {
+        "description": "A warning message displayed on the downloads screen if the jellyfin server is missing blurhashes."
+    },
+    "noPermissionToEditMetadata": "메타 데이터 이미지를 수정하려면 관리자 권한(로그인)이 필요합니다.",
+    "@noPermissionToEditMetadata": {
+        "description": "Error message shown when the user tries to edit metadata but doesn't have permission to do so, i.e. because they are not an admin"
+    },
+    "restoreTrack": "노래 복원",
+    "@restoreTrack": {
+        "description": "Button title for restoring a track that was marked to be removed"
+    },
+    "shuffleTracksAction": "노래 임의 재생",
+    "@shuffleTracksAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomItemAction": "임의 {itemType, select, albums{앨범} tracks{노래} playlists{플레이리스트} performingArtists{아티스트} albumArtists{앨범 아티스트} none{ <Type>의 아이템} other{아이템}}",
+    "@randomItemAction": {
+        "placeholders": {
+            "itemType": {
+                "type": "String",
+                "description": "Localized name of item type to be selected, or placeholder 'multiple'"
+            }
+        },
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteAction": "임의의 즐겨찾기 {itemType, select, albums{앨범} tracks{노래} playlists{플레이리스트} performingArtists{아티스트} albumArtists{앨범 아티스트} none{ <Type>} other{}}",
+    "@randomFavoriteAction": {
+        "placeholders": {
+            "itemType": {
+                "type": "String",
+                "description": "Localized name of item type to be selected, or placeholder 'multiple'"
+            }
+        },
+        "description": "Name of a home screen quick action"
+    },
+    "playSpecificItemActionDescription": "특정 설정 항목을 재생합니다",
+    "@playSpecificItemActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "previousQueueAction": "이전 대기열",
+    "@previousQueueAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "configureOutputAction": "출력 설정",
+    "@configureOutputAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "playSpecificItemAction": "{itemName, select, finamp_placeholder{<Item>} other{{itemName}}} 재생",
+    "@playSpecificItemAction": {
+        "placeholders": {
+            "itemName": {
+                "type": "String"
+            }
+        },
+        "description": "Name of a home screen quick action"
+    },
+    "surpriseMeAction": "놀래켜주세요",
+    "@surpriseMeAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomPlaylistAction": "임의의 플레이리스트",
+    "@randomPlaylistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomArtistAction": "임의의 아티스트",
+    "@randomArtistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomGenreAction": "임의의 장르",
+    "@randomGenreAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteAlbumAction": "임의의 즐겨찾기 앨범",
+    "@randomFavoriteAlbumAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteTrackAction": "임의의 즐겨찾기 노래",
+    "@randomFavoriteTrackAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoritePlaylistAction": "임의의 즐겨찾기 플레이리스트",
+    "@randomFavoritePlaylistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteArtistAction": "임의의 즐겨찾기 아티스트",
+    "@randomFavoriteArtistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomFavoriteGenreAction": "임의의 즐겨찾기 장르",
+    "@randomFavoriteGenreAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "editAction": "빠른 작업 편집",
+    "@editAction": {
+        "description": "Button to edit a quick action"
+    },
+    "swapAction": "빠른 작업 교체",
+    "@swapAction": {
+        "description": "Button to swap the selected quick action"
+    },
+    "removeAction": "빠른 작업 삭제",
+    "@removeAction": {
+        "description": "Button to remove a quick action"
+    },
+    "addNewAction": "새 빠른 작업 추가",
+    "@addNewAction": {
+        "description": "Button to add a new quick action"
+    },
+    "removeSection": "섹션 삭제",
+    "@removeSection": {
+        "description": "Button to remove a home screen section"
+    },
+    "addNewSection": "새 섹션 추가",
+    "@addNewSection": {
+        "description": "Button to add a new home screen section"
+    },
+    "preview": "미리보기",
+    "unnamedCollection": "이름 없는 모음집",
+    "@unnamedCollection": {
+        "description": "Placeholder for unnamed collection in home screen section editor"
+    },
+    "noTracksFound": "'놀래켜주세요' 믹스를 시작하기 위한 노래를 찾을 수 없습니다.",
+    "@noTracksFound": {
+        "description": "Message if SurpriseMeMix creation fails"
+    },
+    "nothingFoundToPlay": "재생할 노래가 없습니다.",
+    "@nothingFoundToPlay": {
+        "description": "Message if play random item fails"
+    },
+    "serverSharingMenuDetails": "이것은 근거리 네트워크에 위치한 다른 클라이언트의 서버 검색 요청을 수신 후 Jellyfin 서버의 설정된 주소로 응답을 회신하면서 작동합니다.\n로컬과 공용 네트워크 주소를 모두 설정한 경우 Finamp는 요청 클라이언트에 두 주소를 모두 제공합니다.",
+    "@serverSharingMenuDetails": {
+        "description": "Description text shown in the server sharing menu, below the description"
+    },
+    "autoExpandPlayerScreenSubtitle": "이것은 새 대기열의 재생을 시작할 때 '지금 재생중' 화면을 보여주는 설정입니다",
+    "@autoExpandPlayerScreenSubtitle": {
+        "description": "Subtitle for the setting that controls if the player screen is opened directly after starting a new queue"
+    },
+    "discordRPCSettingTitle": "디스코드 RPC",
+    "@discordRPCSettingTitle": {
+        "description": "Title for the setting that controls if the Discord RPC (Rich Presence) feature is enabled"
+    },
+    "noExternalDirectories": "외부 폴더 없음.",
+    "@noExternalDirectories": {
+        "description": "Message when the user tries to configure an Appdirectory external download directory but none are availible"
+    },
+    "customSectionTitleRequired": "사용자 지정 섹션에 제목을 정해주세요",
+    "@customSectionTitleRequired": {
+        "description": "Message when a custom section title is needed in home screen section editor"
+    },
+    "autoplayRestoredQueueTitle": "복원된 대기열 자동 재생",
+    "@autoplayRestoredQueueTitle": {
+        "description": "Title for the setting that controls if restored queues automatically play."
+    },
+    "volumeControlDisabledCastingHint": "앱 내 볼륨 조절을 지원하지 않는 기기로 오디오를 캐스팅중입니다.",
+    "@volumeControlDisabledCastingHint": {
+        "description": "Hint text displayed below the volume bar when the in-app volume slider is disabled because audio is being cast to a device that bypasses the in-app volume handling and handles its own volume, such as when using Airplay."
+    },
+    "seekControlHint": "{shortcut}로 -5초/+30초 건너뛰기",
+    "@seekControlHint": {
+        "description": "Shortcut hint for seeking backward 5s or forward 30s.",
+        "placeholders": {
+            "shortcut": {
+                "type": "String",
+                "example": "Ctrl + ←/→"
+            }
+        }
+    },
+    "previousTracksPersistenceModeSelectorTitle": "대기열 패널에서 지난 노래들 표시 여부",
+    "@previousTracksPersistenceModeSelectorTitle": {
+        "description": "Title for setting that allows to override state of previous tracks header in queue list"
+    },
+    "sectionConfigInvalid": "현재 설정이 유효히지 않습니다.",
+    "@sectionConfigInvalid": {
+        "description": "Message in home screen section edit menu preview window when a valid preview cannot be generated"
+    },
+    "searchNotAvailibleWhileOffline": "오프라인 모드에서는 검색을 이용할 수 없습니다!",
+    "@searchNotAvailibleWhileOffline": {
+        "description": "Message in home screen section editor search widget when offline"
+    },
+    "noSearchResults": "검색 결과가 없습니다.",
+    "@noSearchResults": {
+        "description": "Message in home screen section editor search widget when no results are returned"
+    },
+    "collectionDropdownHint": "모음집 선택",
+    "@collectionDropdownHint": {
+        "description": "Hint for selector dropdown in home screen editor search widget"
+    },
+    "gridImageSizeTitle": "그리드 타일 크기",
+    "@gridImageSizeTitle": {
+        "description": "Title of grid tile image size setting"
+    },
+    "gridImageSizeSubtitle": "그리드 뷰에서 항목의 크기를 선택합니다",
+    "@gridImageSizeSubtitle": {
+        "description": "Subtitle of grid tile image size setting"
+    },
+    "gridImageSizeLabel": "{colCountExact, plural, =0{~} =1{} other{}}{colCount, plural, =1{1 열 ({sizeDescriptor})} other{{colCount} 열({sizeDescriptor})}}",
+    "@gridImageSizeLabel": {
+        "placeholders": {
+            "sizeDescriptor": {
+                "type": "String",
+                "example": "Very Small"
+            },
+            "colCount": {
+                "type": "int"
+            },
+            "colCountExact": {
+                "type": "int",
+                "description": "0 = not exact, add e.g. tilde character (~), 1 = exact, just show the number"
+            }
+        },
+        "description": "Slider label in grid tile image size setting"
+    },
+    "homeScreenImageSizeTitle": "홈 화면 타일 크기",
+    "@homeScreenImageSizeTitle": {
+        "description": "Title of home screen tile image size setting"
+    },
+    "homeScreenImageSizeSubtitle": "홈 화면 항목의 크기를 선택합니다",
+    "@homeScreenImageSizeSubtitle": {
+        "description": "Subtitle of home screen tile image size setting"
+    },
+    "noFilterActive": "필터 미적용",
+    "@noFilterActive": {
+        "description": "Message in sort & filter row when no filters are active"
+    },
+    "activeFilterCount": "{filterCount, plural, =0{필터 없음} =1{1 필터} other{{filterCount} 필터}} 적용됨",
+    "@activeFilterCount": {
+        "placeholders": {
+            "filterCount": {
+                "type": "int"
+            }
+        },
+        "description": "Message in sort & filter row"
+    },
+    "inPlaylist": "플레이리스트에서",
+    "@inPlaylist": {
+        "description": "Name of 'In Playlist' content type"
+    },
+    "recentlyAddedAlbumsDescription": "라이브러리에 최근 추가된 앨범들입니다 (최신순으로 정렬)",
+    "@recentlyAddedAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "recentlyAddedTracksDescription": "라이브러리에 최근 추가된 노래들입니다 (최신순으로 정렬)",
+    "@recentlyAddedTracksDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "frequentlyPlayedAlbumsDescription": "자주 들은 앨범들입니다 (청취순로 정렬)",
+    "@frequentlyPlayedAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "frequentlyPlayedTracksDescription": "자주 들은 노래들입니다 (청취순로 정렬)",
+    "@frequentlyPlayedTracksDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "frequentlyPlayedArtistsDescription": "자주 들은 아티스트들입니다 (청취순로 정렬)",
+    "@frequentlyPlayedArtistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "neverPlayedAlbumsDescription": "아직 듣지 않은 앨범들입니다 (임의 정렬)",
+    "@neverPlayedAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "recentQueuesDescription": "최근 만들어진 대기열들입니다 (최신순으로 정렬)",
+    "@recentQueuesDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "randomAlbumsDescription": "앨범 임의 정렬",
+    "@randomAlbumsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "randomArtistsDescription": "아티스트 임의 정렬",
+    "@randomArtistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "recentlyAddedPlaylistsDescription": "최근 만들어진 플레이리스트들입니다 (최신순으로 정렬)",
+    "@recentlyAddedPlaylistsDescription": {
+        "description": "Description of a home screen section preset"
+    },
+    "shuffleTracksActionDescription": "라이브러리에서 무작위 노래들을 임의 재생합니다",
+    "@shuffleTracksActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "browseRecentQueuesActionDescription": "최근 재생한 대기열에서 선택합니다",
+    "@browseRecentQueuesActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "browsePlaybackHistoryActionDescription": "재생 이력을 탐색합니다",
+    "@browsePlaybackHistoryActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "syncFailedWarningLong": "일부 다운로드 항목이 서버와의 동기화에 실패했습니다.  서버의 해당 항목이 삭제 된 것 같습니다.  동기화에 실패한 다운로드 항목은 최신 정보 유지를 위해 삭제됩니다.",
+    "@syncFailedWarningLong": {
+        "description": "Expanded warning message for when download sync fails due to items being deleted from the server."
+    },
+    "openDownloads": "다운로드 화면 열기",
+    "@openDownloads": {
+        "description": "Label on a button to open the downloads screen after a sync fails."
+    },
+    "homeScreenSectionPresetForgottenFavoriteTracksTitle": "뜸해진 즐겨찾기 노래들",
+    "@homeScreenSectionPresetForgottenFavoriteTracksTitle": {
+        "description": "Title for the forgotten favorite tracks preset section, which can be added to the home screen"
+    },
+    "homeScreenSectionPresetForgottenFavoriteTracksDescription": "최근에 거의 듣지 않은 좋아하는 노래들입니다",
+    "@homeScreenSectionPresetForgottenFavoriteTracksDescription": {
+        "description": "Description for the forgotten favorite tracks preset section, which can be added to the home screen"
+    },
+    "editHomeScreenSection": "홈 화면 섹션 편집",
+    "@editHomeScreenSection": {
+        "description": "Title for home screen section editor menu"
+    },
+    "syncingFailed": "동기화 실패.  이 다운로드 항목은 서버에서 제거되었으므로 마찬가지로 삭제되어야 합니다.",
+    "@syncingFailed": {
+        "description": "Message shown for downloads with the sync failed status, which is generally caused by the server-side item being removed."
+    },
+    "previousTracksPersistenceModeSelectorSubtitle": "대기열 패널을 열었을 때 이전 노래들 항목을 다음과 같이 재정의합니다…",
+    "@previousTracksPersistenceModeSelectorSubtitle": {
+        "description": "Subtitle for setting that allows to override state of previous tracks header in queue list"
+    },
+    "surpriseMeActionDescription": "임의의 노래로 '연속 재생' 라디오 모드를 시작합니다",
+    "@surpriseMeActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "playRandomItemActionDescription": "임의 항목을 재생합니다",
+    "@playRandomItemActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "playRandomFavoriteItemActionDescription": "임의의 즐겨찾기 항목을 재생합니다",
+    "@playRandomFavoriteItemActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "playPreviousQueueActionDescription": "가장 최근에 저장된 대기열을 복원하여 재생합니다",
+    "@playPreviousQueueActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "configureOutputActionDescription": "출력 기기 설정을 띄웁니다",
+    "@configureOutputActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "errorLoadingHomeSection": "홈 화면을 불러오는 중 오류가 발생했습니다",
+    "@errorLoadingHomeSection": {
+        "description": "Message if a home screen section cannot be loaded due to a missing item"
+    },
+    "noPreviousQueueFoundToPlay": "재생을 위한 이전 대기열을 찾을 수 없습니다.",
+    "@noPreviousQueueFoundToPlay": {
+        "description": "Message if play previous queue quick action fails"
+    },
+    "unknownVersion": "알 수 없는 버전",
+    "@unknownVersion": {
+        "description": "Reported server version if request fails"
+    },
+    "isFavoriteFilter": "즐겨찾기",
+    "@isFavoriteFilter": {
+        "description": "Name of favorite filter"
+    },
+    "isUnplayedFilter": "처음 들어보기",
+    "@isUnplayedFilter": {
+        "description": "Name of unplayed items filter"
+    },
+    "isFullyDownloadedFilter": "전체 다운로드됨",
+    "@isFullyDownloadedFilter": {
+        "description": "Name of fully downloaded items filter"
+    },
+    "genreFilter": "장르: {name}",
+    "@genreFilter": {
+        "description": "Name of genreFilter",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "artistFilter": "아티스트: {name}",
+    "@artistFilter": {
+        "description": "Name of artistFilter",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "startsWithFilter": "다음 글자로 시작: {letter}",
+    "@startsWithFilter": {
+        "description": "Name of starts with letter filter",
+        "placeholders": {
+            "letter": {
+                "type": "String"
+            }
+        }
+    },
+    "searchTermFilter": "검색: {searchTerm}",
+    "@searchTermFilter": {
+        "description": "Name of search term filter",
+        "placeholders": {
+            "searchTerm": {
+                "type": "String"
+            }
+        }
+    },
+    "customizeHomeScreen": "홈화면 맞춤 설정",
+    "@customizeHomeScreen": {
+        "description": "Label for home screen customize button"
+    },
+    "connectedTo": "연결됨",
+    "@connectedTo": {
+        "description": "Server info in music screen menu"
+    },
+    "performingArtistFilter": "앨범 (참여 앨범)",
+    "albumArtistFilter": "앨범 (앨범아티스트 기준)",
+    "allTypes": "모든 유형",
+    "itemTypeFilterHeader": "하위 유형",
+    "useAndroidGainEffectTitle": "게인 이펙트(출력 증폭) 사용",
+    "@useAndroidGainEffectTitle": {
+        "description": "Title for Android gain effect setting.  This setting is used to work around player errors on some devices."
+    },
+    "useAndroidGainEffectSubtitle": "음량 조절에 기본 게인 이펙트를 사용합니다.  훨씬 유연하게 작동하지만 특정 기기에서 문제가 발생합니다.  이 설정을 수동으로 바꿀 필요는 없습니다.  설정을 적용하려면 앱을 재시작해야 합니다.",
+    "@useAndroidGainEffectSubtitle": {
+        "description": "Subtitle for Android gain effect setting.  This setting is used to work around player errors on some devices."
+    },
+    "androidGainDisabled": "초기화 오류로 게인 이펙트 대체 모드로 전환합니다.",
+    "@androidGainDisabled": {
+        "description": "Message presented when the android gain effect fallback is enabled after an error occurs."
+    },
+    "losslessNoBitrate": "FLAC 트랜스코딩에는 적용 안 됨",
+    "@losslessNoBitrate": {
+        "description": "Settings text informing the user that transcoding bitrate does not apply to lossless transcodes."
+    },
+    "recentlyPlayedTracksDescription": "최근 들었던 노래들 (최신순)",
+    "@recentlyPlayedTracksDescription": {
+        "description": "Description for a home screen section preset"
+    },
+    "homeFavoritesDownloadWarning": "즐겨찾기 항목을 다운로드 하려는게 맞나요?  이것은 {sectionType} 뿐만 아니라 \"모든 유형\"의 즐겨찾기 항목을 다운로드 합니다.",
+    "@homeFavoritesDownloadWarning": {
+        "description": "Warning presented when pressing the download button on certain home screen sections.  This is shown because home sections show a specific item type, like Albums, but the download covers all.",
+        "placeholders": {
+            "sectionType": {
+                "type": "String",
+                "example": "Albums"
+            }
+        }
+    },
+    "homeAllPlaylistsWarning": "모든 플레이리스트를 다운로드 하려는게 맞나요? 이것은 이 섹션의 플레이리스트뿐만 아니라 \"모든 플레이리스트\"의 곡들을 다운로드 합니다.",
+    "@homeAllPlaylistsWarning": {
+        "description": "Warning presented when pressing the download button on playlist home sections with a filter applied.  This is shown because the download will not apply the filter."
+    },
+    "homeRecentAlbumsDownloadWarning": "이 작업은 서버의 최신 앨범 5개를 다운로드 합니다.  향후 서버에 새로운 앨범이 추가될 때마다 다운로드 앨범이 갱신되고 오래된 항목들은 삭제됩니다.",
+    "@homeRecentAlbumsDownloadWarning": {
+        "description": "Warning presented when pressing the download button on certain home screen sections.  This is shown because the behavior of the 5 latest albums download is not a 100% match to the home sections."
+    },
+    "alreadyRandomized": "이 섹션은 이미 임의 순서로 나열되어 있습니다",
+    "@alreadyRandomized": {
+        "description": "Tooltip for shuffle button on home screen sections using a random sort order, where it is disabled due to being unneeded"
+    },
+    "libraryQualifierActive": "활성화됨",
+    "@libraryQualifierActive": {
+        "description": "Label shown next to the currently selected library in the Finamp menu/drawer"
+    },
+    "voiceSearch": "음성 검색",
+    "@voiceSearch": {
+        "description": "Heading for the page that prompts the user to perform a voice search."
+    },
+    "carPlaySiriHint": "\"시리야, Finamp에서 [노래/아티스트/앨범]을 재생해줘\"라고 말해보세요",
+    "@carPlaySiriHint": {
+        "description": "Hint text for how to use Siri to search in CarPlay."
+    },
+    "carPlayLoginPrompt": "휴대폰으로 Finamp 앱을 열어서 Jellyfin 서버에 로그인 하세요.",
+    "@carPlayLoginPrompt": {
+        "description": "Label shown when the user is trying to use CarPlay without being logged in."
+    },
+    "offlineSortFallback": "{onlineSort}를 통한 정렬은 온라인 상태에서만 가능합니다.  현재는 기본 정렬로 대체됩니다",
+    "@offlineSortFallback": {
+        "description": "Warning presented in sort and filter menu when an online-only sort is chosen.",
+        "placeholders": {
+            "onlineSort": {
+                "type": "String",
+                "example": "Play Count"
+            }
+        }
+    },
+    "retry": "재시도",
+    "retryPageLoad": "서버에서 항목들을 불러오는 데 실패했습니다. 재시도 하려면 클릭하세요.",
+    "itemType": "{itemType, select, album{앨범} playlist{플레이리스트} artist{아티스트} genre{장르} track{곡} library{라이브러리} collection{모음집} unknown{항목} other{{itemType}}}",
+    "@itemType": {
+        "placeholders": {
+            "itemType": {
+                "type": "String",
+                "example": "album"
+            }
+        },
+        "description": "Item type name."
+    },
+    "connectionStateInfoString": "{state, select, syncing{서버와 동기화중} downloading{서버에서 다운로드중} deleting{오래된 다운로드 항목 삭제중} connectedLocal{근거리 네트워크로 연결됨} syncingLocal{근거리 네트워크로 동기화중} downloadingLocal{근거리 네트워크로 다운로드중} other{}}",
+    "@connectionStateInfoString": {
+        "description": "String describing the current connection state to the server, shown in the music screen drawer/menu.",
+        "placeholders": {
+            "state": {
+                "type": "String",
+                "example": "syncingLocal"
+            }
+        }
+    },
+    "advanced": "고급 설정",
+    "@advanced": {
+        "description": "Label for the button on the login screen that opens the advanced options screen, and the title of that screen."
+    },
+    "clientCertificate": "클라이언트 인증서 (mTLS)",
+    "@clientCertificate": {
+        "description": "Title for the setting that allows managing SSL client certificates used for authentication"
+    },
+    "clientCertificateUnavailable": "인증서 미설정, 추가적인 클라이언트 인증이 비활성화 됐습니다",
+    "@clientCertificateUnavailable": {
+        "description": "Message shown when the user has no SSL client certificate available to use."
+    },
+    "clientCertificateInstalled": "인증서 설치됨",
+    "@clientCertificateInstalled": {
+        "description": "Message shown when the user has successfully installed an SSL client certificate."
+    },
+    "clientCertificatesUnsupported": "이 플랫폼은 클라이언트 인증서를 지원하지 않습니다",
+    "@clientCertificatesUnsupported": {
+        "description": "Message shown when client certificates are not supported on the user's current platform."
+    },
+    "clientCertificateDescription": "TLS 클라이언트 인증서(.p12 또는 .pfx 확장자 파일)는 이 기기를 Jellyfin 서버에서 추가적으로 인증할 때 사용됩니다. 서버가 상호 TLS를 사용하도록 설정된 경우에만 필요합니다.",
+    "@clientCertificateDescription": {
+        "description": "Explanatory text in the client certificate settings menu describing what a client certificate is used for"
+    },
+    "importClientCertificate": "인증서 가져오기",
+    "@importClientCertificate": {
+        "description": "Label for the button to import a new SSL client certificate."
+    },
+    "removeClientCertificate": "인증서 삭제",
+    "@removeClientCertificate": {
+        "description": "Label for the button to remove the currently installed SSL client certificate."
+    },
+    "clientCertificatePasswordTitle": "인증서 비밀번호",
+    "@clientCertificatePasswordTitle": {
+        "description": "Title of the dialog prompting the user to enter the password for the client certificate being imported."
+    },
+    "clientCertificatePasswordHint": "비밀번호",
+    "@clientCertificatePasswordHint": {
+        "description": "Hint text for the password input field when importing a client certificate."
+    },
+    "clientCertificateDeleteConfirm": "설치된 인증서를 삭제하시겠습니까? 클라이언트 인증이 비활성화 됩니다.",
+    "@clientCertificateDeleteConfirm": {
+        "description": "Confirmation prompt shown before removing the installed client certificate."
+    },
+    "clientCertificateImportSuccess": "인증서 가져오기에 성공했습니다",
+    "@clientCertificateImportSuccess": {
+        "description": "Message shown after successfully importing a client certificate."
+    },
+    "clientCertificateImportError": "인증서 가져오기에 실패했습니다",
+    "@clientCertificateImportError": {
+        "description": "Error message shown when importing a client certificate fails."
+    },
+    "clientCertificateRequired": "클라이언트 인증서가 필요합니다",
+    "@clientCertificateRequired": {
+        "description": "Message shown on the server selection screen when the server requires a client certificate to be provided."
+    },
+    "cancelChanges": "변경 취소",
+    "@cancelChanges": {
+        "description": "Button on sort and filter menu that clears any pending changes."
+    },
+    "applyChangesOnClose": "메뉴 창을 닫으면 변경 사항이 적용됩니다",
+    "@applyChangesOnClose": {
+        "description": "Notification on sort and filter menu that currently pending changes will be automatically applied on close."
+    },
+    "removeFromQueue": "대기열에서 삭제",
+    "featureChipName": "{chipName, select, explicit{성인등급} playCount{재생횟수} additionalPeople{참여 인원} playbackMode{재생 모드} codec{오디오 코덱} bitRate{비트레이트} bitDepth{오디오 심도} sampleRate{샘플링 레이트} size{용량} normalizationGain{음량 평준화 게인값} other{{chipName}}}",
+    "@featureChipName": {
+        "placeholders": {
+            "chipName": {
+                "type": "String",
+                "example": "playCount"
+            }
+        },
+        "description": "Titles for settings controlling which pieces of advanced track info are displayed."
+    },
+    "featureChipDescription": "{chipName, select, explicit{성인등급 노래 표시} additionalPeople{가능한 경우 곡과 관련된 아티스트 이외의 인원 (작곡가, 작사가, 기타등등)} playbackMode{스트리밍 및 트랜스코딩 정보} bitDepth{무손실 음원에서 샘플 당 비트수를 표시(보통 16비트).} sampleRate{초당 샘플링 횟수(보통 44.1kHz).} normalizationGain{현재 활성화된 리플레이 게인값(곡 간 음량 평준화)} size{노래의 원래 파일 용량} other{null}}",
+    "@featureChipDescription": {
+        "placeholders": {
+            "chipName": {
+                "type": "String",
+                "example": "playCount"
+            }
+        },
+        "description": "Descriptions of different pieces of advanced track info."
+    },
+    "maximizePlayer": "플레이어 최대화",
+    "collapsePlayer": "플레이어를 사이드바로 접기",
+    "addSpecialDownloads": "특별한 다운로드 추가",
+    "@addSpecialDownloads": {
+        "description": "Button on downloads screen which allows adding special downloads, such as all playlists or all favorites."
+    },
+    "allTracks": "전체 곡 (\"{trackName}\" 기준)",
+    "@allTracks": {
+        "description": "Queue source when playing from tracks screen.",
+        "placeholders": {
+            "trackName": {
+                "type": "String",
+                "example": "Never Gonna Give You Up"
+            }
+        }
+    },
+    "quickActionBanner": "주요 설정 항목들을 확인해 보세요!",
+    "@quickActionBanner": {
+        "description": "Banner directing new users to the quick settings, where they can adjust the most commonly used settings"
+    },
+    "themeSettingTitle": "앱 색상 테마 (어둡게/밝게)",
+    "@themeSettingTitle": {
+        "description": "Title for the setting that allows you to override the system theme and force dark or light mode"
+    },
+    "perTabGridModeScreen": "탭별 보기 유형 설정",
+    "perTabAlbumGrid": "앨범을 그리드 유형으로만 표시",
+    "quickSettingsScreen": "빠른 설정",
+    "quickSettingsScreenDescription": "핵심 옵션들을 이용해서 Finamp를 맞춤 설정하세요. 설정 화면에서 언제든 여기로 돌아올 수 있습니다.",
+    "quickSettingsTabsLink": "탭을 재정렬 및 숨기기",
+    "quickSettingsTranscodeLink": "모든 트랜스코딩 설정",
+    "quickSettingsLayoutLink": "모든 레이아웃 및 테마 설정",
+    "quickSettingsAllSettingsLink": "모든 설정",
+    "quickSettingsNetworkLink": "서버의 근거리 네트워크 주소 설정",
+    "loginFlowLocalNetworkServersNoResults": "서버가 아직 찾을 수 없습니다 - 서버 주소를 직접 입력해야 할 수 있습니다."
 }

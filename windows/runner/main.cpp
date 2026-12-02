@@ -16,7 +16,7 @@ bool SendAppLinkToInstance(const std::wstring& title) {
 
   EnumWindows([](HWND w, LPARAM lp) -> BOOL {
     auto* d = reinterpret_cast<EnumData*>(lp);
-    if (!IsWindowVisible(w)) return TRUE;
+    // Match hidden windows too so a second launch restores Finamp from the system tray.
     wchar_t cls[256];
     if (!GetClassName(w, cls, 256)) return TRUE;
     if (wcscmp(cls, L"FLUTTER_RUNNER_WIN32_WINDOW") != 0) return TRUE;
@@ -51,7 +51,7 @@ bool SendAppLinkToInstance(const std::wstring& title) {
           break;
     }
 
-    SetWindowPos(0, HWND_TOP, 0, 0, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE);
+    SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE);
     SetForegroundWindow(hwnd);
     // END (Optional) Restore
 
@@ -88,7 +88,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
-  Win32Window::Point origin(10, 10);
+  Win32Window::Point origin(300, 300);
   Win32Window::Size size(1280, 720);
   if (!window.Create(L"Finamp", origin, size)) {
     return EXIT_FAILURE;

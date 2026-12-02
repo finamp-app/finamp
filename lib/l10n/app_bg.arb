@@ -1,80 +1,42 @@
 {
     "serverUrl": "URL на сървъра",
-    "@serverUrl": {},
     "emptyServerUrl": "URL адресът на сървъра не може да бъде празен",
     "@emptyServerUrl": {
         "description": "Error message that shows when the user submits a login without a server URL"
     },
     "username": "Потребителско име",
-    "@username": {},
     "password": "Парола",
-    "@password": {},
     "logs": "Логове",
-    "@logs": {},
     "next": "Следващ",
-    "@next": {},
-    "couldNotFindLibraries": "Не могат да бъдат открити библиотеки.",
-    "@couldNotFindLibraries": {
-        "description": "Error message when the user does not have any libraries"
-    },
     "unknownName": "Неизвестно Име",
-    "@unknownName": {},
-    "tracks": "Песни",
-    "@tracks": {},
+    "tracks": "Тракове",
     "albums": "Албуми",
-    "@albums": {},
     "artists": "Изпълнители",
-    "@artists": {},
     "genres": "Жанрове",
-    "@genres": {},
     "playlists": "Плейлисти",
-    "@playlists": {},
     "startMix": "Стартирайте разбъркано възпроизвеждане",
-    "@startMix": {},
     "music": "Музика",
-    "@music": {},
     "clear": "Изчисти",
-    "@clear": {},
-    "shuffleAll": "Възпроизвеждане в случаен ред",
-    "@shuffleAll": {},
+    "shuffleAll": "Случайното възпроизвеждане на всички",
     "finamp": "Finamp",
-    "@finamp": {},
     "downloads": "Изтегляния",
-    "@downloads": {},
     "settings": "Настройки",
-    "@settings": {},
     "offlineMode": "Офлайн режим",
-    "@offlineMode": {},
     "sortOrder": "Подредба",
-    "@sortOrder": {},
     "sortBy": "Подредба по",
-    "@sortBy": {},
     "album": "Албум",
-    "@album": {},
     "artist": "Изпълнител",
-    "@artist": {},
     "albumArtist": "Изпълнител на албума",
-    "@albumArtist": {},
     "budget": "Бюджет",
-    "@budget": {},
     "communityRating": "Обществен рейтинг",
-    "@communityRating": {},
     "criticRating": "Рейтинг на професионалната общност",
-    "@criticRating": {},
     "dateAdded": "Дата на добавяне",
-    "@dateAdded": {},
     "datePlayed": "Дата на последно изпълнение",
-    "@datePlayed": {},
     "playCount": "Брой изпълнения",
-    "@playCount": {},
-    "premiereDate": "Премиерна дата",
-    "@premiereDate": {},
+    "premiereDate": "Дата на издаване",
     "name": "Име",
-    "@name": {},
     "random": "Произволно",
-    "@random": {},
     "revenue": "Приходи",
-    "@revenue": {},
     "dlComplete": "{count} завършено",
     "@dlComplete": {
         "placeholders": {
@@ -91,7 +53,7 @@
             }
         }
     },
-    "dlEnqueued": "{count} опашка",
+    "dlEnqueued": "{count} в опашка",
     "@dlEnqueued": {
         "placeholders": {
             "count": {
@@ -107,10 +69,7 @@
             }
         }
     },
-    "failedToGetTrackFromDownloadId": "Неуспех при получаване на песен, посредством ID на изтегляне",
-    "@failedToGetTrackFromDownloadId": {},
     "error": "Грешка",
-    "@error": {},
     "discNumber": "Диск {number}",
     "@discNumber": {
         "placeholders": {
@@ -119,152 +78,66 @@
             }
         }
     },
-    "playButtonLabel": "ПУСНИ",
-    "@playButtonLabel": {},
-    "shuffleButtonLabel": "РАЗБЪРКАНО",
-    "@shuffleButtonLabel": {},
+    "playButtonLabel": "Пусни",
+    "shuffleButtonLabel": "Разбъркай",
     "required": "Задължително",
-    "@required": {},
-    "updateButtonLabel": "АКТУАЛИЗАЦИЯ",
-    "@updateButtonLabel": {},
     "playlistUpdated": "Името на списъка за изпълнение е обновено.",
-    "@playlistUpdated": {},
     "addDownloads": "Добави за изтегляне",
-    "@addDownloads": {},
     "location": "Местоположение",
-    "@location": {},
     "shareLogs": "Споделете логовете",
-    "@shareLogs": {},
     "logsCopied": "Логове копирани.",
-    "@logsCopied": {},
     "message": "Съобщение",
-    "@message": {},
     "stackTrace": "Проследяване на стека",
-    "@stackTrace": {},
     "transcoding": "Транскодиране",
-    "@transcoding": {},
     "downloadLocations": "Местоположение на изтеглянията",
-    "@downloadLocations": {},
     "audioService": "Аудио услуга",
-    "@audioService": {},
     "layoutAndTheme": "Оформление и тема",
-    "@layoutAndTheme": {},
     "notAvailableInOfflineMode": "Недостъпно в офлайн режим",
-    "@notAvailableInOfflineMode": {},
     "logOut": "Излезте от профила си",
-    "@logOut": {},
     "areYouSure": "Сигурни ли сте?",
-    "@areYouSure": {},
     "enableTranscoding": "Активиране на транскодирането",
-    "@enableTranscoding": {},
     "enableTranscodingSubtitle": "Транскодирането на музикалните потоци се осъществява от страна на сървъра.",
-    "@enableTranscodingSubtitle": {},
     "bitrate": "Битрейт",
-    "@bitrate": {},
-    "bitrateSubtitle": "По-високият битрейт гарантира висококачествено аудио за сметка на завишен мрежови трафик.",
-    "@bitrateSubtitle": {},
+    "bitrateSubtitle": "По-високият битрейт дава по-добро качество на звука за сметка на по-висока честотна лента. Не се отнася за кодеци без загуби, напр. FLAC.",
     "customLocation": "Персонализирано местоположение",
-    "@customLocation": {},
     "appDirectory": "Директория на приложението",
-    "@appDirectory": {},
     "addDownloadLocation": "Добавете местоположение за изтегляне",
-    "@addDownloadLocation": {},
     "selectDirectory": "Изберете директория",
-    "@selectDirectory": {},
     "unknownError": "Неизвестна грешка",
-    "@unknownError": {},
     "pathReturnSlashErrorMessage": "Невъзможно е указването на път, използващ \"/\"",
-    "@pathReturnSlashErrorMessage": {},
-    "directoryMustBeEmpty": "Директорията трябва да е празна",
-    "@directoryMustBeEmpty": {},
     "enterLowPriorityStateOnPause": "При пауза, използвай режим на нисък приоритет",
-    "@enterLowPriorityStateOnPause": {},
     "shuffleAllTrackCount": "Разбъркайте всички песни",
-    "@shuffleAllTrackCount": {},
     "shuffleAllTrackCountSubtitle": "Брой песни за зареждане при използване на бутона за разбъркване на всички песни.",
-    "@shuffleAllTrackCountSubtitle": {},
     "viewType": "Вид преглед",
-    "@viewType": {},
-    "viewTypeSubtitle": "Вид преглед на плейъра",
-    "@viewTypeSubtitle": {},
+    "viewTypeSubtitle": "Управлява режим мрежа или списък за всички раздели в екрана за музика, с изключение на началния екран.",
     "list": "Списък",
-    "@list": {},
     "grid": "Решетка",
-    "@grid": {},
-    "portrait": "Портретен",
-    "@portrait": {},
     "landscape": "Пейзажен",
-    "@landscape": {},
-    "gridCrossAxisCountSubtitle": "Броят на показваните елементи на ред, когато {value}.",
-    "@gridCrossAxisCountSubtitle": {
-        "description": "List tile subtitle for grid cross axis count. Value will either be the portrait or landscape key.",
-        "placeholders": {
-            "value": {
-                "type": "String",
-                "example": "landscape"
-            }
-        }
-    },
     "showTextOnGridView": "Показване на текст в решетъчен изглед",
-    "@showTextOnGridView": {},
     "useCoverAsBackground": "Показване на замъглена обложка като фон на плейъра",
-    "@useCoverAsBackground": {},
-    "hideTrackArtistsIfSameAsAlbumArtists": "Скриване изпълнителя на песента, ако е същият като изпълнителя на албума",
-    "@hideTrackArtistsIfSameAsAlbumArtists": {},
-    "hideTrackArtistsIfSameAsAlbumArtistsSubtitle": "Дали да се покаже изпълнителят на песента на екрана, ако не се различава от изпълнителя на албума.",
-    "@hideTrackArtistsIfSameAsAlbumArtistsSubtitle": {},
     "theme": "Тема",
-    "@theme": {},
     "system": "Система",
-    "@system": {},
     "light": "Светла",
-    "@light": {},
     "dark": "Тъмна",
-    "@dark": {},
     "tabs": "Раздели",
-    "@tabs": {},
     "cancelSleepTimer": "Отмяна на таймера?",
-    "@cancelSleepTimer": {},
     "yesButtonLabel": "Да",
-    "@yesButtonLabel": {},
     "noButtonLabel": "Не",
-    "@noButtonLabel": {},
     "minutes": "Минути",
-    "@minutes": {},
-    "invalidNumber": "Невалидно число",
-    "@invalidNumber": {},
     "sleepTimerTooltip": "Таймер",
-    "@sleepTimerTooltip": {},
     "addToPlaylistTooltip": "Добавяне към списъка за изпълнение",
-    "@addToPlaylistTooltip": {},
     "addToPlaylistTitle": "Добавяне към списъка за изпълнение",
-    "@addToPlaylistTitle": {},
     "newPlaylist": "Нов списък за изпълнение",
-    "@newPlaylist": {},
     "createButtonLabel": "Създаване",
-    "@createButtonLabel": {},
     "playlistCreated": "Списъкът за изпълнение е създаден.",
-    "@playlistCreated": {},
     "noItem": "Липсващ файл",
-    "@noItem": {},
     "noAlbum": "Липсващ албум",
-    "@noAlbum": {},
     "unknownArtist": "Неизвестен изпълнител",
-    "@unknownArtist": {},
     "queue": "Опашка",
-    "@queue": {},
     "addToQueue": "Добавяне към опашката",
-    "@addToQueue": {},
-    "replaceQueue": "Заменете опашката",
-    "@replaceQueue": {},
     "goToAlbum": "Отидете в албума",
-    "@goToAlbum": {},
-    "queueReplaced": "Опашката е заменена.",
-    "@queueReplaced": {},
     "startingInstantMix": "Стартиране на незабавен микс.",
-    "@startingInstantMix": {},
     "anErrorHasOccured": "Появи се грешка.",
-    "@anErrorHasOccured": {},
     "responseError": "{error} Код на грешката {statusCode}.",
     "@responseError": {
         "placeholders": {
@@ -279,10 +152,8 @@
         }
     },
     "removeFromMix": "Премахни от микса",
-    "@removeFromMix": {},
     "addToMix": "Добави към микса",
-    "@addToMix": {},
-    "internalExternalIpExplanation": "В случай, че искате да имате достъп до вашия Jellyfin сървър дистанционно, трябва да използвате външния си IP адрес.\n\nВ случай, че сървърът ви работи на HTTP порт (80/443), не е нужно да посочвате такъв. Например ако използвате обратно прокси.",
+    "internalExternalIpExplanation": "В случай, че искате да имате достъп до вашия Jellyfin сървър дистанционно, трябва да използвате външния си IP адрес.\n\nВ случай, че сървърът ви работи на HTTP стандартен порт (80 или 443) или портът по подразбиране на Jellyfin (8096), не е нужно да посочвате такъв.\n\nАко URL адресът е правилен, под полето за въвеждане би трябвало да видите информация за вашия сървър.",
     "@internalExternalIpExplanation": {
         "description": "Extra info for which IP to use for remote access, and info on whether or not the user needs to specify a port."
     },
@@ -299,18 +170,6 @@
         "description": "Snackbar message that shows when the user presses the instant mix button with no albums selected"
     },
     "productionYear": "Година на издаване",
-    "@productionYear": {},
-    "downloadMissingImages": "Изтегляне на липсващите изображения",
-    "@downloadMissingImages": {},
-    "downloadedMissingImages": "{count,plural, =0{Не са открити липсващи изображения} =1{Изтегляне {count} липсващи изображения} other{Изтегляне {count} липсващи изображения}}",
-    "@downloadedMissingImages": {
-        "description": "Message that shows when the user downloads missing images",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "downloadCount": "{count,plural, =1{{count} изтегляне} other{{count} изтегляне}}",
     "@downloadCount": {
         "placeholders": {
@@ -319,16 +178,10 @@
             }
         }
     },
-    "errorScreenError": "Възникна грешка при получаване на списъка с грешки! Преинсталирайте приложението и съобщете за проблема на GitHub",
-    "@errorScreenError": {},
-    "downloadsDeleted": "Изтеглянията са изтрити.",
-    "@downloadsDeleted": {},
-    "downloadsQueued": "Добавено в изтегляния.",
-    "@downloadsQueued": {},
-    "addButtonLabel": "ДОБАВИ",
-    "@addButtonLabel": {},
-    "applicationLegalese": "Лиценз Mozilla Public License 2.0. Програмният код е достъпен на:\n\ngithub.com/jmshrv/finamp",
-    "@applicationLegalese": {},
+    "errorScreenError": "Възникна грешка при получаване на списъка с грешки! Създайте \"issue\" в Github и изтрий данните на приложението",
+    "downloadsQueued": "Сваляне на файлове",
+    "addButtonLabel": "Добави",
+    "applicationLegalese": "Лиценз Mozilla Public License 2.0.\nПрограмният код е достъпен на: {sourceCodeLink}",
     "trackCount": "{count,plural,=1{{count} Песен} other{{count} Песни}}",
     "@trackCount": {
         "placeholders": {
@@ -338,29 +191,10 @@
         }
     },
     "enterLowPriorityStateOnPauseSubtitle": "Известията да бъдат отхвърлени при пауза. Също така позволи на Android да прекрати услугата при пауза.",
-    "@enterLowPriorityStateOnPauseSubtitle": {},
     "customLocationsBuggy": "Персонализираните местоположения са изключително нестабилни, поради проблеми с правата. Обмислям варианти са справяне с проблема, но за сега непрепоръчвам тяхното използване.",
-    "@customLocationsBuggy": {},
-    "gridCrossAxisCount": "{value} Брой елементи в решетката",
-    "@gridCrossAxisCount": {
-        "description": "List tile title for grid cross axis count. Value will either be the portrait or landscape key.",
-        "placeholders": {
-            "value": {
-                "type": "String",
-                "example": "Portrait"
-            }
-        }
-    },
     "showTextOnGridViewSubtitle": "Дали да се показва или не текст (името на песента, изпълнителя и т.н.), в решетъчен режим.",
-    "@showTextOnGridViewSubtitle": {},
     "useCoverAsBackgroundSubtitle": "Дали да се показва или не, замъглена обложка на албума като фон на плейъра.",
-    "@useCoverAsBackgroundSubtitle": {},
-    "noArtist": "Липсващ изпълнител",
-    "@noArtist": {},
     "instantMix": "Незабавен микс",
-    "@instantMix": {},
-    "addedToQueue": "Добавено към опашката.",
-    "@addedToQueue": {},
     "responseError401": "{error} Код на грешката {statusCode}. Това вероятно означава, че сте използвали грешно потребителско име/парола, или вашият клиент вече не е удостоверен.",
     "@responseError401": {
         "placeholders": {
@@ -371,14 +205,6 @@
             "statusCode": {
                 "type": "int",
                 "example": "401"
-            }
-        }
-    },
-    "redownloadedItems": "{count,plural, =0{Не е необходимо повторно изтегляне.} =1{Повторно изтегляне {count} елемент} other{Повторно изтегляне {count} елементи}}",
-    "@redownloadedItems": {
-        "placeholders": {
-            "count": {
-                "type": "int"
             }
         }
     },
@@ -413,5 +239,224 @@
     "size": "",
     "@size": {
         "description": "Label for the feature chips showing the size (original file size or transcoded size, if available) of a track"
+    },
+    "finampTagline": "Музикален плейър Jellyfin с отворен код",
+    "@finampTagline": {
+        "description": "Tagline / short description for the app"
+    },
+    "startupErrorTitle": "Нещо се обърка при стартиране на приложението!",
+    "@startupErrorTitle": {
+        "description": "The title for the error screen that shows when startup fails."
+    },
+    "startupErrorCallToAction": "Моля, създайте \"issue\" на \"github.com/jmshrv/finamp\" с прикачени лог файлове(използвайте бутонът отдолу) и скрийншот на тази страница, за да можем да поправим проблема възможно най-бързо.",
+    "@startupErrorCallToAction": {
+        "description": "The subtitle / call to action for what to do after encountering a startup error"
+    },
+    "startupErrorWorkaround": "Като заобиколно решение на грешката, можете да изчистите данните и да нулирате приложението. Имайте предвид, че в този случай всички ваши настройки и изтегляния ще бъдат изтрити.",
+    "@startupErrorWorkaround": {
+        "description": "The subtitle for how to manually recover from a startup error"
+    },
+    "about": "Относно Finamp",
+    "@about": {
+        "description": "Label for the about/info button on the settings screen"
+    },
+    "aboutContributionPrompt": "Създаден от готини хора в свободното им време.\nМожеш да бъдеш един от тях!",
+    "@aboutContributionPrompt": {
+        "description": "Text shown in the about screen, explaining that the app is made by volunteers and that the user could be one of them."
+    },
+    "aboutContributionLink": "Допринесете за Finamp в GitHub:",
+    "@aboutContributionLink": {
+        "description": "Link to the Finamp GitHub repository, shown in the about screen."
+    },
+    "aboutReleaseNotes": "Бележки към версията:",
+    "@aboutReleaseNotes": {
+        "description": "Link to the release notes, shown in the about screen."
+    },
+    "aboutTranslations": "Помогнете с преводът на Finamp :",
+    "@aboutTranslations": {
+        "description": "Link to the translation project, shown in the about screen."
+    },
+    "aboutThanks": "Благодаря, че използвате Finamp!",
+    "@aboutThanks": {
+        "description": "Thank you message shown in the about screen."
+    },
+    "loginFlowSlogan": "Вашата музика, по начинат по който я искате.",
+    "@loginFlowSlogan": {
+        "description": "Slogan shown on the login screen."
+    },
+    "loginFlowGetStarted": "Започнете!",
+    "@loginFlowGetStarted": {
+        "description": "Button label for the login/splash screen."
+    },
+    "viewLogs": "Преглед на логовете",
+    "@viewLogs": {
+        "description": "Label for button shown during the login process that allows the user to view the app logs"
+    },
+    "changeLanguage": "Смяна на езика",
+    "@changeLanguage": {
+        "description": "Label for button shown during the login process that allows the user to change the app language"
+    },
+    "loginFlowServerSelectionHeading": "Свързване с Jellyfin",
+    "@loginFlowServerSelectionHeading": {
+        "description": "Heading for the server selection step during the login flow."
+    },
+    "back": "Назад",
+    "@back": {
+        "description": "Label for the back button."
+    },
+    "serverUrlHint": "напр. demo.jellyfin.org/stable",
+    "@serverUrlHint": {
+        "description": "Hint text for the server URL input field. Should be the address to an actual, public Jellyfin server."
+    },
+    "serverUrlInfoButtonTooltip": "Помощ за URL на сървъра",
+    "@serverUrlInfoButtonTooltip": {
+        "description": "Tooltip for the button that shows the extra info dialog for which IP to use for remote access, and info on whether or not the user needs to specify a port."
+    },
+    "connectingToServer": "Свързване със сървъра…",
+    "@connectingToServer": {
+        "description": "Text shown while the connection to the specified server is attempted"
+    },
+    "loginFlowLocalNetworkServers": "Сървъри в локалната ви мрежа:",
+    "@loginFlowLocalNetworkServers": {
+        "description": "Heading for the list of servers on the local network, shown during the login flow. Should ideally have a colon at the end."
+    },
+    "loginFlowLocalNetworkServersScanningForServers": "Търсене на сървъри…",
+    "@loginFlowLocalNetworkServersScanningForServers": {
+        "description": "Text shown while servers are being discovered via UDP broadcasts"
+    },
+    "loginFlowAccountSelectionHeading": "Изберете вашият акаунт",
+    "@loginFlowAccountSelectionHeading": {
+        "description": "Heading for the account selection step during the login flow."
+    },
+    "backToServerSelection": "Назад към избор на сървър",
+    "@backToServerSelection": {
+        "description": "Label for the button that takes the user back to the server selection step during the login flow."
+    },
+    "loginFlowNamelessUser": "Потребител без име",
+    "@loginFlowNamelessUser": {
+        "description": "Name for a user that doesn't have a name set on the server."
+    },
+    "loginFlowCustomUser": "Персонализиран потребител",
+    "@loginFlowCustomUser": {
+        "description": "Label for a button that allows the user to enter a custom username/password, for example if their user account is hidden."
+    },
+    "loginFlowAuthenticationHeading": "Влезте във вашия акаунт",
+    "@loginFlowAuthenticationHeading": {
+        "description": "Heading for the authentication step during the login flow."
+    },
+    "backToAccountSelection": "Назад към Избор на Акаунт",
+    "@backToAccountSelection": {
+        "description": "Label for the button that takes the user back to the account selection step during the login flow."
+    },
+    "loginFlowQuickConnectPrompt": "Използване на код за бързо свързване",
+    "@loginFlowQuickConnectPrompt": {
+        "description": "Text shown above the quick connect code. The full message will be 'Use Quick Connect code {code}'. The code will be a 6-digit number. Ideally, 'Quick Connect' should be capitalized and translated exactly as it is in the Jellyfin web UI."
+    },
+    "loginFlowQuickConnectInstructions": "Отворете апликацията или уебсайтът на Jellyfin, цъкнете на иконката ви и изберете Бързо свързване.",
+    "@loginFlowQuickConnectInstructions": {
+        "description": "Instructions for how and where to enter the Quick Connect code. Ideally, 'Quick Connect' should be capitalized and translated exactly as it is in the Jellyfin web UI."
+    },
+    "loginFlowQuickConnectDisabled": "Бързо свързване е изключено на този сървър.",
+    "@loginFlowQuickConnectDisabled": {
+        "description": "Warning that is shown during authentication if Quick Connect is disabled on the server."
+    },
+    "orDivider": "или",
+    "@orDivider": {
+        "description": "Text that separates two different ways to log in. For example, after selecting a server during the login flow, the other can either use Quick Connect, *or* select an account from a list. The text is stylized by wrapping it in dashes: '- or -'."
+    },
+    "loginFlowSelectAUser": "Изберете потребител",
+    "@loginFlowSelectAUser": {
+        "description": "Heading for the list of users that the user can select from during the login flow."
+    },
+    "usernameHint": "Въведете вашето потребителско име",
+    "@usernameHint": {
+        "description": "Hint text for the username input field."
+    },
+    "usernameValidationMissingUsername": "Моля въведете потребителско име",
+    "@usernameValidationMissingUsername": {
+        "description": "Error message that shows when the user submits a login without a username"
+    },
+    "passwordHint": "Въведете паролата си",
+    "@passwordHint": {
+        "description": "Hint text for the password input field."
+    },
+    "login": "Вход",
+    "@login": {
+        "description": "Label for the login button."
+    },
+    "verboseLogging": "Подробно логиране",
+    "@verboseLogging": {
+        "description": "Title for the toggle that enables detailed logging on the logs screen"
+    },
+    "verboseLoggingSubtitle": "Поддържайте подробни логове за доклади за грешки. Изключете тази опция за по-добра производителност при възпроизвеждане.",
+    "@verboseLoggingSubtitle": {
+        "description": "Subtitle explaining the verbose logging toggle"
+    },
+    "allLibraries": "Всички библиотеки",
+    "@allLibraries": {
+        "description": "All Libraries"
+    },
+    "activeLibraries": "Активни библиотеки",
+    "@activeLibraries": {
+        "description": "Active Libraries"
+    },
+    "appearsOnAlbums": "Участва в",
+    "noGenres": "Без Жанр",
+    "@noGenres": {
+        "description": "Gets shown when there are no genres available for an album or artist"
+    },
+    "startMixNoTracksGenre": "Натиснете и задръжте върху жанр, за да го добавите или премахнете от разбъркано възпроизвеждане",
+    "@startMixNoTracksGenre": {
+        "description": "Snackbar message that shows when the user presses the instant mix button with no genres selected"
+    },
+    "favorite": "Любим",
+    "favorites": "Любими",
+    "shuffleSome": "Случайното възпроизвеждане на част",
+    "title": "Заглавие",
+    "albumArtists": "Изпълнители на албума",
+    "performingArtists": "Изпълняващи артисти",
+    "performingArtist": "Изпълняващ артист",
+    "duration": "Времетраене",
+    "defaultOrder": "Ред по подразбиране",
+    "@defaultOrder": {
+        "description": "Default sorting order for playlists (server order)"
+    },
+    "inAlbumOrPlaylist": "Подредба по албум/плейлист",
+    "@inAlbumOrPlaylist": {
+        "description": "Sorting order for tracks in an album or playlist (by disc, then index, then name"
+    },
+    "adaptive": "Адаптивен",
+    "formattedRelativeTime": "{type, select, just_now{току-що} minutes{преди {value} мин.} hours{преди {value} ч.} yesterday{вчера} days{{value, plural,=1{преди 1 ден} other{преди {value} дни}}} other{value}}",
+    "@formattedRelativeTime": {
+        "description": "Returns a relative time string based on how long ago something happened. Used for various DateTime values such as Date Last Played and Date Added.",
+        "placeholders": {
+            "type": {
+                "type": "String",
+                "description": "The category of time passed: one of 'just_now', 'minutes', 'hours', 'yesterday', or 'days'."
+            },
+            "value": {
+                "type": "int",
+                "example": "5"
+            }
+        }
+    },
+    "activeDownloads": "Активни Сваляния",
+    "activeDownloadsTitle": "Активни Сваляния",
+    "noActiveDownloads": "Няма активни сваляния.",
+    "specialDownloads": "Специални сваляния",
+    "@specialDownloads": {
+        "description": "Title for the special downloads section on the downloads screen."
+    },
+    "libraryDownloads": "Сваляния от библиотеката",
+    "@libraryDownloads": {
+        "description": "Title for the library downloads section on the downloads screen."
+    },
+    "noItemsDownloaded": "Няма свалени елементи.",
+    "@noItemsDownloaded": {
+        "description": "Shown on the downloads screen for sections without any downloaded items."
+    },
+    "discUnknown": "Неизвестен диск",
+    "@discUnknown": {
+        "description": "Shown when the disc number is unknown or not set for a group of tracks on the album screen"
     }
 }

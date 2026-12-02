@@ -1,14 +1,12 @@
 import 'dart:async';
 import 'dart:io' show HttpClient, Platform;
 
-import 'package:app_set_id/app_set_id.dart';
 import 'package:chopper/chopper.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/http_aggregate_logging_interceptor.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
-import 'package:http/http.dart' show MultipartFile;
 import 'package:http/io_client.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -18,70 +16,74 @@ import 'jellyfin_api_helper.dart';
 
 part 'jellyfin_api.chopper.dart';
 
-const String defaultFields = "ChildCount,DateCreated,DateLastMediaAdded,Etag,Genres,ParentId,ProviderIds,Tags";
+const String defaultFields = "ChildCount,DateCreated,DateLastMediaAdded,Etag,Genres,ParentId,ProviderIds,Tags,SortName";
 
 @ChopperApi()
 abstract class JellyfinApi extends ChopperService {
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/System/Info/Public")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/System/Info/Public")
   Future<dynamic> getPublicServerInfo();
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Users/Public")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Users/Public")
   Future<dynamic> getPublicUsers();
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/QuickConnect/Enabled")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/QuickConnect/Enabled")
   Future<dynamic> getQuickConnectState();
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/QuickConnect/Initiate")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @POST(path: "/QuickConnect/Initiate")
   Future<dynamic> initiateQuickConnect();
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/QuickConnect/Connect")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/QuickConnect/Connect")
   Future<dynamic> updateQuickConnect({@Query("Secret") required String secret});
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
   @POST(path: "/QuickConnect/Authorize")
   Future<Response<dynamic>> authorizeQuickConnect({
     @Query("code") required String code,
     @Query("userId") String? userId,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Post(path: "/Users/AuthenticateWithQuickConnect")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @POST(path: "/Users/AuthenticateWithQuickConnect")
   Future<dynamic> authenticateWithQuickConnect(@Body() Map<String, String> quickConnectInfo);
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Post(path: "/Users/AuthenticateByName")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @POST(path: "/Users/AuthenticateByName")
   Future<dynamic> authenticateViaName(@Body() Map<String, String> usernameAndPassword);
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Items/{id}/Images/Primary")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Items/{id}/Images/Primary")
   Future<dynamic> getAlbumPrimaryImage({@Path() required BaseItemId id, @Query() String format = "webp"});
 
   @POST(path: "/Items/{itemId}/Images/Primary")
-  Future<Response> setItemPrimaryImage({
+  Future<Response<dynamic>> setItemPrimaryImage({
     @Header("Content-Type") String contentType = "image/jpeg",
     @Path() required BaseItemId itemId,
     @Body() required String base64Image,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
   @GET(path: "/Users/Me")
   Future<dynamic> getUser();
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Users/{id}/Views")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Users/{id}")
+  Future<dynamic> getUserById(@Path() String id);
+
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Users/{id}/Views")
   Future<dynamic> getViews(@Path() String id);
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Delete(path: "/Items/{id}")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @DELETE(path: "/Items/{id}")
   Future<dynamic> deleteItem(@Path() BaseItemId id);
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Users/{userId}/Items")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Users/{userId}/Items")
   Future<dynamic> getItems({
     /// The user id supplied as query parameter.
     @Path() required String userId,
@@ -172,10 +174,19 @@ abstract class JellyfinApi extends ChopperService {
 
     /// Optional. Controls if multi-disc should be returned as separate albums (true) or as a single album (false).
     @Query("CollapseBoxSetItems") bool? collapseMultiDiscAlbums,
+
+    /// Optional. Filter by items whose name is sorted equally than a given input string.
+    @Query("NameStartsWith") String? nameStartsWith,
+
+    /// Optional. Filter by items whose name is sorted equally or greater than a given input string.
+    @Query("NameStartsWithOrGreater") String? nameStartsWithOrGreater,
+
+    /// Optional. Filter by items whose name is equally or lesser than a given input string.
+    @Query("NameLessThan") String? nameLessThan,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Users/{userId}/Items/Latest")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Users/{userId}/Items/Latest")
   Future<dynamic> getLatestItems({
     /// The user id supplied as query parameter.
     @Path() required String userId,
@@ -212,15 +223,19 @@ abstract class JellyfinApi extends ChopperService {
     @Query("GroupItems") bool? groupItems,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Items/{id}/InstantMix")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Items/{id}/InstantMix")
   Future<dynamic> getInstantMix({
     @Path() required BaseItemId id,
     @Query() required String userId,
     @Query() required int limit,
+    // when requesting Instant Mixes (Jellyfin 10.10.x & 10.11.x), Jellyfin omits the [hasOwnImage] field and other metadata, which leads to us (and Jellyfin Web) falling back to the album image, even though a track image is present.
+    // These parameters help to get more accurate image data
+    @Query() bool? enableImages = true,
+    @Query() List<String>? enableImageTypes = const ["Primary", "Disc", "Thumb", "Art"],
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
   @GET(path: "/Albums/{id}/Similar")
   Future<dynamic> getSimilarAlbums({
     @Path() required BaseItemId id,
@@ -230,8 +245,8 @@ abstract class JellyfinApi extends ChopperService {
     @Query() List<String>? fields,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Users/{userId}/Items/{itemId}")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Users/{userId}/Items/{itemId}")
   Future<dynamic> getItemById({
     /// User id.
     @Path() required String userId,
@@ -240,8 +255,8 @@ abstract class JellyfinApi extends ChopperService {
     @Path() required BaseItemId itemId,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Playlists/{playlistId}/Users/{userId}")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Playlists/{playlistId}/Users/{userId}")
   Future<dynamic> getPlaylistUser({
     /// User id.
     @Path() required String userId,
@@ -250,8 +265,8 @@ abstract class JellyfinApi extends ChopperService {
     @Path() required BaseItemId playlistId,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Playlists/{playlistId}/Users")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Playlists/{playlistId}/Users")
   Future<dynamic> getPlaylistUsers({
     /// User id.
     @Path() required String userId,
@@ -260,11 +275,11 @@ abstract class JellyfinApi extends ChopperService {
     @Path() required BaseItemId playlistId,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Items/{id}/PlaybackInfo")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Items/{id}/PlaybackInfo")
   Future<dynamic> getPlaybackInfo({@Path() required BaseItemId id, @Query() required String userId});
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
   @POST(path: "/Items/{id}/PlaybackInfo")
   Future<dynamic> submitPlaybackInfo({
     @Path() required BaseItemId id,
@@ -272,7 +287,7 @@ abstract class JellyfinApi extends ChopperService {
   });
 
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Items/{itemId}")
+  @POST(path: "/Items/{itemId}")
   Future<dynamic> updateItem({
     /// The item id.
     @Path() required BaseItemId itemId,
@@ -280,7 +295,7 @@ abstract class JellyfinApi extends ChopperService {
   });
 
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Sessions/Capabilities", optionalBody: true)
+  @POST(path: "/Sessions/Capabilities", optionalBody: true)
   Future<dynamic> updateCapabilities({
     @Query() required String playableMediaTypes,
     @Query() required String supportedCommands,
@@ -289,26 +304,26 @@ abstract class JellyfinApi extends ChopperService {
   });
 
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Sessions/Capabilities/Full")
+  @POST(path: "/Sessions/Capabilities/Full")
   Future<dynamic> updateCapabilitiesFull(
     // @Query() required String id,
     @Body() ClientCapabilities clientCapabilities,
   );
 
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Sessions/Playing")
+  @POST(path: "/Sessions/Playing")
   Future<dynamic> startPlayback(@Body() PlaybackProgressInfo playbackProgressInfo);
 
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Sessions/Playing/Progress")
+  @POST(path: "/Sessions/Playing/Progress")
   Future<dynamic> playbackStatusUpdate(@Body() PlaybackProgressInfo playbackProgressInfo);
 
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Sessions/Playing/Stopped")
+  @POST(path: "/Sessions/Playing/Stopped")
   Future<dynamic> playbackStatusStopped(@Body() PlaybackProgressInfo playbackProgressInfo);
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Playlists/{playlistId}/Items")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Playlists/{playlistId}/Items")
   Future<dynamic> getPlaylistItems({
     @Path() required BaseItemId playlistId,
     @Query("UserId") required String userId,
@@ -319,8 +334,8 @@ abstract class JellyfinApi extends ChopperService {
   });
 
   /// Creates a new playlist.
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Post(path: "/Playlists")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @POST(path: "/Playlists")
   Future<dynamic> createNewPlaylist({
     /// The create playlist payload.
     @Body() required NewPlaylist newPlaylist,
@@ -328,8 +343,8 @@ abstract class JellyfinApi extends ChopperService {
 
   /// Adds items to a playlist.
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Playlists/{playlistId}/Items", optionalBody: true)
-  Future<Response> addItemsToPlaylist({
+  @POST(path: "/Playlists/{playlistId}/Items", optionalBody: true)
+  Future<Response<dynamic>> addItemsToPlaylist({
     /// The playlist id.
     @Path() required BaseItemId playlistId,
 
@@ -342,8 +357,8 @@ abstract class JellyfinApi extends ChopperService {
 
   /// Remove items from a playlist.
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Delete(path: "/Playlists/{playlistId}/Items", optionalBody: true)
-  Future<Response> removeItemsFromPlaylist({
+  @DELETE(path: "/Playlists/{playlistId}/Items", optionalBody: true)
+  Future<Response<dynamic>> removeItemsFromPlaylist({
     /// The playlist id.
     @Path() required BaseItemId playlistId,
 
@@ -353,15 +368,15 @@ abstract class JellyfinApi extends ChopperService {
 
   /// updates or gets propertys of a Playlist
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Playlists/{playlistId}")
+  @POST(path: "/Playlists/{playlistId}")
   Future<dynamic> updatePlaylist({@Path() required BaseItemId playlistId, @Body() required NewPlaylist playlist});
 
-  @FactoryConverter(response: JsonConverter.responseFactory)
-  @Get(path: "/Playlists/{playlistId}")
+  @FactoryConverter(response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Playlists/{playlistId}")
   Future<dynamic> getPlaylist({@Path() required BaseItemId playlistId});
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Artists")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Artists")
   Future<dynamic> getArtists({
     /// Specify this to localize the search to a specific item or folder. Omit
     /// to use the root.
@@ -417,10 +432,16 @@ abstract class JellyfinApi extends ChopperService {
 
     /// Optional filter by items that are marked as favorite, or not.
     @Query("isFavorite") bool? isFavorite,
+
+    /// Optional. Filter by items whose name is sorted equally than a given input string.
+    @Query("NameStartsWith") String? nameStartsWith,
+
+    /// Optional. Filter by items whose name is sorted less than a given input string.
+    @Query("NameLessThan") String? nameLessThan,
   });
 
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Artists/AlbumArtists")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Artists/AlbumArtists")
   Future<dynamic> getAlbumArtists({
     @Query("IncludeItemTypes") String? includeItemTypes,
     @Query("ParentId") BaseItemId? parentId,
@@ -461,11 +482,17 @@ abstract class JellyfinApi extends ChopperService {
 
     /// Optional filter by items that are marked as favorite, or not.
     @Query("isFavorite") bool? isFavorite,
+
+    /// Optional. Filter by items whose name is sorted equally than a given input string.
+    @Query("NameStartsWith") String? nameStartsWith,
+
+    /// Optional. Filter by items whose name is sorted less than a given input string.
+    @Query("NameLessThan") String? nameLessThan,
   });
 
   /// Gets all genres from a given item, folder, or the entire library.
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Genres")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Genres")
   Future<dynamic> getGenres({
     /// Optional. If specified, results will be filtered based on the item type.
     /// This allows multiple, comma delimeted.
@@ -513,11 +540,17 @@ abstract class JellyfinApi extends ChopperService {
 
     /// Optional. The maximum number of records to return.
     @Query("Limit") int? limit,
+
+    /// Optional. Filter by items whose name is sorted equally than a given input string.
+    @Query("NameStartsWith") String? nameStartsWith,
+
+    /// Optional. Filter by items whose name is sorted less than a given input string.
+    @Query("NameLessThan") String? nameLessThan,
   });
 
   /// Marks an item as a favorite.
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Post(path: "/Users/{userId}/FavoriteItems/{itemId}", optionalBody: true)
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @POST(path: "/Users/{userId}/FavoriteItems/{itemId}", optionalBody: true)
   Future<dynamic> addFavorite({
     /// User id.
     @Path() required String userId,
@@ -527,8 +560,8 @@ abstract class JellyfinApi extends ChopperService {
   });
 
   /// Unmarks item as a favorite.
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Delete(path: "/Users/{userId}/FavoriteItems/{itemId}")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @DELETE(path: "/Users/{userId}/FavoriteItems/{itemId}")
   Future<dynamic> removeFavorite({
     /// User id.
     @Path() required String userId,
@@ -538,8 +571,8 @@ abstract class JellyfinApi extends ChopperService {
   });
 
   /// Requests lyrics for a track.
-  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory)
-  @Get(path: "/Audio/{itemId}/Lyrics")
+  @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)
+  @GET(path: "/Audio/{itemId}/Lyrics")
   Future<dynamic> getLyrics({
     /// The item id.
     @Path() required BaseItemId itemId,
@@ -547,16 +580,34 @@ abstract class JellyfinApi extends ChopperService {
 
   /// Reports that a session has ended.
   @FactoryConverter(request: JsonConverter.requestFactory)
-  @Post(path: "/Sessions/Logout", optionalBody: true)
+  @POST(path: "/Sessions/Logout", optionalBody: true)
   Future<Response<dynamic>> logout();
 
-  @Get(path: "/System/Endpoint", optionalBody: true)
+  @GET(path: "/System/Endpoint", optionalBody: true)
   Future<Response<dynamic>> pingServer();
 
-  static JellyfinApi create(bool inForeground) {
-    final chopperHttpLogLevel = Level.body; //TODO allow changing the log level in settings (and a debug config file?)
+  static JellyfinApi create({required bool inForeground, required bool verboseLogging, required bool followRedirects}) {
+    return _$JellyfinApi(
+      createClient(inForeground: inForeground, verboseLogging: verboseLogging, followRedirects: followRedirects),
+    );
+  }
 
-    final client = ChopperClient(
+  /// Creates the transport used by an existing generated service. Keeping the
+  /// service instance lets callers replace stale pooled sockets after a
+  /// network hand-off without changing the API surface they are using.
+  static ChopperClient createClient({
+    required bool inForeground,
+    required bool verboseLogging,
+    required bool followRedirects,
+  }) {
+    // Body logging can be very excessive, so we do not perform it by default.  If in debug mode or configured for verbose
+    // logging, body log foreground requests but keep disabled for verbose getItems calls in background.  If using verbose
+    // logs in debug mode, body log every request.
+    final chopperHttpLogLevel = (kDebugMode && verboseLogging) || ((kDebugMode || verboseLogging) && inForeground)
+        ? Level.body
+        : Level.headers;
+
+    return ChopperClient(
       client: http.IOClient(
         HttpClient()
           ..connectionTimeout = const Duration(
@@ -575,10 +626,24 @@ abstract class JellyfinApi extends ChopperService {
         JellyfinInterceptor(inForeground),
         HttpAggregateLoggingInterceptor(level: chopperHttpLogLevel),
       ],
+      authenticator: followRedirects ? FullRedirector() : null,
     );
+  }
+}
 
-    // The generated class with the ChopperClient passed in
-    return _$JellyfinApi(client);
+class FullRedirector extends Authenticator {
+  @override
+  FutureOr<Request?> authenticate(Request request, Response<dynamic> response, [Request? originalRequest]) {
+    if (const [301, 302, 307, 308].contains(response.statusCode)) {
+      final target = response.headers["location"];
+      if (target == null) return null;
+      chopperLogger.fine("Following ${response.statusCode} redirect to $target");
+      final out = request.copyWith(uri: Uri.parse(target));
+      out.followRedirects = false;
+      return out;
+    } else {
+      return null;
+    }
   }
 }
 
@@ -595,12 +660,18 @@ class JellyfinInterceptor implements Interceptor {
   Request updateRequest(Request request) {
     final finampUserHelper = GetIt.instance<FinampUserHelper>();
     Uri? baseUrlTemp;
+    Map<String, String>? overrideHeaders;
     if (inForeground) {
       final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
       baseUrlTemp = jellyfinApiHelper.baseUrlTemp;
+      final customHeadersTemp = jellyfinApiHelper.customHeadersTemp;
+      if (customHeadersTemp != null) {
+        overrideHeaders = Map.of(customHeadersTemp);
+        overrideHeaders.addAll(finampUserHelper.authorizationHeaders);
+      }
     }
 
-    String authHeader = finampUserHelper.authorizationHeader;
+    final authHeaders = overrideHeaders ?? finampUserHelper.authorizationHeaders;
 
     // If baseUrlTemp is null, use the baseUrl of the current user.
     // If baseUrlTemp is set, we're setting up a new user and should use it instead.
@@ -613,7 +684,9 @@ class JellyfinInterceptor implements Interceptor {
     // Do NOT force a Content-Type here; let Chopper/converters set JSON, and leave
     // multipart or raw uploads (e.g., image POST) untouched so the server
     // receives the correct boundary or image media type.
-    return request.copyWith(uri: baseUri, headers: {...request.headers, "Authorization": authHeader});
+    final out = request.copyWith(uri: baseUri, headers: {...request.headers, ...authHeaders});
+    out.followRedirects = false;
+    return out;
   }
 }
 
@@ -634,15 +707,14 @@ class JellyfinSpecificInterceptor implements Interceptor {
     Uri baseUri = Uri.parse(url);
     baseUri = baseUri.replace(pathSegments: baseUri.pathSegments.followedBy(request.uri.pathSegments));
 
-    return request.copyWith(
-      uri: baseUri,
-      headers: {...request.headers, "Authorization": finampUserHelper.authorizationHeader},
-    );
+    final out = request.copyWith(uri: baseUri, headers: {...request.headers, ...finampUserHelper.authorizationHeaders});
+    out.followRedirects = false;
+    return out;
   }
 }
 
-/// Creates the X-Emby-Authorization header
-Future<String> getAuthHeader() async {
+/// Creates the Authorization header
+Future<String> getAuthHeader({required String deviceId}) async {
   final notAsciiRegex = RegExp(r'[^\x00-\x7F]+');
 
   final finampUserHelper = GetIt.instance<FinampUserHelper>();
@@ -659,7 +731,7 @@ Future<String> getAuthHeader() async {
 
   authHeader = '${authHeader}Client="Finamp", ';
 
-  final deviceInfo = await getDeviceInfo();
+  final deviceInfo = await getDeviceInfo(deviceId: deviceId);
   authHeader = '${authHeader}Device="${deviceInfo.name}",DeviceId="${deviceInfo.id}", ';
 
   PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -672,7 +744,7 @@ Future<String> getAuthHeader() async {
 
 // return type for deviceInfo
 
-Future<DeviceInfo> getDeviceInfo() async {
+Future<DeviceInfo> getDeviceInfo({required String deviceId}) async {
   DeviceInfo info;
   DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
   String idExtension = kDebugMode
@@ -682,12 +754,10 @@ Future<DeviceInfo> getDeviceInfo() async {
       : "";
   if (Platform.isAndroid) {
     AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
-    final appSetId = await AppSetId().getIdentifier();
-    info = DeviceInfo(name: androidDeviceInfo.name, id: "$appSetId-$idExtension");
+    info = DeviceInfo(name: androidDeviceInfo.name, id: "$deviceId-$idExtension");
   } else if (Platform.isIOS) {
     IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
-    final appSetId = await AppSetId().getIdentifier();
-    info = DeviceInfo(name: iosDeviceInfo.name, id: "$appSetId-$idExtension");
+    info = DeviceInfo(name: iosDeviceInfo.name, id: "$deviceId-$idExtension");
   } else if (Platform.isWindows) {
     WindowsDeviceInfo windowsDeviceInfo = await deviceInfo.windowsInfo;
     final windowsId = windowsDeviceInfo.deviceId;

@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/components/MusicScreen/music_screen_tab_view.dart';
 import 'package:finamp/components/album_image.dart';
+import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/components/padded_custom_scrollview.dart';
 import 'package:finamp/components/print_duration.dart';
@@ -112,27 +113,27 @@ class _PlaylistEditScreenState extends ConsumerState<PlaylistEditScreen> {
     _isLoading = true;
     _name = playlist.name;
     _fetchPublicVisibility();
-    final tracksAsync = ref.read(getSortedPlaylistTracksProvider(playlist));
+    final tracksAsync = ref.read(getDefaultSortedPlaylistTracksProvider(playlist));
     final (allTracks, playableTracks) = tracksAsync.valueOrNull ?? (<BaseItemDto>[], <BaseItemDto>[]);
     playlistTracks = List.from(allTracks);
     if (tracksAsync.hasValue) {
       setState(() => _isLoading = false);
     } else {
       // wait for playlist tracks, then mark loading as false
-      ref.listenManual<AsyncValue<(List<BaseItemDto>, List<BaseItemDto>)>>(getSortedPlaylistTracksProvider(playlist), (
-        _,
-        tracksAsyncLoaded,
-      ) {
-        if (mounted) {
-          final (allTracksLoaded, playableTracksLoaded) =
-              tracksAsyncLoaded.valueOrNull ?? (<BaseItemDto>[], <BaseItemDto>[]);
-          setState(() {
-            playlistTracks = List.from(allTracksLoaded);
-            _initialTrackIdsOrder = playlistTracks.map((t) => t.id.raw).toList();
-            _isLoading = false;
-          });
-        }
-      });
+      ref.listenManual<AsyncValue<(List<BaseItemDto>, List<BaseItemDto>)>>(
+        getDefaultSortedPlaylistTracksProvider(playlist),
+        (_, tracksAsyncLoaded) {
+          if (mounted) {
+            final (allTracksLoaded, playableTracksLoaded) =
+                tracksAsyncLoaded.valueOrNull ?? (<BaseItemDto>[], <BaseItemDto>[]);
+            setState(() {
+              playlistTracks = List.from(allTracksLoaded);
+              _initialTrackIdsOrder = playlistTracks.map((t) => t.id.raw).toList();
+              _isLoading = false;
+            });
+          }
+        },
+      );
     }
     _initialName = _name ?? '';
     _initialVisibility = _publicVisibility ?? false;
@@ -140,14 +141,14 @@ class _PlaylistEditScreenState extends ConsumerState<PlaylistEditScreen> {
   }
 
   Future<File?> filePicker() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.image);
+    final result = await FilePicker.pickFiles(type: FileType.image);
     if (result == null) return null;
     return File(result.files.single.path!);
   }
 
   Future<void> _fetchPublicVisibility() async {
     if (_publicVisibility != null) return;
-    final resultPlaylist = await _jellyfinApiHelper.getPlaylist(playlist.id!);
+    final resultPlaylist = await _jellyfinApiHelper.getPlaylist(playlist.id);
     setState(() {
       _publicVisibility = resultPlaylist.openAccess;
       _initialVisibility = _publicVisibility ?? false;
@@ -183,7 +184,7 @@ class _PlaylistEditScreenState extends ConsumerState<PlaylistEditScreen> {
           );
         }
         if (_hasCoverChanged) {
-          await _jellyfinApiHelper.setItemPrimaryImage(itemId: playlist.id!, imageFile: newAlbumImage!);
+          await _jellyfinApiHelper.setItemPrimaryImage(itemId: playlist.id, imageFile: newAlbumImage!);
         }
         musicScreenRefreshStream.add(null); // refresh playlist content
         ref.invalidate(getAlbumOrPlaylistTracksProvider(playlist));
@@ -239,7 +240,7 @@ class _PlaylistEditScreenState extends ConsumerState<PlaylistEditScreen> {
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         final shouldDiscard = await _confirmDiscardChanges();
-        if (shouldDiscard && mounted) Navigator.of(context).pop();
+        if (shouldDiscard && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
         body: PaddedCustomScrollview(
@@ -247,6 +248,7 @@ class _PlaylistEditScreenState extends ConsumerState<PlaylistEditScreen> {
           slivers: [
             SliverAppBar(
               title: Text(AppLocalizations.of(context)!.editItemTitle(BaseItemDtoType.fromItem(playlist).name)),
+              leading: FinampAppBarBackButton(),
               actions: [
                 if (_isDirty)
                   IconButtonWithSemantics(
@@ -304,13 +306,10 @@ class _PlaylistEditScreenState extends ConsumerState<PlaylistEditScreen> {
             else ...[
               SliverReorderableList(
                 autoScrollerVelocityScalar: 20.0,
-                onReorder: (oldIndex, newIndex) {
+                onReorderItem: (oldIndex, newIndex) {
                   if (!mounted) return;
                   setState(() {
-                    playlistTracks.insert(
-                      newIndex < oldIndex ? newIndex : newIndex - 1,
-                      playlistTracks.removeAt(oldIndex),
-                    );
+                    playlistTracks.insert(newIndex, playlistTracks.removeAt(oldIndex));
                   });
                 },
                 onReorderStart: (_) => FeedbackHelper.feedback(FeedbackType.selection),
@@ -375,8 +374,7 @@ class _HeaderSection extends ConsumerWidget {
     required this.onNameChanged,
     required this.onVisibilityChanged,
     required this.onSubmit,
-    Key? key,
-  }) : super(key: key);
+  });
 
   final GlobalKey<FormState> formKey;
   final double coverSize;
@@ -401,7 +399,7 @@ class _HeaderSection extends ConsumerWidget {
           margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
           padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16.0),
           decoration: BoxDecoration(
-            color: ColorScheme.of(context).primary.withOpacity(0.25),
+            color: ColorScheme.of(context).primary.withValues(alpha: 0.25),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Column(
@@ -431,7 +429,7 @@ class _HeaderSection extends ConsumerWidget {
                                 fit: BoxFit.cover,
                                 width: coverSize,
                                 height: coverSize,
-                                errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black26),
+                                errorBuilder: (_, _, _) => const ColoredBox(color: Colors.black26),
                               ),
                             )
                           else
@@ -473,9 +471,9 @@ class _HeaderSection extends ConsumerWidget {
                               labelText: AppLocalizations.of(context)!.name,
                               floatingLabelBehavior: FloatingLabelBehavior.never,
                               filled: true,
-                              fillColor: Theme.of(context).brightness == Brightness.dark
-                                  ? Colors.black.withOpacity(0.8)
-                                  : Colors.white.withOpacity(0.8),
+                              fillColor: Theme.brightnessOf(context) == Brightness.dark
+                                  ? Colors.black.withValues(alpha: 0.8)
+                                  : Colors.white.withValues(alpha: 0.8),
                               border: OutlineInputBorder(
                                 borderSide: BorderSide.none,
                                 borderRadius: BorderRadius.circular(6),

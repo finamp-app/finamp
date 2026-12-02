@@ -11,7 +11,9 @@ class IconAndText extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveIconColor =
         iconColor ??
-        Theme.of(context).iconTheme.color?.withOpacity(Theme.brightnessOf(context) == Brightness.light ? 0.38 : 0.5);
+        Theme.of(
+          context,
+        ).iconTheme.color?.withValues(alpha: Theme.brightnessOf(context) == Brightness.light ? 0.38 : 0.5);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -26,12 +28,10 @@ class IconAndText extends StatelessWidget {
             color: effectiveIconColor,
           ),
           const Padding(padding: EdgeInsets.symmetric(horizontal: 2)),
-          Expanded(
-            // RichText blocks theming.  Text.rich does not.
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Text.rich(textSpan, maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
+          // RichText blocks theming.  Text.rich does not.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Text.rich(textSpan, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

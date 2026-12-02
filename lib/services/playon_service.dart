@@ -1,20 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
+import 'package:finamp/screens/music_screen.dart';
+import 'package:finamp/screens/settings_screen.dart';
 import 'package:finamp/services/favorite_provider.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logging/logging.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:web_socket_channel/io.dart';
 
 import '../../services/finamp_settings_helper.dart';
 import '../../services/jellyfin_api_helper.dart';
 import '../../services/music_player_background_task.dart';
+import '../models/music_slices.dart';
 import 'finamp_user_helper.dart';
 
 final _playOnServiceLogger = Logger("PlayOnService");
@@ -22,7 +26,7 @@ final _finampUserHelper = GetIt.instance<FinampUserHelper>();
 final _jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
 final _queueService = GetIt.instance<QueueService>();
 final _audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
-late WebSocketChannel _channel;
+late IOWebSocketChannel _channel;
 StreamSubscription<void>? _keepaliveSubscription;
 StreamSubscription<int>? _isControlledSubscription;
 
@@ -173,16 +177,18 @@ class PlayOnService {
     if (retryActive) return;
     try {
       retryActive = true;
-      final startTime = DateTime.now();
+      var retryCount = 0;
       while (true) {
-        await Future<void>.delayed(Duration(seconds: FinampSettingsHelper.finampSettings.playOnReconnectionDelay));
+        final retryDelay = (FinampSettingsHelper.finampSettings.playOnReconnectionDelay * pow(1.3, retryCount)).round();
+        await Future<void>.delayed(Duration(seconds: retryDelay));
+        retryCount++;
         assert(retryActive);
         if (abortConnect) {
           return;
         }
         switch (socketState) {
           case SocketState.disconnected:
-            if (startTime.difference(DateTime.now()) > Duration(minutes: 5)) {
+            if (retryDelay > 5 * 60) {
               // Retry loop has timed out
               _playOnServiceLogger.warning("Stopped attempting to connect playon");
               socketState = SocketState.disconnected;
@@ -206,11 +212,9 @@ class PlayOnService {
 
   Future<void> _connectWebsocket() async {
     assert(socketState == SocketState.connecting);
-    final url =
-        "${_finampUserHelper.currentUser!.baseURL}/socket?api_key=${_finampUserHelper.currentUser!.accessToken}";
-    final parsedUrl = Uri.parse(url);
+    final parsedUrl = Uri.parse("${_finampUserHelper.currentUser!.baseURL}/socket");
     final wsUrl = parsedUrl.replace(scheme: parsedUrl.scheme == "https" ? "wss" : "ws");
-    _channel = WebSocketChannel.connect(wsUrl);
+    _channel = IOWebSocketChannel.connect(wsUrl, headers: _finampUserHelper.authorizationHeaders);
 
     await _channel.ready;
     _playOnServiceLogger.info("WebSocket connection to server established");
@@ -232,7 +236,7 @@ class PlayOnService {
           _startReconnectionLoop();
         }
       },
-      onError: (error) {
+      onError: (Object error) {
         _playOnServiceLogger.severe("WebSocket Error: $error");
         _keepaliveSubscription?.cancel();
         socketState = SocketState.disconnected;
@@ -240,7 +244,7 @@ class PlayOnService {
     );
 
     _keepaliveSubscription = Stream<void>.periodic(const Duration(seconds: 30)).listen((event) {
-      _playOnServiceLogger.info("Sent KeepAlive message through websocket");
+      _playOnServiceLogger.fine("Sent KeepAlive message through websocket");
       _channel.sink.add('{"MessageType":"KeepAlive"}');
     });
   }
@@ -263,6 +267,21 @@ class PlayOnService {
     }
   }
 
+  /// Stops an existing socket before opening a replacement after a network
+  /// hand-off.  Waiting for an in-progress connection keeps an old attempt
+  /// from being revived when the new one clears [abortConnect].
+  Future<void> reconnectAfterNetworkChange() async {
+    closeListener();
+    for (var attempt = 0; socketState == SocketState.connecting && attempt < 4; attempt++) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    if (socketState == SocketState.connecting) {
+      _playOnServiceLogger.warning("Timed out waiting to replace PlayOn connection after network change");
+      return;
+    }
+    await startListener();
+  }
+
   Future<void> _handleMessage(dynamic value) async {
     try {
       _playOnServiceLogger.finest("Received message: $value");
@@ -276,7 +295,6 @@ class PlayOnService {
               case "DisplayMessage":
                 final messageFromServer = request['Data']['Arguments']['Text'];
                 final header = request['Data']['Arguments']['Header'];
-                final timeout = request['Data']['Arguments']['Timeout'];
                 _playOnServiceLogger.info("Displaying message from server: '$messageFromServer'");
                 GlobalSnackbar.message((context) => "$header: $messageFromServer");
                 break;
@@ -285,6 +303,25 @@ class PlayOnService {
 
                 final desiredVolume = request['Data']['Arguments']['Volume'] as String;
                 _audioHandler.setVolume(double.parse(desiredVolume) / 100.0);
+                break;
+              case "GoToSettings":
+                _playOnServiceLogger.fine("Server requested to open settings");
+                unawaited(GlobalSnackbar.navigatorState?.pushNamed(SettingsScreen.routeName));
+                break;
+              case "GoHome":
+                _playOnServiceLogger.fine("Server requested to open home");
+                GlobalSnackbar.navigatorState?.popUntil((route) {
+                  return MusicScreen.routeName == route.settings.name;
+                });
+                break;
+              case "GoToSearch":
+                _playOnServiceLogger.fine("Server requested to open search");
+                //TODO implement once global search exists
+                break;
+              case "Back":
+                _playOnServiceLogger.fine("Server requested to go back");
+                unawaited(GlobalSnackbar.navigatorState?.maybePop());
+                break;
             }
             break;
           case "UserDataChanged":
@@ -383,7 +420,19 @@ class PlayOnService {
                       includeItemTypes: "Audio",
                       itemIds: List<BaseItemId>.from(request['Data']['ItemIds'] as List<dynamic>),
                     );
-                    unawaited(_queueService.addToNextUp(items: items!));
+                    unawaited(
+                      _queueService.addToNextUp(
+                        PlayableSlice.simple(
+                          items!,
+                          QueueItemSource(
+                            name: QueueItemSourceName(type: QueueItemSourceNameType.remoteClient),
+                            type: QueueItemSourceType.remoteClient,
+                            id: items[0].id,
+                            item: items[0],
+                          ),
+                        ),
+                      ),
+                    );
                     break;
                   case 'PlayLast':
                     var items = await _jellyfinApiHelper.getItems(
@@ -391,7 +440,19 @@ class PlayOnService {
                       includeItemTypes: "Audio",
                       itemIds: List<BaseItemId>.from(request['Data']['ItemIds'] as List<dynamic>),
                     );
-                    unawaited(_queueService.addToQueue(items: items!));
+                    unawaited(
+                      _queueService.addToQueue(
+                        PlayableSlice.simple(
+                          items!,
+                          QueueItemSource(
+                            name: QueueItemSourceName(type: QueueItemSourceNameType.remoteClient),
+                            type: QueueItemSourceType.remoteClient,
+                            id: items[0].id,
+                            item: items[0],
+                          ),
+                        ),
+                      ),
+                    );
                     break;
                 }
             }
@@ -399,7 +460,7 @@ class PlayOnService {
         }
       }
     } catch (e) {
-      _playOnServiceLogger.severe("Error handling message: $e");
+      _playOnServiceLogger.severe("Error handling message: $e", e);
     }
   }
 }

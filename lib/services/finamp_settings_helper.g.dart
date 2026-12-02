@@ -12,7 +12,7 @@ part of 'finamp_settings_helper.dart';
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, unused_element
 
 /// Generated setters for all finampSettings.  Must be directly accessed until
 /// static extension methods are added to dart
@@ -52,14 +52,14 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
-  static void setShowTabs(TabContentType tabContentType, bool value) {
+  static void setShowTabs(ContentType tabContentType, bool newValue) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     try {
-      finampSettingsTemp.showTabs[tabContentType] = value;
+      finampSettingsTemp.showTabs[tabContentType] = newValue;
     } on UnsupportedError {
       // We were using the default const map directly.  Clone to allow modifications.
       finampSettingsTemp.showTabs = Map.from(finampSettingsTemp.showTabs);
-      finampSettingsTemp.showTabs[tabContentType] = value;
+      finampSettingsTemp.showTabs[tabContentType] = newValue;
     }
     Hive.box<FinampSettings>(
       "FinampSettings",
@@ -77,36 +77,6 @@ extension FinampSetters on FinampSettingsHelper {
   static void setTrackShuffleItemCount(int newTrackShuffleItemCount) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     finampSettingsTemp.trackShuffleItemCount = newTrackShuffleItemCount;
-    Hive.box<FinampSettings>(
-      "FinampSettings",
-    ).put("FinampSettings", finampSettingsTemp);
-  }
-
-  static void setContentViewType(ContentViewType newContentViewType) {
-    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.contentViewType = newContentViewType;
-    Hive.box<FinampSettings>(
-      "FinampSettings",
-    ).put("FinampSettings", finampSettingsTemp);
-  }
-
-  static void setContentGridViewCrossAxisCountPortrait(
-    int newContentGridViewCrossAxisCountPortrait,
-  ) {
-    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.contentGridViewCrossAxisCountPortrait =
-        newContentGridViewCrossAxisCountPortrait;
-    Hive.box<FinampSettings>(
-      "FinampSettings",
-    ).put("FinampSettings", finampSettingsTemp);
-  }
-
-  static void setContentGridViewCrossAxisCountLandscape(
-    int newContentGridViewCrossAxisCountLandscape,
-  ) {
-    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.contentGridViewCrossAxisCountLandscape =
-        newContentGridViewCrossAxisCountLandscape;
     Hive.box<FinampSettings>(
       "FinampSettings",
     ).put("FinampSettings", finampSettingsTemp);
@@ -144,41 +114,41 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
-  static void setTabSortBy(TabContentType tabContentType, SortBy sortBy) {
+  static void setTabSortBy(ContentType tabContentType, SortBy newValue) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     try {
-      finampSettingsTemp.tabSortBy[tabContentType] = sortBy;
+      finampSettingsTemp.tabSortBy[tabContentType] = newValue;
     } on UnsupportedError {
       // We were using the default const map directly.  Clone to allow modifications.
       finampSettingsTemp.tabSortBy = Map.from(finampSettingsTemp.tabSortBy);
-      finampSettingsTemp.tabSortBy[tabContentType] = sortBy;
+      finampSettingsTemp.tabSortBy[tabContentType] = newValue;
     }
     Hive.box<FinampSettings>(
       "FinampSettings",
     ).put("FinampSettings", finampSettingsTemp);
   }
 
-  static void setTabSortOrder(
-    TabContentType tabContentType,
-    SortOrder sortOrder,
-  ) {
+  static void setTabSortOrder(ContentType tabContentType, SortOrder newValue) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     try {
-      finampSettingsTemp.tabSortOrder[tabContentType] = sortOrder;
+      finampSettingsTemp.tabSortOrder[tabContentType] = newValue;
     } on UnsupportedError {
       // We were using the default const map directly.  Clone to allow modifications.
       finampSettingsTemp.tabSortOrder = Map.from(
         finampSettingsTemp.tabSortOrder,
       );
-      finampSettingsTemp.tabSortOrder[tabContentType] = sortOrder;
+      finampSettingsTemp.tabSortOrder[tabContentType] = newValue;
     }
     Hive.box<FinampSettings>(
       "FinampSettings",
     ).put("FinampSettings", finampSettingsTemp);
   }
 
-  static void setTabOrder(List<TabContentType> newTabOrder) {
+  static void setTabOrder(List<ContentType> newTabOrder) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    if (finampSettingsTemp.tabOrder == newTabOrder) {
+      newTabOrder = newTabOrder.toList();
+    }
     finampSettingsTemp.tabOrder = newTabOrder;
     Hive.box<FinampSettings>(
       "FinampSettings",
@@ -465,22 +435,6 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
-  static void setUseFixedSizeGridTiles(bool newUseFixedSizeGridTiles) {
-    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.useFixedSizeGridTiles = newUseFixedSizeGridTiles;
-    Hive.box<FinampSettings>(
-      "FinampSettings",
-    ).put("FinampSettings", finampSettingsTemp);
-  }
-
-  static void setFixedGridTileSize(int newFixedGridTileSize) {
-    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.fixedGridTileSize = newFixedGridTileSize;
-    Hive.box<FinampSettings>(
-      "FinampSettings",
-    ).put("FinampSettings", finampSettingsTemp);
-  }
-
   static void setAllowSplitScreen(bool newAllowSplitScreen) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     finampSettingsTemp.allowSplitScreen = newAllowSplitScreen;
@@ -675,9 +629,12 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
-  static void setOneLineMarqueeTextButton(bool newOneLineMarqueeTextButton) {
+  static void setPreferMarqueeOverOverflowingTwoLine(
+    bool newPreferMarqueeOverOverflowingTwoLine,
+  ) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.oneLineMarqueeTextButton = newOneLineMarqueeTextButton;
+    finampSettingsTemp.preferMarqueeOverOverflowingTwoLine =
+        newPreferMarqueeOverOverflowingTwoLine;
     Hive.box<FinampSettings>(
       "FinampSettings",
     ).put("FinampSettings", finampSettingsTemp);
@@ -882,6 +839,10 @@ extension FinampSetters on FinampSettingsHelper {
     List<GenreItemSections> newGenreItemSectionsOrder,
   ) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    if (finampSettingsTemp.genreItemSectionsOrder ==
+        newGenreItemSectionsOrder) {
+      newGenreItemSectionsOrder = newGenreItemSectionsOrder.toList();
+    }
     finampSettingsTemp.genreItemSectionsOrder = newGenreItemSectionsOrder;
     Hive.box<FinampSettings>(
       "FinampSettings",
@@ -908,6 +869,11 @@ extension FinampSetters on FinampSettingsHelper {
     List<CuratedItemSelectionType> newGenreItemSectionFilterChipOrder,
   ) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    if (finampSettingsTemp.genreItemSectionFilterChipOrder ==
+        newGenreItemSectionFilterChipOrder) {
+      newGenreItemSectionFilterChipOrder = newGenreItemSectionFilterChipOrder
+          .toList();
+    }
     finampSettingsTemp.genreItemSectionFilterChipOrder =
         newGenreItemSectionFilterChipOrder;
     Hive.box<FinampSettings>(
@@ -938,6 +904,11 @@ extension FinampSetters on FinampSettingsHelper {
     List<CuratedItemSelectionType> newArtistItemSectionFilterChipOrder,
   ) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    if (finampSettingsTemp.artistItemSectionFilterChipOrder ==
+        newArtistItemSectionFilterChipOrder) {
+      newArtistItemSectionFilterChipOrder = newArtistItemSectionFilterChipOrder
+          .toList();
+    }
     finampSettingsTemp.artistItemSectionFilterChipOrder =
         newArtistItemSectionFilterChipOrder;
     Hive.box<FinampSettings>(
@@ -949,6 +920,10 @@ extension FinampSetters on FinampSettingsHelper {
     List<ArtistItemSections> newArtistItemSectionsOrder,
   ) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    if (finampSettingsTemp.artistItemSectionsOrder ==
+        newArtistItemSectionsOrder) {
+      newArtistItemSectionsOrder = newArtistItemSectionsOrder.toList();
+    }
     finampSettingsTemp.artistItemSectionsOrder = newArtistItemSectionsOrder;
     Hive.box<FinampSettings>(
       "FinampSettings",
@@ -961,22 +936,6 @@ extension FinampSetters on FinampSettingsHelper {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     finampSettingsTemp.autoSwitchItemCurationType =
         newAutoSwitchItemCurationType;
-    Hive.box<FinampSettings>(
-      "FinampSettings",
-    ).put("FinampSettings", finampSettingsTemp);
-  }
-
-  static void setPlaylistTracksSortBy(SortBy newPlaylistTracksSortBy) {
-    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.playlistTracksSortBy = newPlaylistTracksSortBy;
-    Hive.box<FinampSettings>(
-      "FinampSettings",
-    ).put("FinampSettings", finampSettingsTemp);
-  }
-
-  static void setPlaylistTracksSortOrder(SortOrder newPlaylistTracksSortOrder) {
-    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.playlistTracksSortOrder = newPlaylistTracksSortOrder;
     Hive.box<FinampSettings>(
       "FinampSettings",
     ).put("FinampSettings", finampSettingsTemp);
@@ -1042,20 +1001,18 @@ extension FinampSetters on FinampSettingsHelper {
   }
 
   static void setTileAdditionalInfoType(
-    TabContentType tabContentType,
-    TileAdditionalInfoType tileAdditionalInfoType,
+    ContentType tabContentType,
+    TileAdditionalInfoType newValue,
   ) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     try {
-      finampSettingsTemp.tileAdditionalInfoType[tabContentType] =
-          tileAdditionalInfoType;
+      finampSettingsTemp.tileAdditionalInfoType[tabContentType] = newValue;
     } on UnsupportedError {
       // We were using the default const map directly.  Clone to allow modifications.
       finampSettingsTemp.tileAdditionalInfoType = Map.from(
         finampSettingsTemp.tileAdditionalInfoType,
       );
-      finampSettingsTemp.tileAdditionalInfoType[tabContentType] =
-          tileAdditionalInfoType;
+      finampSettingsTemp.tileAdditionalInfoType[tabContentType] = newValue;
     }
     Hive.box<FinampSettings>(
       "FinampSettings",
@@ -1097,9 +1054,9 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
-  static void setPreviousTracksExpaned(bool newPreviousTracksExpaned) {
+  static void setPreviousTracksExpanded(bool newPreviousTracksExpanded) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
-    finampSettingsTemp.previousTracksExpaned = newPreviousTracksExpaned;
+    finampSettingsTemp.previousTracksExpanded = newPreviousTracksExpanded;
     Hive.box<FinampSettings>(
       "FinampSettings",
     ).put("FinampSettings", finampSettingsTemp);
@@ -1270,6 +1227,24 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
+  static void setHomeScreenConfiguration(
+    FinampHomeScreenConfiguration newHomeScreenConfiguration,
+  ) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.homeScreenConfiguration = newHomeScreenConfiguration;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setGridImageSize(int newGridImageSize) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.gridImageSize = newGridImageSize;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
   static void setAmoledTheme(bool newAmoledTheme) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     finampSettingsTemp.amoledTheme = newAmoledTheme;
@@ -1281,6 +1256,116 @@ extension FinampSetters on FinampSettingsHelper {
   static void setUseAndroidGainEffect(bool newUseAndroidGainEffect) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     finampSettingsTemp.useAndroidGainEffect = newUseAndroidGainEffect;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setHomeScreenImageSize(int newHomeScreenImageSize) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.homeScreenImageSize = newHomeScreenImageSize;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setClientCertificate(ClientCertificate? newClientCertificate) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.clientCertificate = newClientCertificate;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setDeviceId(String newDeviceId) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.deviceId = newDeviceId;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setVerboseLogging(bool newVerboseLogging) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.verboseLogging = newVerboseLogging;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setShowQuickActionsBanner(bool newShowQuickActionsBanner) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.showQuickActionsBanner = newShowQuickActionsBanner;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setPerTabContentViewType(
+    ContentType tabContentType,
+    ContentViewType newValue,
+  ) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    try {
+      finampSettingsTemp.perTabContentViewType[tabContentType] = newValue;
+    } on UnsupportedError {
+      // We were using the default const map directly.  Clone to allow modifications.
+      finampSettingsTemp.perTabContentViewType = Map.from(
+        finampSettingsTemp.perTabContentViewType,
+      );
+      finampSettingsTemp.perTabContentViewType[tabContentType] = newValue;
+    }
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setCloseToTray(bool newCloseToTray) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.closeToTray = newCloseToTray;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setMinimizeToTray(bool newMinimizeToTray) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.minimizeToTray = newMinimizeToTray;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setStartMinimizedToTray(bool newStartMinimizedToTray) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.startMinimizedToTray = newStartMinimizedToTray;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setAutoReloadQueueMaxDroppedTracksPercentage(
+    int newAutoReloadQueueMaxDroppedTracksPercentage,
+  ) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.autoReloadQueueMaxDroppedTracksPercentage =
+        newAutoReloadQueueMaxDroppedTracksPercentage;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setFollowRedirects(bool newFollowRedirects) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.followRedirects = newFollowRedirects;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setPlayerQueueLimit(int? newPlayerQueueLimit) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.playerQueueLimit = newPlayerQueueLimit;
     Hive.box<FinampSettings>(
       "FinampSettings",
     ).put("FinampSettings", finampSettingsTemp);
@@ -1317,7 +1402,7 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       finampSettingsProvider.select(
         (value) => value.requireValue.androidStopForegroundOnPause,
       );
-  ProviderListenable<bool?> showTabs(TabContentType tabContentType) =>
+  ProviderListenable<bool?> showTabs(ContentType tabContentType) =>
       finampSettingsProvider.select(
         (value) => value.requireValue.showTabs[tabContentType],
       );
@@ -1325,18 +1410,6 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       .select((value) => value.requireValue.onlyShowFavorites);
   ProviderListenable<int> get trackShuffleItemCount => finampSettingsProvider
       .select((value) => value.requireValue.trackShuffleItemCount);
-  ProviderListenable<ContentViewType> get contentViewType =>
-      finampSettingsProvider.select(
-        (value) => value.requireValue.contentViewType,
-      );
-  ProviderListenable<int> get contentGridViewCrossAxisCountPortrait =>
-      finampSettingsProvider.select(
-        (value) => value.requireValue.contentGridViewCrossAxisCountPortrait,
-      );
-  ProviderListenable<int> get contentGridViewCrossAxisCountLandscape =>
-      finampSettingsProvider.select(
-        (value) => value.requireValue.contentGridViewCrossAxisCountLandscape,
-      );
   ProviderListenable<bool> get showTextOnGridView => finampSettingsProvider
       .select((value) => value.requireValue.showTextOnGridView);
   ProviderListenable<bool> get useCoverAsBackground => finampSettingsProvider
@@ -1346,15 +1419,15 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
   ProviderListenable<bool> get disableGesture => finampSettingsProvider.select(
     (value) => value.requireValue.disableGesture,
   );
-  ProviderListenable<SortBy?> tabSortBy(TabContentType tabContentType) =>
+  ProviderListenable<SortBy?> tabSortBy(ContentType tabContentType) =>
       finampSettingsProvider.select(
         (value) => value.requireValue.tabSortBy[tabContentType],
       );
-  ProviderListenable<SortOrder?> tabSortOrder(TabContentType tabContentType) =>
+  ProviderListenable<SortOrder?> tabSortOrder(ContentType tabContentType) =>
       finampSettingsProvider.select(
         (value) => value.requireValue.tabSortOrder[tabContentType],
       );
-  ProviderListenable<List<TabContentType>> get tabOrder =>
+  ProviderListenable<List<ContentType>> get tabOrder =>
       finampSettingsProvider.select((value) => value.requireValue.tabOrder);
   ProviderListenable<bool> get showFastScroller => finampSettingsProvider
       .select((value) => value.requireValue.showFastScroller);
@@ -1455,10 +1528,6 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       finampSettingsProvider.select(
         (value) => value.requireValue.defaultDownloadLocation,
       );
-  ProviderListenable<bool> get useFixedSizeGridTiles => finampSettingsProvider
-      .select((value) => value.requireValue.useFixedSizeGridTiles);
-  ProviderListenable<int> get fixedGridTileSize => finampSettingsProvider
-      .select((value) => value.requireValue.fixedGridTileSize);
   ProviderListenable<bool> get allowSplitScreen => finampSettingsProvider
       .select((value) => value.requireValue.allowSplitScreen);
   ProviderListenable<double> get splitScreenPlayerWidth =>
@@ -1531,9 +1600,9 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       );
   ProviderListenable<bool> get allowDeleteFromServer => finampSettingsProvider
       .select((value) => value.requireValue.allowDeleteFromServer);
-  ProviderListenable<bool> get oneLineMarqueeTextButton =>
+  ProviderListenable<bool> get preferMarqueeOverOverflowingTwoLine =>
       finampSettingsProvider.select(
-        (value) => value.requireValue.oneLineMarqueeTextButton,
+        (value) => value.requireValue.preferMarqueeOverOverflowingTwoLine,
       );
   ProviderListenable<bool> get showAlbumReleaseDateOnPlayerScreen =>
       finampSettingsProvider.select(
@@ -1640,12 +1709,6 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       finampSettingsProvider.select(
         (value) => value.requireValue.autoSwitchItemCurationType,
       );
-  ProviderListenable<SortBy> get playlistTracksSortBy => finampSettingsProvider
-      .select((value) => value.requireValue.playlistTracksSortBy);
-  ProviderListenable<SortOrder> get playlistTracksSortOrder =>
-      finampSettingsProvider.select(
-        (value) => value.requireValue.playlistTracksSortOrder,
-      );
   ProviderListenable<bool> get genreFilterPlaylists => finampSettingsProvider
       .select((value) => value.requireValue.genreFilterPlaylists);
   ProviderListenable<SleepTimer?> get sleepTimer =>
@@ -1666,7 +1729,7 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
         (value) => value.requireValue.hasCompletedDownloadsFileOwnerMigration,
       );
   ProviderListenable<TileAdditionalInfoType?> tileAdditionalInfoType(
-    TabContentType tabContentType,
+    ContentType tabContentType,
   ) => finampSettingsProvider.select(
     (value) => value.requireValue.tileAdditionalInfoType[tabContentType],
   );
@@ -1680,8 +1743,8 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       finampSettingsProvider.select(
         (value) => value.requireValue.preferAddingToFavoritesOverPlaylists,
       );
-  ProviderListenable<bool> get previousTracksExpaned => finampSettingsProvider
-      .select((value) => value.requireValue.previousTracksExpaned);
+  ProviderListenable<bool> get previousTracksExpanded => finampSettingsProvider
+      .select((value) => value.requireValue.previousTracksExpanded);
   ProviderListenable<bool> get autoplayRestoredQueue => finampSettingsProvider
       .select((value) => value.requireValue.autoplayRestoredQueue);
   ProviderListenable<bool> get preferNextUpPrepending => finampSettingsProvider
@@ -1733,10 +1796,51 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
   get previousTracksPersistenceMode => finampSettingsProvider.select(
     (value) => value.requireValue.previousTracksPersistenceMode,
   );
+  ProviderListenable<FinampHomeScreenConfiguration>
+  get homeScreenConfiguration => finampSettingsProvider.select(
+    (value) => value.requireValue.homeScreenConfiguration,
+  );
+  ProviderListenable<int> get gridImageSize => finampSettingsProvider.select(
+    (value) => value.requireValue.gridImageSize,
+  );
   ProviderListenable<bool> get amoledTheme =>
       finampSettingsProvider.select((value) => value.requireValue.amoledTheme);
   ProviderListenable<bool> get useAndroidGainEffect => finampSettingsProvider
       .select((value) => value.requireValue.useAndroidGainEffect);
+  ProviderListenable<int> get homeScreenImageSize => finampSettingsProvider
+      .select((value) => value.requireValue.homeScreenImageSize);
+  ProviderListenable<ClientCertificate?> get clientCertificate =>
+      finampSettingsProvider.select(
+        (value) => value.requireValue.clientCertificate,
+      );
+  ProviderListenable<String> get deviceId =>
+      finampSettingsProvider.select((value) => value.requireValue.deviceId);
+  ProviderListenable<bool> get verboseLogging => finampSettingsProvider.select(
+    (value) => value.requireValue.verboseLogging,
+  );
+  ProviderListenable<bool> get showQuickActionsBanner => finampSettingsProvider
+      .select((value) => value.requireValue.showQuickActionsBanner);
+  ProviderListenable<ContentViewType?> perTabContentViewType(
+    ContentType tabContentType,
+  ) => finampSettingsProvider.select(
+    (value) => value.requireValue.perTabContentViewType[tabContentType],
+  );
+  ProviderListenable<bool> get closeToTray =>
+      finampSettingsProvider.select((value) => value.requireValue.closeToTray);
+  ProviderListenable<bool> get minimizeToTray => finampSettingsProvider.select(
+    (value) => value.requireValue.minimizeToTray,
+  );
+  ProviderListenable<bool> get startMinimizedToTray => finampSettingsProvider
+      .select((value) => value.requireValue.startMinimizedToTray);
+  ProviderListenable<int> get autoReloadQueueMaxDroppedTracksPercentage =>
+      finampSettingsProvider.select(
+        (value) => value.requireValue.autoReloadQueueMaxDroppedTracksPercentage,
+      );
+  ProviderListenable<bool> get followRedirects => finampSettingsProvider.select(
+    (value) => value.requireValue.followRedirects,
+  );
+  ProviderListenable<int?> get playerQueueLimit => finampSettingsProvider
+      .select((value) => value.requireValue.playerQueueLimit);
   ProviderListenable<bool> get disableOverscroll => finampSettingsProvider
       .select((value) => value.requireValue.disableOverscroll);
   ProviderListenable<DownloadProfile> get downloadTranscodingProfile =>
@@ -1749,6 +1853,19 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       );
   ProviderListenable<Duration> get bufferDuration => finampSettingsProvider
       .select((value) => value.requireValue.bufferDuration);
+}
+
+// Needs import of 'package:collection/collection.dart' in parent file
+class _LengthEqualsIterable<E> extends DelegatingIterable<E> {
+  _LengthEqualsIterable(super.base);
+
+  @override
+  bool operator ==(Object other) {
+    return other is _LengthEqualsIterable && other.length == length;
+  }
+
+  @override
+  int get hashCode => Object.hash(length, '_LengthEqualsIterable');
 }
 
 // **************************************************************************

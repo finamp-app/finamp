@@ -1,14 +1,11 @@
-import 'dart:io';
-import 'dart:math';
 import 'dart:ui';
 
-import 'package:finamp/components/PlayerScreen/player_split_screen_scaffold.dart';
-import 'package:finamp/models/finamp_models.dart';
-import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+// FadeWidget is not exported by octo_image's public API.
+// ignore: implementation_imports
 import 'package:octo_image/src/image/fade_widget.dart';
 import 'package:uuid/v4.dart';
 
@@ -27,6 +24,7 @@ class AlbumImage extends ConsumerStatefulWidget {
     super.key,
     this.item,
     this.imageListenable,
+    this.sizePreset,
     this.borderRadius,
     this.placeholderBuilder,
     this.disabled = false,
@@ -40,6 +38,8 @@ class AlbumImage extends ConsumerStatefulWidget {
   final BaseItemDto? item;
 
   final ProviderListenable<FinampImage>? imageListenable;
+
+  final int? sizePreset;
 
   final BorderRadius? borderRadius;
 
@@ -67,6 +67,18 @@ class AlbumImage extends ConsumerStatefulWidget {
 
 class _AlbumImageState extends ConsumerState<AlbumImage> {
   final String zoomID = UuidV4().generate();
+  int? currentPhysicalWidth;
+  int? currentPhysicalHeight;
+
+  @override
+  void didUpdateWidget(AlbumImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // reset cached image size
+    if (widget.sizePreset != oldWidget.sizePreset) {
+      currentPhysicalWidth = null;
+      currentPhysicalHeight = null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,15 +124,11 @@ class _AlbumImageState extends ConsumerState<AlbumImage> {
               // If we use logical pixels for the image request, we'll get a smaller image than we want.
               // Because of this, we convert the logical pixels to physical pixels by multiplying by the device's DPI.
               final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-              int physicalWidth = (constraints.maxWidth * pixelRatio).toInt();
-              int physicalHeight = (constraints.maxHeight * pixelRatio).toInt();
-              // If using grid music screen view without fixed size tiles, and if the view is resizable due
-              // to being on desktop and using split screen, then clamp album size to reduce server requests when resizing.
-              if ((!(Platform.isIOS || Platform.isAndroid) || usingPlayerSplitScreen) &&
-                  !FinampSettingsHelper.finampSettings.useFixedSizeGridTiles &&
-                  FinampSettingsHelper.finampSettings.contentViewType == ContentViewType.grid) {
-                physicalWidth = exp((log(physicalWidth) * 3).ceil() / 3).toInt();
-                physicalHeight = exp((log(physicalHeight) * 3).ceil() / 3).toInt();
+              int physicalWidth = currentPhysicalWidth ?? (constraints.maxWidth * pixelRatio).toInt();
+              int physicalHeight = currentPhysicalHeight ?? (constraints.maxHeight * pixelRatio).toInt();
+              if (widget.sizePreset != null) {
+                currentPhysicalHeight = physicalHeight;
+                currentPhysicalWidth = physicalWidth;
               }
               return _buildFromListenable(
                 true,
@@ -186,7 +194,7 @@ class _AlbumImageState extends ConsumerState<AlbumImage> {
             createRectTween: (begin, end) => RectTween(begin: begin, end: end),
             child: image,
             placeholderBuilder: (context, heroSize, child) => image,
-            flightShuttleBuilder: (_, __, ___, ____, _____) => largeImage,
+            flightShuttleBuilder: (_, _, _, _, _) => largeImage,
           ),
         ),
       );
@@ -213,7 +221,7 @@ class BareAlbumImage extends ConsumerWidget {
     return Container(color: Theme.of(context).cardColor);
   }
 
-  static Widget defaultErrorBuilder(BuildContext context, _, __) {
+  static Widget defaultErrorBuilder(BuildContext context, _, _) {
     return const _AlbumImageErrorPlaceholder();
   }
 
@@ -337,7 +345,7 @@ class _ZoomedImage extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Container(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0), child: SizedBox.expand()),
             ),
           ),

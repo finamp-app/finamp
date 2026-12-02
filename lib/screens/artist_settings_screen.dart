@@ -1,8 +1,11 @@
+import 'package:finamp/components/finamp_app_bar_back_button.dart';
+import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:flutter/material.dart';
-import 'package:finamp/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../extensions/localizations.dart';
 
 class ArtistSettingsScreen extends ConsumerStatefulWidget {
   const ArtistSettingsScreen({super.key});
@@ -18,6 +21,7 @@ class _ArtistSettingsScreenState extends ConsumerState<ArtistSettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.artistScreen),
+        leading: FinampAppBarBackButton(),
         actions: [
           FinampSettingsHelper.makeSettingsResetButtonWithDialog(context, FinampSettingsHelper.resetArtistSettings),
         ],
@@ -54,15 +58,14 @@ class _ArtistSettingsScreenState extends ConsumerState<ArtistSettingsScreen> {
                     child: ReorderableDelayedDragStartListener(
                       index: index,
                       child: ListTile(
-                        title: Text(section.toLocalisedString(context)),
+                        title: Text(section.toLocalisedString(context.l10n)),
                         leading: ReorderableDragStartListener(index: index, child: const Icon(Icons.drag_handle)),
                       ),
                     ),
                   );
                 },
-                onReorder: (oldIndex, newIndex) {
+                onReorderItem: (oldIndex, newIndex) {
                   setState(() {
-                    if (oldIndex < newIndex) newIndex -= 1;
                     final currentOrder = List.of(FinampSettingsHelper.finampSettings.artistItemSectionsOrder);
                     final movedItem = currentOrder.removeAt(oldIndex);
                     currentOrder.insert(newIndex, movedItem);
@@ -95,16 +98,15 @@ class _ArtistSettingsScreenState extends ConsumerState<ArtistSettingsScreen> {
                       child: ListTile(
                         title: Text(
                           FinampSettingsHelper.finampSettings.artistItemSectionFilterChipOrder[index].toLocalisedString(
-                            context,
+                            context.l10n,
                           ),
                         ),
                         leading: ReorderableDragStartListener(index: index, child: const Icon(Icons.drag_handle)),
                       ),
                     );
                   },
-                  onReorder: (oldIndex, newIndex) {
+                  onReorderItem: (oldIndex, newIndex) {
                     setState(() {
-                      if (oldIndex < newIndex) newIndex -= 1;
                       final currentOrder = List.of(
                         FinampSettingsHelper.finampSettings.artistItemSectionFilterChipOrder,
                       );

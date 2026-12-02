@@ -12,13 +12,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:simple_gesture_detector/simple_gesture_detector.dart';
 
+import '../../menus/track_menu.dart';
 import '../../services/current_album_image_provider.dart';
 import '../../services/favorite_provider.dart';
-import '../../menus/track_menu.dart';
 import '../album_image.dart';
 
 class PlayerScreenAlbumImage extends ConsumerWidget {
-  const PlayerScreenAlbumImage({super.key});
+  const PlayerScreenAlbumImage({super.key, this.showHiddenPlayerActions = false});
+
+  final bool showHiddenPlayerActions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,11 +48,11 @@ class PlayerScreenAlbumImage extends ConsumerWidget {
                 var inPlaylist = queueItemInPlaylist(queueItem);
                 await showModalTrackMenu(
                   context: context,
-                  item: queueItem!.baseItem!,
+                  item: queueItem!.baseItem,
                   showPlaybackControls: true,
+                  showHiddenPlayerActions: showHiddenPlayerActions,
                   // show controls on player screen
                   parentItem: inPlaylist ? queueItem.source.item : null,
-                  isInPlaylist: inPlaylist,
                 );
               }
             },
@@ -95,7 +97,11 @@ class PlayerScreenAlbumImage extends ConsumerWidget {
                       autoScale: false,
                       decoration: BoxDecoration(
                         boxShadow: [
-                          BoxShadow(blurRadius: 24, offset: const Offset(0, 4), color: Colors.black.withOpacity(0.3)),
+                          BoxShadow(
+                            blurRadius: 24,
+                            offset: const Offset(0, 4),
+                            color: Colors.black.withValues(alpha: 0.3),
+                          ),
                         ],
                       ),
                     ),

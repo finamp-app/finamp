@@ -3,20 +3,26 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:chopper/chopper.dart';
+import 'package:chopper/chopper.dart' hide Level;
 import 'package:collection/collection.dart';
 import 'package:finamp/components/global_snackbar.dart';
+import 'package:finamp/services/client_certificate_installer.dart';
+import 'package:finamp/services/finamp_logs_helper.dart';
 import 'package:finamp/services/http_aggregate_logging_interceptor.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_user_certificates_android/flutter_user_certificates_android.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/io_client.dart' as http;
 import 'package:isar/isar.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
-import '../models/finamp_models.dart';
+
+import '../models/finamp_models.dart' as finamp_models;
+import '../models/finamp_models.dart' hide ContentType;
 import '../models/jellyfin_models.dart';
+import '../setup_logging.dart';
 import 'downloads_service.dart';
 import 'downloads_service_backend.dart';
 import 'finamp_settings_helper.dart';
@@ -24,8 +30,17 @@ import 'finamp_user_helper.dart';
 import 'jellyfin_api.dart' as jellyfin_api;
 
 class JellyfinApiHelper {
-  final jellyfinApi = jellyfin_api.JellyfinApi.create(true);
-  final _jellyfinApiHelperLogger = Logger("JellyfinApiHelper");
+  JellyfinApiHelper()
+    : jellyfinApi = jellyfin_api.JellyfinApi.create(
+        inForeground: true,
+        verboseLogging: FinampSettingsHelper.finampSettings.verboseLogging,
+        followRedirects: FinampSettingsHelper.finampSettings.followRedirects,
+      ) {
+    _startBackgroundWorker();
+  }
+
+  final jellyfin_api.JellyfinApi jellyfinApi;
+  static final _jellyfinApiHelperLogger = Logger("JellyfinApiHelper");
 
   // Stores the ids of the artists that the user selected to mix
   List<BaseItemDto> selectedMixArtists = [];
@@ -37,31 +52,80 @@ class JellyfinApiHelper {
   List<BaseItemDto> selectedMixGenres = [];
 
   Uri? baseUrlTemp;
+  Map<String, String>? customHeadersTemp;
 
   final String defaultFields = jellyfin_api.defaultFields;
 
   final _finampUserHelper = GetIt.instance<FinampUserHelper>();
 
-  JellyfinApiHelper() {
+  void _startBackgroundWorker() {
     ReceivePort startupPort = ReceivePort();
+    ReceivePort loggingPort = ReceivePort();
+    final logsHelper = GetIt.instance<FinampLogsHelper>();
+
+    loggingPort.listen((record) {
+      final event = record as LogRecord;
+      performDebugLogPrinting(event);
+      logsHelper.addLog(event);
+    });
+
     var rootToken = RootIsolateToken.instance!;
-    Isolate.spawn(_processRequestsBackground, (startupPort.sendPort, rootToken));
+    // Pass client certificate to background isolates, since Hive isn't accessible from them.
+    var clientCertificate = ClientCertificateInstaller.isSupported
+        ? FinampSettingsHelper.finampSettings.clientCertificate
+        : null;
+    Isolate.spawn(_processRequestsBackground, (
+      startupPort.sendPort,
+      rootToken,
+      clientCertificate,
+      FinampSettingsHelper.finampSettings.deviceId,
+      loggingPort.sendPort,
+      FinampSettingsHelper.finampSettings.verboseLogging,
+      FinampSettingsHelper.finampSettings.followRedirects,
+    ));
     Future.sync(() async {
       _workerIsolatePort = await startupPort.first as SendPort?;
     });
+  }
+
+  void setUpSettingsListener() {
+    final container = GetIt.instance<ProviderContainer>();
+    container.listen(finampSettingsProvider.verboseLogging, (_, _) => resetNetworkConnections());
+    container.listen(finampSettingsProvider.followRedirects, (_, _) => resetNetworkConnections());
   }
 
   SendPort? _workerIsolatePort;
 
   /// This should only be run in a worker isolate
   /// Sets up singletons and listens for work.
-  static Future<void> _processRequestsBackground((SendPort, RootIsolateToken) input) async {
+  static Future<void> _processRequestsBackground(
+    (SendPort, RootIsolateToken, ClientCertificate?, String, SendPort, bool, bool) input,
+  ) async {
     BackgroundIsolateBinaryMessenger.ensureInitialized(input.$2);
     ReceivePort requestPort = ReceivePort();
 
-    // Extend the default security context to trust Android user certificates.
-    // This is a workaround for <https://github.com/dart-lang/sdk/issues/50435>.
-    await FlutterUserCertificatesAndroid().trustAndroidUserCertificates(SecurityContext.defaultContext);
+    Logger.root.level = Level.ALL;
+    Logger.root.onRecord.listen((event) {
+      try {
+        input.$5.send(event);
+      } catch (_) {
+        // If send fails, the record may have an unsendable object or error attached.  Remove and retry.
+        _jellyfinApiHelperLogger.warning("Failed to send message with object ${event.object} error ${event.error}");
+        final simplifiedRecord = LogRecord(event.level, event.message, event.loggerName, event.stackTrace);
+        input.$5.send(simplifiedRecord);
+      }
+    });
+
+    if (Platform.isAndroid) {
+      // Extend the default security context to trust Android user certificates.
+      // This is a workaround for <https://github.com/dart-lang/sdk/issues/50435>.
+      await FlutterUserCertificatesAndroid().trustAndroidUserCertificates(SecurityContext.defaultContext);
+    }
+
+    // Configure SecurityContext to use client certificate, if provided.
+    if (input.$3 != null) {
+      ClientCertificateInstaller().installCertificateInSecurityContext(input.$3!, SecurityContext.defaultContext);
+    }
 
     input.$1.send(requestPort.sendPort);
     final dir = (Platform.isAndroid || Platform.isIOS)
@@ -75,24 +139,71 @@ class JellyfinApiHelper {
       relaxedDurability: true,
     );
     GetIt.instance.registerSingleton(isar);
-    GetIt.instance.registerSingleton(FinampUserHelper());
-    // TODO get logging working in background isolate
+    GetIt.instance.registerSingleton(FinampUserHelper(deviceId: input.$4));
     await GetIt.instance<FinampUserHelper>().setAuthHeader();
-    jellyfin_api.JellyfinApi backgroundApi = jellyfin_api.JellyfinApi.create(false);
-    await for (var request in requestPort) {
+    final backgroundApi = jellyfin_api.JellyfinApi.create(
+      inForeground: false,
+      verboseLogging: input.$6,
+      followRedirects: input.$7,
+    );
+    // Do not use `await for` here. A network reset is itself sent through this
+    // port and must replace the HTTP transport while an older request on the
+    // disconnected route is still unwinding.
+    requestPort.listen((request) {
       var (func, outputPort) = request as (Future<dynamic> Function(jellyfin_api.JellyfinApi), SendPort);
-      try {
-        var output = await func(backgroundApi);
-        outputPort.send(output);
-      } catch (e) {
-        outputPort.send(e);
-      }
+      Future.sync(() => func(backgroundApi)).then(outputPort.send).catchError((Object error, StackTrace stack) {
+        _jellyfinApiHelperLogger.severe("Error processing background request - $error", error, stack);
+        outputPort.send(error);
+      });
+    });
+  }
+
+  static void _replaceClient(
+    jellyfin_api.JellyfinApi api, {
+    required bool inForeground,
+    required bool verboseLogging,
+    required bool followRedirects,
+  }) {
+    final oldClient = api.client;
+    api.client = jellyfin_api.JellyfinApi.createClient(
+      inForeground: inForeground,
+      verboseLogging: verboseLogging,
+      followRedirects: followRedirects,
+    );
+    // Chopper deliberately does not close a custom IOClient. Closing it here
+    // terminates stale keep-alive sockets and any request on the old route.
+    oldClient.dispose();
+    oldClient.httpClient.close();
+  }
+
+  /// Replaces only the Chopper transport after a network change. The same
+  /// helper is executed in the worker isolate through [runInIsolate], so no
+  /// custom control protocol is needed there.
+  Future<void> resetNetworkConnections() async {
+    _jellyfinApiHelperLogger.info("Replacing HTTP transports");
+    final verboseLogging = FinampSettingsHelper.finampSettings.verboseLogging;
+    final followRedirects = FinampSettingsHelper.finampSettings.followRedirects;
+
+    _replaceClient(jellyfinApi, inForeground: true, verboseLogging: verboseLogging, followRedirects: followRedirects);
+    if (_workerIsolatePort == null) return;
+
+    try {
+      await runInIsolate<void>((api) async {
+        GetIt.instance<FinampUserHelper>().refreshCurrentUser();
+        _replaceClient(api, inForeground: false, verboseLogging: verboseLogging, followRedirects: followRedirects);
+      }, allowForegroundFallback: false);
+    } catch (error, stack) {
+      _jellyfinApiHelperLogger.warning("Could not replace the background HTTP transport", error, stack);
     }
   }
 
   /// Runs the given function in a background isolate, supplying a valid API instance.
-  Future<T> runInIsolate<T>(Future<T> Function(jellyfin_api.JellyfinApi) func) async {
+  Future<T> runInIsolate<T>(
+    Future<T> Function(jellyfin_api.JellyfinApi) func, {
+    bool allowForegroundFallback = true,
+  }) async {
     if (_workerIsolatePort == null) {
+      if (!allowForegroundFallback) throw StateError("Background worker is not running");
       return func(jellyfinApi);
     }
     ReceivePort port = ReceivePort();
@@ -100,18 +211,24 @@ class JellyfinApiHelper {
       _workerIsolatePort!.send((func, port.sendPort));
     } catch (e) {
       GlobalSnackbar.error(e);
+      port.close();
+      if (!allowForegroundFallback) rethrow;
+      return func(jellyfinApi);
     }
-    dynamic output = await port.first;
-    if (output is T) {
-      return output;
+    try {
+      final dynamic output = await port.first;
+      if (output is T) {
+        return output;
+      }
+      throw output as Object;
+    } finally {
+      port.close();
     }
-    _jellyfinApiHelperLogger.severe("Error in background isolate: $output", output);
-    throw output as Object;
   }
 
   Future<List<BaseItemDto>?> getItems({
     BaseItemDto? parentItem,
-    BaseItemDto? libraryFilter,
+    BaseItemId? libraryFilter,
     String? includeItemTypes,
     String? sortBy,
     String? sortOrder,
@@ -122,8 +239,17 @@ class JellyfinApiHelper {
     String? fields,
     bool? recursive,
     ArtistType? artistType,
-    BaseItemDto? genreFilter,
+    BaseItemId? genreFilter,
     bool? isFavorite,
+
+    /// Optional. Filter by items whose name starts with a given string.
+    String? nameStartsWith,
+
+    /// Optional. Filter by items whose name is sorted equally or greater than a given input string.
+    String? nameStartsWithOrGreater,
+
+    /// Optional. Filter by items whose name is equally or lesser than a given input string.
+    String? nameLessThan,
 
     /// The record index to start at. All items with a lower index will be
     /// dropped from the results.
@@ -160,6 +286,9 @@ class JellyfinApiHelper {
       artistType: artistType,
       genreFilter: genreFilter,
       isFavorite: isFavorite,
+      nameStartsWith: nameStartsWith,
+      nameStartsWithOrGreater: nameStartsWithOrGreater,
+      nameLessThan: nameLessThan,
       startIndex: startIndex,
       limit: limit,
     );
@@ -168,7 +297,7 @@ class JellyfinApiHelper {
 
   Future<QueryResult_BaseItemDto> getItemsWithTotalRecordCount({
     BaseItemDto? parentItem,
-    BaseItemDto? libraryFilter,
+    BaseItemId? libraryFilter,
     String? includeItemTypes,
     String? sortBy,
     String? sortOrder,
@@ -179,8 +308,10 @@ class JellyfinApiHelper {
     String? fields,
     bool? recursive,
     ArtistType? artistType,
-    BaseItemDto? genreFilter,
+    BaseItemId? genreFilter,
     bool? isFavorite,
+    String? nameStartsWith,
+    String? nameLessThan,
     int? startIndex,
     int? limit,
   }) async {
@@ -199,6 +330,8 @@ class JellyfinApiHelper {
       artistType: artistType,
       genreFilter: genreFilter,
       isFavorite: isFavorite,
+      nameStartsWith: nameStartsWith,
+      nameLessThan: nameLessThan,
       startIndex: startIndex,
       limit: limit,
     );
@@ -207,7 +340,7 @@ class JellyfinApiHelper {
 
   Future<QueryResult_BaseItemDto> _fetchGetItemsResponse({
     BaseItemDto? parentItem,
-    BaseItemDto? libraryFilter,
+    BaseItemId? libraryFilter,
     String? includeItemTypes,
     String? sortBy,
     String? sortOrder,
@@ -218,8 +351,11 @@ class JellyfinApiHelper {
     String? fields,
     bool? recursive,
     ArtistType? artistType,
-    BaseItemDto? genreFilter,
+    BaseItemId? genreFilter,
     bool? isFavorite,
+    String? nameStartsWith,
+    String? nameStartsWithOrGreater,
+    String? nameLessThan,
     int? startIndex,
     int? limit,
   }) async {
@@ -240,7 +376,7 @@ class JellyfinApiHelper {
         return QueryResult_BaseItemDto(totalRecordCount: 0, startIndex: 0, items: []);
       }
     } else {
-      _jellyfinApiHelperLogger.fine("Getting items.");
+      _jellyfinApiHelperLogger.fine("Getting up to $limit items of type $includeItemTypes.");
     }
 
     return runInIsolate((api) async {
@@ -259,6 +395,7 @@ class JellyfinApiHelper {
           recursive: recursive,
           fields: fields,
         );
+        //FIXME this check will break for mixed item types
       } else if (includeItemTypes == "MusicArtist") {
         // For artists, we need to use different endpoints
         if (artistType == ArtistType.albumArtist) {
@@ -270,12 +407,14 @@ class JellyfinApiHelper {
             sortOrder: sortOrder,
             searchTerm: searchTerm,
             filters: filters,
-            genreIds: genreFilter?.id.raw,
+            genreIds: genreFilter?.raw,
             startIndex: startIndex,
             limit: limit,
             userId: currentUserId,
             fields: fields,
             isFavorite: isFavorite,
+            nameStartsWith: nameStartsWith,
+            nameLessThan: nameLessThan,
           );
         } else {
           //artistType == ArtistType.artist
@@ -286,11 +425,13 @@ class JellyfinApiHelper {
             sortOrder: sortOrder,
             searchTerm: searchTerm,
             filters: filters,
-            genreIds: genreFilter?.id.raw,
+            genreIds: genreFilter?.raw,
             startIndex: startIndex,
             limit: limit,
             fields: fields,
             isFavorite: isFavorite,
+            nameStartsWith: nameStartsWith,
+            nameLessThan: nameLessThan,
           );
         }
       } else if (parentItem?.type == "MusicArtist") {
@@ -302,7 +443,7 @@ class JellyfinApiHelper {
           // Albums of Album Artists
           response = await api.getItems(
             userId: currentUserId,
-            parentId: libraryFilter?.id,
+            parentId: libraryFilter,
             albumArtistIds: parentItem?.id.raw,
             includeItemTypes: includeItemTypes,
             recursive: recursive,
@@ -311,7 +452,7 @@ class JellyfinApiHelper {
             searchTerm: searchTerm,
             filters: filters,
             albumIds: albumIds?.join(","),
-            genreIds: genreFilter?.id.raw,
+            genreIds: genreFilter?.raw,
             startIndex: startIndex,
             limit: limit,
             fields: fields,
@@ -322,7 +463,7 @@ class JellyfinApiHelper {
           // Performing Artists
           response = await api.getItems(
             userId: currentUserId,
-            parentId: libraryFilter?.id,
+            parentId: libraryFilter,
             artistIds: parentItem?.id.raw,
             includeItemTypes: includeItemTypes,
             recursive: recursive,
@@ -331,7 +472,7 @@ class JellyfinApiHelper {
             searchTerm: searchTerm,
             filters: filters,
             albumIds: albumIds?.join(","),
-            genreIds: genreFilter?.id.raw,
+            genreIds: genreFilter?.raw,
             startIndex: startIndex,
             limit: limit,
             fields: fields,
@@ -349,10 +490,12 @@ class JellyfinApiHelper {
           startIndex: startIndex,
           limit: limit,
           fields: fields,
+          nameStartsWith: nameStartsWith,
+          nameLessThan: nameLessThan,
         );
       } else if (parentItem?.type == "MusicGenre") {
         response = await api.getItems(
-          parentId: libraryFilter?.id,
+          parentId: libraryFilter,
           userId: currentUserId,
           albumIds: albumIds?.join(","),
           genreIds: parentItem?.id.raw,
@@ -380,12 +523,15 @@ class JellyfinApiHelper {
           searchTerm: searchTerm,
           filters: filters,
           albumIds: albumIds?.join(","),
-          genreIds: genreFilter?.id.raw,
+          genreIds: genreFilter?.raw,
           startIndex: startIndex,
           limit: limit,
           ids: itemIds?.join(","),
           fields: fields,
           isFavorite: isFavorite,
+          nameStartsWith: nameStartsWith,
+          nameStartsWithOrGreater: nameStartsWithOrGreater,
+          nameLessThan: nameLessThan,
         );
       }
       return QueryResult_BaseItemDto.fromJson(response as Map<String, dynamic>);
@@ -473,8 +619,10 @@ class JellyfinApiHelper {
   /// Fetch the public server info from the server.
   /// Can be used to check if the server is online / the URL is correct.
   Future<PublicSystemInfoResult?> loadServerPublicInfo({Duration? timeout}) async {
+    assert(_verifyCallable());
+    final finampUserHelper = GetIt.instance<FinampUserHelper>();
     // Some users won't have a password.
-    if (_finampUserHelper.currentUser?.baseURL == null && baseUrlTemp == null) {
+    if (baseUrlTemp == null && finampUserHelper.currentUser?.baseURL == null) {
       return null;
     }
 
@@ -498,6 +646,7 @@ class JellyfinApiHelper {
   /// Can be used to check if the server is online / the URL is correct.
   /// Since we're potentially looking multiple servers, while the user is entering another base URL, we use a custom http client for this request.
   Future<PublicSystemInfoResult?> loadCustomServerPublicInfo(Uri customServerUrl) async {
+    assert(_verifyCallable());
     final requestUrl = customServerUrl.replace(
       pathSegments: customServerUrl.pathSegments.followedBy(["System", "Info", "Public"]),
     );
@@ -516,6 +665,7 @@ class JellyfinApiHelper {
 
   /// Fetch all public users from the server.
   Future<PublicUsersResponse> loadPublicUsers() async {
+    assert(_verifyCallable());
     // Some users won't have a password.
     if (_finampUserHelper.currentUser?.baseURL == null && baseUrlTemp == null) {
       return PublicUsersResponse(users: []);
@@ -576,11 +726,13 @@ class JellyfinApiHelper {
       accessToken: newUserAuthenticationResult.accessToken!,
       serverId: newUserAuthenticationResult.serverId!,
       views: {},
+      customHeaders: customHeadersTemp ?? {},
     );
 
     await _finampUserHelper.saveUser(newUser);
-    baseUrlTemp =
-        null; // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    baseUrlTemp = null;
+    customHeadersTemp = null;
   }
 
   /// Authenticates a user and saves the login details
@@ -605,25 +757,40 @@ class JellyfinApiHelper {
       accessToken: newUserAuthenticationResult.accessToken!,
       serverId: newUserAuthenticationResult.serverId!,
       views: {},
+      customHeaders: customHeadersTemp ?? {},
     );
 
     await _finampUserHelper.saveUser(newUser);
-    baseUrlTemp =
-        null; // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    baseUrlTemp = null;
+    customHeadersTemp = null;
   }
 
   /// Gets the current user.
   Future<UserDto> getUser() async {
+    assert(_verifyCallable());
     var response = await jellyfinApi.getUser();
+    return UserDto.fromJson(response as Map<String, dynamic>);
+  }
+
+  /// Gets a user by their id.
+  Future<UserDto?> getUserById(String userId) async {
+    assert(_verifyCallable());
+    var response = await jellyfinApi.getUserById(userId);
     return UserDto.fromJson(response as Map<String, dynamic>);
   }
 
   /// Gets all the user's views.
   Future<List<BaseItemDto>> getViews() async {
+    assert(_verifyCallable());
     var response = await jellyfinApi.getViews(_finampUserHelper.currentUser!.id);
 
     return QueryResult_BaseItemDto.fromJson(response as Map<String, dynamic>).items!;
   }
+
+  static FutureProvider<List<BaseItemDto>> viewsProvider = FutureProvider(
+    (Ref ref) => GetIt.instance<JellyfinApiHelper>().getViews(),
+  );
 
   /// Gets the playback info for an item, such as format and bitrate. Usually, I'd require a BaseItemDto as an argument
   /// but since this will be run inside of [MusicPlayerBackgroundTask], I've just set the raw id as an argument.
@@ -783,10 +950,13 @@ class JellyfinApiHelper {
     required BaseItemId playlistId,
 
     /// Item ids to add.
-    List<BaseItemId>? ids,
+    required List<BaseItemId> ids,
   }) async {
     assert(_verifyCallable());
-    await jellyfinApi.addItemsToPlaylist(playlistId: playlistId, ids: ids?.join(","));
+    // since this uses query parameters, things can break when trying to add a ton of items at once. So we chunk this instead
+    for (final slice in ids.slices(200)) {
+      await jellyfinApi.addItemsToPlaylist(playlistId: playlistId, ids: slice.join(","));
+    }
   }
 
   /// Remove items from a playlist.
@@ -1028,8 +1198,14 @@ class JellyfinApiHelper {
       // because then its not a jellyfin server
       return body.containsKey("IsInNetwork");
     } catch (e) {
-      Logger("Ayoo").severe(e);
+      _jellyfinApiHelperLogger.severe('Server reachability check failed', e);
       return false;
+    } finally {
+      // This short-lived client is not part of JellyfinApiHelper's managed
+      // pool. Chopper does not close a custom IOClient, so release both
+      // layers after every probe.
+      client.dispose();
+      client.httpClient.close();
     }
   }
 
@@ -1226,5 +1402,20 @@ class JellyfinApiHelper {
     }
     _jellyfinApiHelperLogger.warning("_verifyCallable failed in phase ${SchedulerBinding.instance.schedulerPhase}");
     return false;
+  }
+
+  /// Get [isFavorite] property for API item requests, based on content type and filters
+  /// TODO apply this directly here in the API helper once it has been refactored to work with [finamp_models.ContentType] and [SortAndFilterConfiguration] instead of raw strings
+  static bool? getIsFavoriteFilter(finamp_models.ContentType contentType, Set<ItemFilter> filters) {
+    // Jellyfin 10.10 and 10.11 use the [isFavorite] boolean filter instead of the list-based [filters] parameter for genres, so add that here
+    // I guess part of the reason for this is that it's not possible to favorite a genre through the Jellyfin Web UI at all...
+    if ([finamp_models.ContentType.genres, finamp_models.ContentType.mixed].contains(contentType)) {
+      // Only send isFavorite when the filter is actually active. Passing isFavorite=false makes
+      // Jellyfin 10.11 return HTTP 500 on the /Genres endpoint, leaving the Genres tab empty (#1653).
+      // On Jellyfin 10.10 and 12.0, isFavorite=false returns only items that are *not* favorites,
+      // which is also not what we want here (we want all genres to be shown, unfiltered)
+      return filters.any((filter) => filter.type == ItemFilterType.isFavorite) ? true : null;
+    }
+    return null;
   }
 }

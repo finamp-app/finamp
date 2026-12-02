@@ -1,11 +1,9 @@
-import 'dart:math';
-
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
 import 'package:finamp/components/PlayerScreen/album_chip.dart';
 import 'package:finamp/components/PlayerScreen/artist_chip.dart';
 import 'package:finamp/components/PlayerScreen/player_buttons_more.dart';
+import 'package:finamp/extensions/text_scaler.dart';
 import 'package:finamp/l10n/app_localizations.dart';
-import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart' as jellyfin_models;
 import 'package:finamp/screens/player_screen.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
@@ -49,19 +47,50 @@ class TrackNameContent extends ConsumerWidget {
                 final isTwoLineMode = controller.shouldShow(PlayerHideable.twoLineTitle);
 
                 final textStyle = TextStyle(
-                  fontSize: 20,
+                  fontSize: 18,
                   height: 1.2,
-                  fontWeight: Theme.brightnessOf(context) == Brightness.light ? FontWeight.w500 : FontWeight.w600,
+                  fontWeight: Theme.brightnessOf(context) == Brightness.light ? FontWeight.w500 : FontWeight.w500,
                 );
 
                 final textSpan = TextSpan(text: text, style: textStyle);
-                final textPainter = TextPainter(text: textSpan, textDirection: TextDirection.ltr, maxLines: 2)
-                  ..layout(maxWidth: 280);
+                final textPainter = TextPainter(
+                  text: textSpan,
+                  textDirection: TextDirection.ltr,
+                  maxLines: isTwoLineMode ? 2 : 1,
+                  textScaler: MediaQuery.textScalerOf(context),
+                )..layout(maxWidth: constraints.maxWidth - padding);
 
                 final wouldOverflow = textPainter.didExceedMaxLines;
                 textPainter.dispose();
 
-                if (!isTwoLineMode) {
+                // Setting controls preference between marquee and two line clipped title.  If we only have one
+                // line, always marquee.  TODO add another setting to disable this?
+                if (wouldOverflow &&
+                    (ref.watch(finampSettingsProvider.preferMarqueeOverOverflowingTwoLine) || !isTwoLineMode)) {
+                  return SizedBox(
+                    width: 280,
+                    height: 30 + MediaQuery.textScalerOf(context).heightAdjustment(18, heightFactor: 1.2),
+                    child: ScrollingTextHelper(
+                      id: ValueKey(currentTrack.item.id),
+                      text: text,
+                      style: textStyle,
+                      alignment: TextAlign.center,
+                    ),
+                  );
+                } else if (isTwoLineMode) {
+                  return SizedBox(
+                    height: 46 + 2 * MediaQuery.textScalerOf(context).heightAdjustment(18, heightFactor: 1.2),
+                    child: Center(
+                      child: Text(
+                        text,
+                        style: textStyle,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  );
+                } else {
                   return Text(
                     text,
                     style: textStyle,
@@ -69,32 +98,6 @@ class TrackNameContent extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                   );
-                } else {
-                  if (wouldOverflow && ref.watch(finampSettingsProvider.oneLineMarqueeTextButton)) {
-                    return SizedBox(
-                      width: 280,
-                      height: 30,
-                      child: ScrollingTextHelper(
-                        id: ValueKey(currentTrack.item.id),
-                        text: text,
-                        style: textStyle,
-                        alignment: TextAlign.center,
-                      ),
-                    );
-                  } else {
-                    return SizedBox(
-                      height: 48.0,
-                      child: Center(
-                        child: Text(
-                          text,
-                          style: textStyle,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    );
-                  }
                 }
               },
             ),
@@ -104,11 +107,15 @@ class TrackNameContent extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            PlayerButtonsMore(item: trackBaseItemDto, queueItem: currentTrack),
+            PlayerButtonsMore(
+              item: trackBaseItemDto,
+              queueItem: currentTrack,
+              showHiddenPlayerActions: !controller.shouldShow(PlayerHideable.bottomActions),
+            ),
             Flexible(
               child: ArtistChips(
                 baseItem: trackBaseItemDto,
-                backgroundColor: IconTheme.of(context).color!.withOpacity(0.1),
+                backgroundColor: IconTheme.of(context).color!.withValues(alpha: 0.1),
               ),
             ),
             AddToPlaylistButton(item: trackBaseItemDto, queueItem: currentTrack),
@@ -118,8 +125,8 @@ class TrackNameContent extends ConsumerWidget {
           child: Container(
             constraints: const BoxConstraints(maxWidth: 280),
             child: AlbumChips(
-              baseItem: trackBaseItemDto!,
-              backgroundColor: IconTheme.of(context).color!.withOpacity(0.1),
+              baseItem: trackBaseItemDto,
+              backgroundColor: IconTheme.of(context).color!.withValues(alpha: 0.1),
               key: trackBaseItemDto.album == null ? null : ValueKey("${trackBaseItemDto.album}-album"),
             ),
           ),

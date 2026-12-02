@@ -19,7 +19,7 @@ class DownloadLocationListTile extends ConsumerWidget {
 
     return ListTile(
       title: Text(downloadLocation.name),
-      subtitle: Text(downloadLocation.currentPath, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(downloadLocation.currentPath),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -33,7 +33,7 @@ class DownloadLocationListTile extends ConsumerWidget {
           if (downloadLocation.baseDirectory.needsPath)
             IconButton(
               icon: const Icon(Icons.delete),
-              onPressed: () => showDialog(
+              onPressed: () => showDialog<void>(
                 context: context,
                 builder: (context) => DownloadLocationDeleteDialog(id: downloadLocation.id),
               ),

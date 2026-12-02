@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:audio_service/audio_service.dart';
-import 'package:collection/collection.dart';
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/components/Buttons/finamp_extended_floating_action_button.dart';
@@ -42,6 +41,8 @@ import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:get_it/get_it.dart';
 import 'package:rxdart/rxdart.dart';
+
+import '../../extensions/localizations.dart';
 
 class QueueListStreamState {
   QueueListStreamState(this.mediaState, this.queueInfo);
@@ -120,10 +121,10 @@ class _QueueListState extends ConsumerState<QueueList> {
       case PreviousTracksPersistenceMode.persistent:
         break;
       case PreviousTracksPersistenceMode.initiallyCollapsed:
-        FinampSetters.setPreviousTracksExpaned(false);
+        FinampSetters.setPreviousTracksExpanded(false);
         break;
       case PreviousTracksPersistenceMode.initiallyExpanded:
-        FinampSetters.setPreviousTracksExpaned(true);
+        FinampSetters.setPreviousTracksExpanded(true);
         break;
     }
   }
@@ -131,7 +132,7 @@ class _QueueListState extends ConsumerState<QueueList> {
   void _updateJumpToTop() {
     if (widget.jumpToCurrentKey.currentContext == null) return;
     final screenHeight = MediaQuery.heightOf(widget.jumpToCurrentKey.currentContext!);
-    final currentTrackOffset = FinampSettingsHelper.finampSettings.previousTracksExpaned
+    final currentTrackOffset = FinampSettingsHelper.finampSettings.previousTracksExpanded
         ? (_previousTrackCount * QueueListTile.height)
         : 0;
     double offset = widget.scrollController.offset - currentTrackOffset;
@@ -153,7 +154,7 @@ class _QueueListState extends ConsumerState<QueueList> {
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (context.mounted &&
             widget.scrollController.hasClients &&
-            FinampSettingsHelper.finampSettings.previousTracksExpaned) {
+            FinampSettingsHelper.finampSettings.previousTracksExpanded) {
           final changeHeight = _queueService.getQueue().previousTracks.length * QueueListTile.height;
           var target = widget.scrollController.position.pixels + changeHeight - 50;
           target = target.clamp(
@@ -170,7 +171,7 @@ class _QueueListState extends ConsumerState<QueueList> {
       // nested consumer to contain rebuilds
       Consumer(
         builder: (context, ref, child) {
-          if (ref.watch(finampSettingsProvider.previousTracksExpaned)) {
+          if (ref.watch(finampSettingsProvider.previousTracksExpanded)) {
             return PreviousTracksList(previousTracksHeaderKey: widget.previousTracksHeaderKey);
           } else {
             return const SliverToBoxAdapter();
@@ -182,8 +183,8 @@ class _QueueListState extends ConsumerState<QueueList> {
         delegate: PreviousTracksSectionHeader(
           previousTracksHeaderKey: widget.previousTracksHeaderKey,
           onTap: () {
-            final expanded = !FinampSettingsHelper.finampSettings.previousTracksExpaned;
-            FinampSetters.setPreviousTracksExpaned(expanded);
+            final expanded = !FinampSettingsHelper.finampSettings.previousTracksExpanded;
+            FinampSetters.setPreviousTracksExpanded(expanded);
 
             if (!widget.scrollController.hasClients) return;
             final changeHeight = _queueService.getQueue().previousTracks.length * QueueListTile.height;
@@ -235,7 +236,7 @@ class _QueueListState extends ConsumerState<QueueList> {
                 ),
                 Flexible(
                   child: Text(
-                    _source?.name.getLocalized(context) ?? AppLocalizations.of(context)!.unknownName,
+                    _source?.name.getLocalized(context.l10n) ?? AppLocalizations.of(context)!.unknownName,
                     style: const TextStyle(fontWeight: FontWeight.w500),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -254,8 +255,8 @@ class _QueueListState extends ConsumerState<QueueList> {
 
     return ScrollbarTheme(
       data: ScrollbarThemeData(
-        thumbColor: WidgetStateProperty.all(Theme.of(context).colorScheme.primary.withOpacity(0.7)),
-        trackColor: WidgetStateProperty.all(Theme.of(context).colorScheme.primary.withOpacity(0.2)),
+        thumbColor: WidgetStateProperty.all(Theme.of(context).colorScheme.primary.withValues(alpha: 0.7)),
+        trackColor: WidgetStateProperty.all(Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
         radius: const Radius.circular(6.0),
         thickness: WidgetStateProperty.all(12.0),
         // thumbVisibility: MaterialStateProperty.all(true),
@@ -285,9 +286,6 @@ Future<dynamic> showQueueBottomSheet(BuildContext context, WidgetRef ref) {
         final halfOpened = ref.watch(halfOpenFoldableProvider);
         return DraggableScrollableSheet(
           snap: false,
-          snapAnimationDuration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 200),
           // Cover the whole sub screen when in half opened mode
           initialChildSize: halfOpened ? 1.0 : 0.92,
           minChildSize: halfOpened ? 1.0 : 0.25,
@@ -430,7 +428,7 @@ class _PreviousTracksListState extends State<PreviousTracksList> with TickerProv
             return SliverReorderableList(
               proxyDecorator: (widget, _, _) => Material(type: MaterialType.transparency, child: widget),
               autoScrollerVelocityScalar: 20.0,
-              onReorder: (oldIndex, newIndex) {
+              onReorderItem: (oldIndex, newIndex) {
                 int draggingOffset = -(_previousTracks!.length - oldIndex);
                 int newPositionOffset = -(_previousTracks!.length - newIndex);
                 if (mounted) {
@@ -438,7 +436,7 @@ class _PreviousTracksListState extends State<PreviousTracksList> with TickerProv
                   setState(() {
                     // temporarily update internal queue
                     FinampQueueItem tmp = _previousTracks!.removeAt(oldIndex);
-                    _previousTracks!.insert(newIndex < oldIndex ? newIndex : newIndex - 1, tmp);
+                    _previousTracks!.insert(newIndex, tmp);
                     // update external queue to commit changes, results in a rebuild
                     _queueService.reorderByOffset(draggingOffset, newPositionOffset);
                   });
@@ -476,7 +474,6 @@ class _PreviousTracksListState extends State<PreviousTracksList> with TickerProv
                   onRemoveFromList: () {
                     unawaited(_queueService.removeAtOffset(indexOffset));
                   },
-                  isCurrentTrack: false,
                 );
               },
             );
@@ -518,7 +515,7 @@ class _NextUpTracksListState extends State<NextUpTracksList> {
               sliver: SliverReorderableList(
                 proxyDecorator: (widget, _, _) => Material(type: MaterialType.transparency, child: widget),
                 autoScrollerVelocityScalar: 20.0,
-                onReorder: (oldIndex, newIndex) {
+                onReorderItem: (oldIndex, newIndex) {
                   int draggingOffset = oldIndex + 1;
                   int newPositionOffset = newIndex + 1;
                   if (mounted) {
@@ -526,7 +523,7 @@ class _NextUpTracksListState extends State<NextUpTracksList> {
                     setState(() {
                       // temporarily update internal queue
                       FinampQueueItem tmp = _nextUp!.removeAt(oldIndex);
-                      _nextUp!.insert(newIndex < oldIndex ? newIndex : newIndex - 1, tmp);
+                      _nextUp!.insert(newIndex, tmp);
                       // update external queue to commit changes, results in a rebuild
                       _queueService.reorderByOffset(draggingOffset, newPositionOffset);
                     });
@@ -563,7 +560,6 @@ class _NextUpTracksListState extends State<NextUpTracksList> {
                       await _queueService.skipByOffset(indexOffset);
                       scrollToKey(key: widget.previousTracksHeaderKey, duration: const Duration(milliseconds: 500));
                     },
-                    isCurrentTrack: false,
                   );
                 },
               ),
@@ -608,7 +604,7 @@ class _QueueTracksListState extends ConsumerState<QueueTracksList> {
             return SliverReorderableList(
               proxyDecorator: (widget, _, _) => Material(type: MaterialType.transparency, child: widget),
               autoScrollerVelocityScalar: 20.0,
-              onReorder: (oldIndex, newIndex) {
+              onReorderItem: (oldIndex, newIndex) {
                 int draggingOffset = oldIndex + (_nextUp?.length ?? 0) + 1;
                 int newPositionOffset = newIndex + (_nextUp?.length ?? 0) + 1;
                 if (mounted) {
@@ -618,7 +614,7 @@ class _QueueTracksListState extends ConsumerState<QueueTracksList> {
                   setState(() {
                     // temporarily update internal queue
                     FinampQueueItem tmp = _queue!.removeAt(oldIndex);
-                    _queue!.insert(newIndex < oldIndex ? newIndex : newIndex - 1, tmp);
+                    _queue!.insert(newIndex, tmp);
                   });
                 }
               },
@@ -654,7 +650,6 @@ class _QueueTracksListState extends ConsumerState<QueueTracksList> {
                     await _queueService.skipByOffset(indexOffset);
                     scrollToKey(key: widget.previousTracksHeaderKey, duration: const Duration(milliseconds: 500));
                   },
-                  isCurrentTrack: false,
                 );
               },
             );
@@ -700,7 +695,11 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
         (a, b) => QueueListStreamState(a, b),
       ),
       initialData: QueueListStreamState(
-        MediaState(audioHandler.mediaItem.value, audioHandler.playbackState.value, audioHandler.fadeState.value),
+        MediaState(
+          audioHandler.mediaItem.value,
+          audioHandler.playbackState.value,
+          audioHandler.fadeState.value.fadeDirection,
+        ),
         _queueService.getQueue(),
       ),
       builder: (context, snapshot) {
@@ -718,12 +717,12 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
 
           final elapsedPartBackgroundColor = ColorScheme.of(context).primary;
           final remainingPartBackgroundColor = Color.alphaBlend(
-            elapsedPartBackgroundColor.withOpacity(0.7),
+            elapsedPartBackgroundColor.withValues(alpha: 0.7),
             // this is an approximation, the actual background has the blurred cover image
             ref.watch(brightnessProvider) == Brightness.dark ? Colors.black : Colors.white,
           );
           final averageBackgroundColor = Color.alphaBlend(
-            elapsedPartBackgroundColor.withOpacity(0.5),
+            elapsedPartBackgroundColor.withValues(alpha: 0.5),
             remainingPartBackgroundColor,
           );
           Color primaryTextColor = AtContrast.getContrastiveTintedTextColor(onBackground: averageBackgroundColor);
@@ -754,7 +753,9 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                       alignment: Alignment.center,
                       children: [
                         if (ref.watch(finampSettingsProvider.showProgressOnNowPlayingBar))
-                          Positioned.fill(child: ColoredBox(color: IconTheme.of(context).color!.withOpacity(0.75))),
+                          Positioned.fill(
+                            child: ColoredBox(color: IconTheme.of(context).color!.withValues(alpha: 0.75)),
+                          ),
                         AlbumImage(borderRadius: BorderRadius.zero, imageListenable: currentAlbumImageProvider),
                         AudioFadeProgressVisualizerContainer(
                           key: const Key("AlbumArtAudioFadeProgressVisualizer"),
@@ -771,8 +772,16 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                               _audioHandler.togglePlayback();
                             },
                             icon: mediaState!.playbackState.playing
-                                ? const Icon(TablerIcons.player_pause, size: 32)
-                                : const Icon(TablerIcons.player_play, size: 32),
+                                ? const Icon(
+                                    TablerIcons.player_pause,
+                                    size: 32,
+                                    shadows: <Shadow>[Shadow(color: Colors.black, blurRadius: 10.0)],
+                                  )
+                                : const Icon(
+                                    TablerIcons.player_play,
+                                    size: 32,
+                                    shadows: <Shadow>[Shadow(color: Colors.black, blurRadius: 10.0)],
+                                  ),
                             color: Colors.white,
                           ),
                         ),
@@ -825,19 +834,16 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      SizedBox(
-                                        height: 20,
-                                        child: OneLineMarqueeHelper(
-                                          key: ValueKey(currentTrack?.item.id),
-                                          text: currentTrack?.item.title ?? AppLocalizations.of(context)!.unknownName,
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            height: 26 / 20,
-                                            color: primaryTextColor,
-                                            fontWeight: Theme.brightnessOf(context) == Brightness.light
-                                                ? FontWeight.w500
-                                                : FontWeight.w600,
-                                          ),
+                                      OneLineMarqueeHelper(
+                                        key: ValueKey(currentTrack?.item.id),
+                                        text: currentTrack?.item.title ?? AppLocalizations.of(context)!.unknownName,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          height: 26 / 20,
+                                          color: primaryTextColor,
+                                          fontWeight: Theme.brightnessOf(context) == Brightness.light
+                                              ? FontWeight.w500
+                                              : FontWeight.w600,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -865,6 +871,10 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                                                     color: primaryTextColor,
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w400,
+                                                    fontFeatures: const [
+                                                      // fixed-width digits
+                                                      FontFeature.tabularFigures(),
+                                                    ],
                                                   );
                                                   if (snapshot.hasData) {
                                                     playbackPosition = snapshot.data;
@@ -899,6 +909,10 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                                                   color: primaryTextColor,
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.w400,
+                                                  fontFeatures: const [
+                                                    // fixed-width digits
+                                                    FontFeature.tabularFigures(),
+                                                  ],
                                                 ),
                                               ),
                                             ],
@@ -933,7 +947,6 @@ class _CurrentTrackState extends ConsumerState<CurrentTrack> {
                                       showModalTrackMenu(
                                         context: context,
                                         item: currentTrackBaseItem,
-                                        isInPlaylist: queueItemInPlaylist(currentTrack),
                                         parentItem: currentTrack?.source.item,
                                         confirmPlaylistRemoval: true,
                                         showQueueActions: true,
@@ -1079,7 +1092,7 @@ class QueueSectionHeader extends ConsumerWidget {
                           iconSize: 28.0,
                           color: info?.order == FinampPlaybackOrder.shuffled
                               ? IconTheme.of(context).color!
-                              : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withOpacity(0.85),
+                              : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.85),
                           visualDensity: VisualDensity.standard,
                           onPressed: () async {
                             await queueService.togglePlaybackOrder();
@@ -1108,11 +1121,11 @@ class QueueSectionHeader extends ConsumerWidget {
                           },
                           iconSize: 28.0,
                           color: radioEnabled
-                              ? (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withOpacity(0.3)
+                              ? (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.3)
                               : (info?.loop != FinampLoopMode.none
                                     ? IconTheme.of(context).color!
-                                    : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withOpacity(
-                                        0.85,
+                                    : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(
+                                        alpha: 0.85,
                                       )),
                           visualDensity: VisualDensity.standard,
                           onPressed: () {
@@ -1138,7 +1151,7 @@ class QueueSectionHeader extends ConsumerWidget {
                           iconSize: 28.0,
                           color: currentRadioAvailabilityStatus.isAvailable
                               ? IconTheme.of(context).color!
-                              : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withOpacity(0.85),
+                              : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.85),
                           visualDensity: VisualDensity.standard,
                           onPressed: () {
                             toggleRadio();
@@ -1217,7 +1230,7 @@ class NextUpSectionHeader extends StatelessWidget {
     final queueService = GetIt.instance<QueueService>();
 
     return Container(
-      // color: Colors.black.withOpacity(0.5),
+      // color: Colors.black.withValues(alpha: 0.5),
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1286,7 +1299,7 @@ class PreviousTracksSectionHeader extends SliverPersistentHeaderDelegate {
             const SizedBox(width: 4.0),
             Consumer(
               builder: (context, ref, child) {
-                final isExpanded = ref.watch(finampSettingsProvider.previousTracksExpaned);
+                final isExpanded = ref.watch(finampSettingsProvider.previousTracksExpanded);
                 return Icon(
                   isExpanded ? TablerIcons.chevron_up : TablerIcons.chevron_down,
                   size: 28.0,

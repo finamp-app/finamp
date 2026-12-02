@@ -58,7 +58,186 @@
   </screenshots>
   <launchable type="desktop-id">com.unicornsonlsd.finamp.desktop</launchable>
   <releases>
-    <release version="0.9.23-beta" date="2026-03-18">
+    <release version="1.1.0" type="development" date="2026-11-22">
+      <url
+        type="details"
+      >https://github.com/jmshrv/finamp/releases/tag/1.1.0</url>
+      <description>
+        <p>
+          New Features
+        </p>
+        <ul>
+          <li>Improved Carplay home screen and player</li>
+          <li>Finamp can now live in your system tray on desktop</li>
+          <li>You can now define custom HTTP headers during the login flow</li>
+          <li>The AirPlay button is now shown on macOS too</li>
+          <li>Finamp can now auto-discover Jellyfin-enabled Navidrome servers, and helps you connect to them</li>
+          <li>And more</li>
+        </ul>
+        <p>
+          Bug Fixes
+        </p>
+        <ul>
+          <li>Automatic network switching now works again, and so do the related automatic offline modes (e.g. "Disconnected")</li>
+          <li>Fixed the media notification not working on Android 17</li>
+          <li>And more</li>
+        </ul>
+        <p>
+          <em>Thank you for using Finamp!</em>
+        </p>
+      </description>
+    </release>
+    <release version="1.0.3" date="2026-11-06">
+      <description>
+        <p>This is a hotfix for version 1.0.1.</p>
+        <p>
+          Here's what's new:
+        </p>
+        <ul>
+          <li>Fix startup error "Could not initialize IsarCore" when downloading from F-Droid.</li>
+        </ul>
+        <p>
+          <em>Thank you for using Finamp!</em>
+        </p>
+      </description>
+    </release>
+    <release version="1.0.2" date="2026-10-18">
+      <url
+        type="details"
+      >https://github.com/jmshrv/finamp/releases/1.0.2</url>
+      <description>
+        <p>This is a hotfix for version 1.0.1.</p>
+        <p>
+          Here's what's new:
+        </p>
+        <ul>
+          <li>Fix contrast issues on quick settings banner when a custom accent color is configured</li>
+          <li>Fix startup error when upgrading from inconsistent legacy downloads (mobile only)</li>
+        </ul>
+        <p>
+          <em>Thank you for using Finamp!</em>
+        </p>
+      </description>
+    </release>
+    <release version="1.0.1" date="2026-10-11">
+      <url
+        type="details"
+      >https://github.com/jmshrv/finamp/releases/1.0.1</url>
+      <description>
+        <p>Finamp's redesign is now finally stable and has been released to F-Droid!</p>
+        <p>
+          Here's what's new:
+        </p>
+        <ul>
+          <li>Customizable Home Tab</li>
+          <li>Many redesigned screens and menus</li>
+          <li>Lyrics support</li>
+          <li>Volume normalization</li>
+          <li>Adaptive theme</li>
+          <li>Auto-restore queue</li>
+          <li>New playback options</li>
+          <li>Vastly improved download system</li>
+          <li>Automatic offline mode</li>
+          <li>Android Auto and CarPlay (<em>only if installed via Play Store or enabled in Android Auto Developer Settings!</em>)</li>
+          <li>Support for custom certs and mTLS</li>
+          <li>Desktop and Tablet Support</li>
+          <li>Tons of bug fixes</li>
+          <li>Jellyfin 12.0 compatibility</li>
+          <li>and much, much more!</li>
+        </ul>
+        <p>
+          <em>Thank you for using Finamp!</em>
+        </p>
+      </description>
+    </release>
+    <release version="1.0.1~beta1" type="development" date="2026-09-02">
+      <url
+        type="details"
+      >https://github.com/jmshrv/finamp/releases/tag/1.0.1-beta</url>
+      <description>
+        <p>This release was updated to 1.0.1-beta early on due to some issues with 1.0.0-beta. 1.0.0-beta was never published on Flathub.</p>
+        <p>
+          New Features
+        </p>
+        <ul>
+          <li>Quick Settings</li>
+          <li>Choose between list and grid mode for each tab</li>
+        </ul>
+        <p>
+          Bug Fixes
+        </p>
+        <ul>
+          <li>Fixed slow load times on Jellyfin 12 when browsing tracks and playlists</li>
+          <li>Fixed filters applying to albums and playlists instead of only to tabs</li>
+          <li>Fixed adding long queues or playlists to another playlist</li>
+          <li>Reduced repetition when using "random..." quick actions</li>
+        </ul>
+        <p>
+          <em>Thank you for using Finamp!</em>
+        </p>
+      </description>
+    </release>
+    <release version="0.9.25~beta1" type="development" date="2026-08-01">
+      <url
+        type="details"
+      >https://github.com/jmshrv/finamp/releases/tag/0.9.25-beta</url>
+      <description>
+        <p>
+          New Features
+        </p>
+        <ul>
+          <li>Full Jellyfin 12.0 compatibility</li>
+          <li>Customize extra info on player screen</li>
+          <li>Better Quick Actions</li>
+          <li>mTLS support</li>
+          <li>Improved artist screen sections</li>
+        </ul>
+        <p>
+          Bug Fixes
+        </p>
+        <ul>
+          <li>Fixed genres tab being empty (on Jellyfin 10.11) or excluding favotes (on Jellyfin 10.10 and 12.0)</li>
+          <li>Several bug fixes for CarPlay</li>
+          <li>Improve text clipping issues</li>
+          <li>Use fixed-width numbers when showing progressing durations</li>
+          <li>Removed some unsupported home screen section presets</li>
+        </ul>
+        <p>
+          <em>Thank you for using Finamp!</em>
+        </p>
+      </description>
+    </release>
+    <release version="0.9.24~beta1" type="development" date="2026-06-15">
+      <url
+        type="details"
+      >https://github.com/jmshrv/finamp/releases/tag/0.9.24-beta</url>
+      <description>
+        <p>
+          New Features
+        </p>
+        <ul>
+          <li>New customizable "Home" tab for quick access to your music</li>
+          <li>CarPlay support (iOS only)</li>
+          <li>Siri voice commands</li>
+          <li>AMOLED theme</li>
+          <li>Officially mark linux mobile devices to be supported</li>
+        </ul>
+        <p>
+          Bug Fixes
+        </p>
+        <ul>
+          <li>Fixed skipping tracks and play/pause on Pixel Buds and others</li>
+          <li>Fixed broken playback on some devices</li>
+          <li>Properly discover server addresses using custom paths (e.g. `/jellyfin`)</li>
+          <li>Fixed scroll-to-letter for album artist</li>
+          <li>Fixed startup failures on older Android devices</li>
+        </ul>
+        <p>
+          <em>Thank you for using Finamp!</em>
+        </p>
+      </description>
+    </release>
+    <release version="0.9.23~beta1" type="development" date="2026-03-18">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.23-beta</url>
@@ -86,7 +265,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.22-beta" date="2025-12-22">
+    <release version="0.9.22~beta1" type="development" date="2025-12-22">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.22-beta</url>
@@ -114,7 +293,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.21-beta" date="2025-12-15">
+    <release version="0.9.21~beta1" type="development" date="2025-12-15">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.21-beta</url>
@@ -150,7 +329,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.20-beta" date="2025-10-18">
+    <release version="0.9.20~beta1" type="development" date="2025-10-18">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.20-beta</url>
@@ -178,7 +357,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.19-beta" date="2025-07-28">
+    <release version="0.9.19~beta1" type="development" date="2025-07-28">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.19-beta</url>
@@ -209,7 +388,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.18-beta" date="2025-06-14">
+    <release version="0.9.18~beta1" type="development" date="2025-06-14">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.18-beta</url>
@@ -240,7 +419,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.16-beta" date="2025-04-17">
+    <release version="0.9.16~beta1" type="development" date="2025-04-17">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.16-beta</url>
@@ -274,7 +453,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.15-beta" date="2025-03-29">
+    <release version="0.9.15~beta1" type="development" date="2025-03-29">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.15-beta</url>
@@ -305,7 +484,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.14-beta" date="2025-02-27">
+    <release version="0.9.14~beta1" type="development" date="2025-02-27">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.14-beta</url>
@@ -332,7 +511,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.13-beta" date="2025-01-08">
+    <release version="0.9.13~beta1" type="development" date="2025-01-08">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.13-beta</url>
@@ -361,7 +540,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.12-beta" date="2024-11-12">
+    <release version="0.9.12~beta1" type="development" date="2024-11-12">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.12-beta</url>
@@ -389,7 +568,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.11-beta" date="2024-09-17">
+    <release version="0.9.11~beta1" type="development" date="2024-09-17">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.11-beta</url>
@@ -407,7 +586,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.10-beta" date="2024-09-15">
+    <release version="0.9.10~beta1" type="development" date="2024-09-15">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.10-beta</url>
@@ -433,7 +612,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.9-beta" date="2024-07-21">
+    <release version="0.9.9~beta1" type="development" date="2024-07-21">
       <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.9-beta</url>
@@ -453,7 +632,7 @@
         </ul>
       </description>
     </release>
-    <release version="0.9.8-beta" date="2024-06-13">
+    <release version="0.9.8~beta1" type="development" date="2024-06-13">
     <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.8-beta</url>
@@ -479,7 +658,7 @@
         </p>
       </description>
     </release>
-    <release version="0.9.7-beta" date="2024-05-23">
+    <release version="0.9.7~beta1" type="development" date="2024-05-23">
     <url
         type="details"
       >https://github.com/jmshrv/finamp/releases/tag/0.9.7-beta</url>

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:finamp/components/LoginScreen/login_server_selection_page.dart';
 import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/screens/view_selector.dart';
+import 'package:finamp/services/client_certificate_installer.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/server_client_discovery_service.dart';
 import 'package:flutter/material.dart';
@@ -54,9 +55,9 @@ class _LoginFlowState extends State<LoginFlow> {
         key: loginNavigatorKey,
         initialRoute: LoginSplashPage.routeName,
         onGenerateRoute: (RouteSettings settings) {
-          Route route;
+          Route<void> route;
 
-          Route createRoute(Widget page) => PageRouteBuilder(
+          Route<void> createRoute(Widget page) => PageRouteBuilder<void>(
             pageBuilder: (context, animation, secondaryAnimation) => page,
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               if (MediaQuery.disableAnimationsOf(context)) {
@@ -90,6 +91,7 @@ class _LoginFlowState extends State<LoginFlow> {
             case LoginServerSelectionPage.routeName:
               route = createRoute(
                 LoginServerSelectionPage(
+                  key: loginServerSelectionKey,
                   serverState: serverState,
                   onServerSelected: (PublicSystemInfoResult server, String baseUrl) {
                     serverState.selectedServer = server;
@@ -200,6 +202,7 @@ class ServerState {
   Timer? connectionTestDebounceTimer;
   String? baseUrlToTest;
   JellyfinServerClientDiscovery clientDiscoveryHandler;
+  bool clientCertificateRequired = false;
   VoidCallback? updateCallback;
 
   ServerState({
@@ -228,7 +231,7 @@ class ServerState {
     });
   }
 
-  Future<void> testServerConnection(String baseUrl) async {
+  Future<void> testServerConnection(String baseUrl, {bool isNavidromeRetry = false}) async {
     if (baseUrl.isNotEmpty) {
       bool unspecifiedProtocol = false;
       bool unspecifiedPort = false;
@@ -254,13 +257,26 @@ class ServerState {
         baseUrlToTest = baseUrlToTest.substring(0, baseUrlToTest.length - 1);
       }
 
+      if (isNavidromeRetry) {
+        baseUrlToTest = "$baseUrlToTest/jellyfin";
+      }
+
       jellyfinApiHelper.baseUrlTemp = Uri.parse(baseUrlToTest);
 
       PublicSystemInfoResult? publicServerInfo;
       try {
-        publicServerInfo = await jellyfinApiHelper.loadServerPublicInfo();
+        // Give the server url extra time on the primary check if we don't need to waste time on the variants.
+        publicServerInfo = await jellyfinApiHelper.loadServerPublicInfo(
+          timeout: Duration(seconds: 6 + (unspecifiedPort ? 4 : 0) + (unspecifiedProtocol ? 4 : 0)),
+        );
       } catch (error) {
-        serverStateLogger.severe("Error loading server info: $error");
+        if (await ClientCertificateInstaller.isCertificateRequiredError(error, Uri.parse(baseUrlToTest))) {
+          clientCertificateRequired = true;
+          // Found server requiring mTLS certificate, no need to try other protocols/ports.
+          return;
+        } else {
+          serverStateLogger.severe("Couldn't reach server at $baseUrlToTest (HTTPS): $error");
+        }
       }
       if (this.baseUrlToTest != baseUrl) {
         throw Exception("Server URL changed while testing");
@@ -272,9 +288,9 @@ class ServerState {
         baseUrlToTest = url.toString(); // update the local url
         jellyfinApiHelper.baseUrlTemp = url;
         try {
-          publicServerInfo = await jellyfinApiHelper.loadServerPublicInfo();
+          publicServerInfo = await jellyfinApiHelper.loadServerPublicInfo(timeout: const Duration(seconds: 4));
         } catch (error) {
-          serverStateLogger.severe("Error loading server info: $error");
+          serverStateLogger.severe("Couldn't reach server at $baseUrlToTest (HTTP): $error");
         }
       }
       if (this.baseUrlToTest != baseUrl) {
@@ -283,13 +299,13 @@ class ServerState {
 
       if (publicServerInfo == null && unspecifiedPort) {
         // try default port 8096
-        Uri url = Uri.parse(baseUrlToTest).replace(port: 8096);
+        Uri url = Uri.parse(baseUrlToTest).replace(port: isNavidromeRetry ? 4533 : 8096);
         baseUrlToTest = url.toString(); // update the local url
         jellyfinApiHelper.baseUrlTemp = url;
         try {
-          publicServerInfo = await jellyfinApiHelper.loadServerPublicInfo();
+          publicServerInfo = await jellyfinApiHelper.loadServerPublicInfo(timeout: const Duration(seconds: 4));
         } catch (error) {
-          serverStateLogger.severe("Error loading server info: $error");
+          serverStateLogger.severe("Couldn't reach server at $baseUrlToTest (default port): $error");
         }
       }
       if (this.baseUrlToTest != baseUrl) {
@@ -299,6 +315,8 @@ class ServerState {
       if (publicServerInfo != null) {
         manualServer = publicServerInfo;
         this.baseUrl = baseUrlToTest;
+      } else if (!isNavidromeRetry) {
+        return testServerConnection(baseUrl, isNavidromeRetry: true);
       }
     }
   }
