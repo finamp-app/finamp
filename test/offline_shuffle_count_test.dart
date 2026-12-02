@@ -28,6 +28,7 @@ class FixtureDownloads extends Fake implements DownloadsService {
     bool nullableViewFilters = true,
     bool onlyFavorites = false,
     BaseItemId? genreFilter,
+    bool? playable,
   }) async => [
     for (var i = 0; i < trackCount; i++)
       DownloadStub.fromItem(
