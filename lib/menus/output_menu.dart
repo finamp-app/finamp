@@ -401,7 +401,12 @@ class _OutputTargetListState extends State<OutputTargetList> {
       switchingToRoute = route.name;
     });
     try {
+      // Route first, then bring playback back, so it doesn't briefly come
+      // out of the previous output.
       await audioHandler.setOutputToRoute(route);
+      if (_remoteSessionService.isRemote) {
+        await _disconnect();
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -424,19 +429,22 @@ class _OutputTargetListState extends State<OutputTargetList> {
         ]),
       );
     }
-    // Local output routes and remote control are mutually exclusive:
-    // while a remote session is connected, the synthetic "this device"
-    // tile is the single local option (tapping it migrates playback
-    // back). It also stands in when there are no native routes
+    // The native outputs (Android: device speaker, connected Bluetooth
+    // devices, ...) are listed also while a remote session is connected, so
+    // headphones connected meanwhile show up and can be picked directly;
+    // picking one migrates playback back to this device on that output.
+    // None of them is selected then, since playback is on the remote. The
+    // synthetic "this device" tile stands in when there are no native routes
     // (non-Android).
-    final showRoutes = !_remoteSessionService.isRemote && routes.isNotEmpty;
+    final isRemote = _remoteSessionService.isRemote;
+    final showRoutes = routes.isNotEmpty;
     final targets = <Widget>[
       if (!showRoutes) _thisDeviceTile(context),
       if (showRoutes)
         ...routes.map(
           (route) => OutputSelectorTile(
             routeInfo: route,
-            isSelected: route.isSelected,
+            isSelected: !isRemote && route.isSelected,
             isLoading: switchingToRoute == route.name,
             onSelect: () => _selectRoute(route),
           ),
@@ -457,7 +465,7 @@ class _OutputTargetListState extends State<OutputTargetList> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
-      if (Platform.isAndroid && !_remoteSessionService.isRemote) openOsOutputOptionsButton(context),
+      if (Platform.isAndroid && !isRemote) openOsOutputOptionsButton(context),
     ];
     return SliverList(delegate: SliverChildListDelegate.fixed(targets));
   }
@@ -667,12 +675,14 @@ class _OutputTargetListState extends State<OutputTargetList> {
     Widget? trailing;
     if (isConnected) {
       // Sized like the speaker icon it replaces, so it lines up with the
-      // other tiles' icons.
+      // other tiles' icons. Without shrinkWrap, Material pads the button to
+      // a 48 px tap target, which pushed the icon 6 px left of the others.
       trailing = IconButton(
         icon: const Icon(TablerIcons.player_stop_filled),
-        iconSize: 30.0,
+        iconSize: 36.0,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints.tightFor(width: 36.0, height: 36.0),
+        style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         color: Theme.of(context).colorScheme.error,
         tooltip: AppLocalizations.of(context)!.playOnStopAndDisconnect,
         onPressed: _stoppingRemote ? null : _stopAndDisconnect,
@@ -813,6 +823,12 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
   double currentValue = 0;
   Timer? debounce;
 
+  /// While the user drags, the slider follows the finger only. Volume reports
+  /// arriving meanwhile (a remote session reports about once a second) still
+  /// carry an older level, since the latest one is debounced, and adopting
+  /// them would make the slider jump back under the finger.
+  bool _dragging = false;
+
   @override
   void initState() {
     super.initState();
@@ -822,15 +838,31 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
   @override
   void didUpdateWidget(VolumeSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.forceLoading) {
+    if (widget.forceLoading && !_dragging) {
       currentValue = widget.initialValue;
     }
   }
 
   @override
+  void dispose() {
+    debounce?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    var themeColor = Theme.of(context).colorScheme.primary;
-    double sliderHeight = 56.0;
+    final colorScheme = Theme.of(context).colorScheme;
+    final themeColor = colorScheme.primary;
+    const double sliderHeight = 56.0;
+    final labelStyle = Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600);
+    final label = "${(currentValue * 100).round()}%";
+    // The label is drawn twice, each copy clipped to one side of the fill
+    // edge, so it stays readable on the (light) fill and on the track alike.
+    Widget buildLabel(Color color) => IgnorePointer(
+      child: Center(
+        child: Text(label, style: labelStyle?.copyWith(color: color)),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(left: 12.0, right: 12.0, top: 4.0, bottom: 4.0),
       child: Opacity(
@@ -854,12 +886,7 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
                     padding: EdgeInsets.zero,
 
                     trackShape: RoundedRectangleTrackShape(),
-                    thumbShape: VerticalSliderThumbShape(
-                      thumbWidth: 2.0,
-                      thumbHeight: 24.0,
-                      borderRadius: 8.0,
-                      offsetLeft: -9.0,
-                    ),
+                    thumbShape: VerticalSliderThumbShape(thumbWidth: 2.0, thumbHeight: 24.0, borderRadius: 8.0),
                     thumbColor: Colors.white,
                     activeTrackColor: themeColor,
                     inactiveTrackColor: themeColor.withValues(alpha: 0.3),
@@ -869,6 +896,7 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
                     value: currentValue,
                     // A null callback disables the slider; used while AirPlay is
                     // active so the per-app volume stays pinned at 100%.
+                    onChangeStart: !widget.enabled ? null : (_) => _dragging = true,
                     onChanged: !widget.enabled
                         ? null
                         : (value) {
@@ -881,6 +909,10 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
                             });
                           },
                     onChangeEnd: (value) async {
+                      _dragging = false;
+                      // The final level is sent right away; a pending
+                      // debounced send would only repeat (or precede) it.
+                      debounce?.cancel();
                       unawaited(widget.onChange(value));
                       if (widget.feedback) {
                         FeedbackHelper.feedback(FeedbackType.selection);
@@ -894,19 +926,9 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
                   ),
                 ),
               ),
-              Positioned(
-                top: 0,
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: Text(
-                    "${(currentValue * 100).floor()}%",
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600, color: Colors.white),
-                  ),
-                ),
+              Positioned.fill(child: buildLabel(colorScheme.onSurface)),
+              Positioned.fill(
+                child: ClipRect(clipper: _FractionClipper(currentValue), child: buildLabel(colorScheme.onPrimary)),
               ),
             ],
           ),
@@ -916,7 +938,28 @@ class _VolumeSliderState extends ConsumerState<VolumeSlider> {
   }
 }
 
+/// Clips to the leading [fraction] of the child's width.
+class _FractionClipper extends CustomClipper<Rect> {
+  _FractionClipper(this.fraction);
+
+  final double fraction;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, 0, size.width * fraction.clamp(0.0, 1.0), size.height);
+
+  @override
+  bool shouldReclip(_FractionClipper oldClipper) => oldClipper.fraction != fraction;
+}
+
+/// Full-size track whose fill ends exactly at the slider value, so the fill
+/// edge sits under the finger and 50% is the middle of the bar.
 class RoundedRectangleTrackShape extends RoundedRectSliderTrackShape {
+  /// Not "rounded" as far as [Slider] is concerned: a rounded track makes it
+  /// keep the thumb half a track height away from both ends, which shifted
+  /// the thumb off its value (and touch position) by up to 28 px.
+  @override
+  bool get isRounded => false;
+
   @override
   Rect getPreferredRect({
     required RenderBox parentBox,
@@ -956,43 +999,40 @@ class RoundedRectangleTrackShape extends RoundedRectSliderTrackShape {
       isDiscrete: isDiscrete,
     );
 
-    // Active track
-    final activeRect = Rect.fromLTRB(
-      trackRect.left,
-      trackRect.top,
-      thumbCenter.dx + sliderTheme.thumbShape!.getPreferredSize(isEnabled, isDiscrete).width,
-      trackRect.bottom,
-    );
+    final activeRect = Rect.fromLTRB(trackRect.left, trackRect.top, thumbCenter.dx, trackRect.bottom);
 
     final Paint activePaint = Paint()..color = sliderTheme.activeTrackColor!;
     final Paint inactivePaint = Paint()..color = sliderTheme.inactiveTrackColor!;
 
-    final radius = Radius.circular(12.0);
+    const radius = Radius.circular(12.0);
 
     canvas.drawRRect(RRect.fromRectAndRadius(trackRect, radius), inactivePaint);
 
-    final activeRRect = RRect.fromRectAndRadius(activeRect, radius);
-
-    canvas.drawRRect(activeRRect, activePaint);
+    if (activeRect.width > 0) {
+      canvas.drawRRect(RRect.fromRectAndRadius(activeRect, radius), activePaint);
+    }
   }
 }
 
+/// A short vertical bar drawn just inside the end of the fill. Near the ends
+/// of the track it's kept [inset] away from the edge, so it stays visible
+/// (and shows where to grab) at 0% and 100%.
 class VerticalSliderThumbShape extends SliderComponentShape {
   final double thumbWidth;
   final double thumbHeight;
   final double borderRadius;
-  final double offsetLeft;
+  final double inset;
 
   VerticalSliderThumbShape({
     this.thumbWidth = 4.0,
     this.thumbHeight = 40.0,
     this.borderRadius = 8.0,
-    this.offsetLeft = 0.0,
+    this.inset = 10.0,
   });
 
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) {
-    return Size(thumbWidth - offsetLeft * 3, thumbHeight);
+    return Size(thumbWidth, thumbHeight);
   }
 
   @override
@@ -1014,14 +1054,12 @@ class VerticalSliderThumbShape extends SliderComponentShape {
       ..color = sliderTheme.thumbColor!
       ..style = PaintingStyle.fill;
 
-    final Rect thumbRect = Rect.fromCenter(
-      center: center.translate(-offsetLeft * 2, 0),
-      width: getPreferredSize(true, true).width + offsetLeft * 3,
-      height: getPreferredSize(true, true).height,
-    );
+    final double minX = inset;
+    final double maxX = parentBox.size.width - inset;
+    final double x = maxX > minX ? (center.dx - inset).clamp(minX, maxX) : center.dx;
 
-    final RRect thumbRRect = RRect.fromRectAndRadius(thumbRect, Radius.circular(borderRadius));
+    final Rect thumbRect = Rect.fromCenter(center: Offset(x, center.dy), width: thumbWidth, height: thumbHeight);
 
-    context.canvas.drawRRect(thumbRRect, paint);
+    context.canvas.drawRRect(RRect.fromRectAndRadius(thumbRect, Radius.circular(borderRadius)), paint);
   }
 }
