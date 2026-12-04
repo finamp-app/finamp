@@ -2020,6 +2020,20 @@
         },
         "description": "Tooltip for album artwork on track and album tiles as well as the album screen"
     },
+    "itemCollectionCardSemanticsLabel": "{itemName}, {itemSubtitle}",
+    "@itemCollectionCardSemanticsLabel": {
+        "placeholders": {
+            "itemName": {
+                "type": "String",
+                "example": "Abbey Road"
+            },
+            "itemSubtitle": {
+                "type": "String",
+                "example": "The Beatles"
+            }
+        },
+        "description": "Screen reader label for a music item card that combines the item name with its subtitle, such as an album and its artist"
+    },
     "playerAlbumArtworkTooltip": "Artwork for {title}. Tap to toggle playback. Swipe left or right to switch tracks.",
     "@playerAlbumArtworkTooltip": {
         "placeholders": {

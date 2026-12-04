@@ -9,6 +9,7 @@
 library;
 
 import 'package:collection/collection.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
@@ -2149,6 +2150,8 @@ class BaseItemDto with RunTimeTickDuration {
   /// The first primary blurhash of this item.
   String? get blurHash => imageBlurHashes?.primary?.values.first;
 
+  static final _nonAlphanumericRuns = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
   /// The name of the track to use when sorting. This getter strips words that
   /// are removed by Jellyfin (the, a, an).
   String? get nameForSorting {
@@ -2164,10 +2167,11 @@ class BaseItemDto with RunTimeTickDuration {
     }
 
     if (type == "Audio") {
-      // The sortName has track numbers and whatnot, so we need to use the regular name
-      // This means the server sort we need to match in the tracks tab for jump to letter to work
-      // is a naive sort which does not strip diacritics or force lower case.
-      return name!;
+      // The sortName has track numbers and whatnot, so we need to use the regular name.
+      // Jellyfin 12 sorts tracks by its CleanName: diacritics removed, lower case,
+      // and every run of characters other than letters and digits replaced by one space.
+      // Older servers order titles starting with punctuation differently.
+      return removeDiacritics(name!).toLowerCase().replaceAll(_nonAlphanumericRuns, ' ').trim();
     }
 
     // https://github.com/jellyfin/jellyfin/blob/054f42332d8e0c45fb899eeaef982aa0fd549397/MediaBrowser.Model/Configuration/ServerConfiguration.cs#L129

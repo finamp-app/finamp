@@ -105,8 +105,7 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
     if (letter.isEmpty) return;
 
     letterToSearch = letter;
-    var codePointToScrollTo = (widget.contentType == ContentType.tracks ? letter.toUpperCase() : letter.toLowerCase())
-        .codeUnitAt(0);
+    var codePointToScrollTo = letter.toLowerCase().codeUnitAt(0);
 
     if (letter == '#') {
       codePointToScrollTo = 0;
@@ -136,13 +135,12 @@ class _MusicScreenTabViewState extends ConsumerState<MusicScreenTabView>
               break;
           }
         case FinampPlayable playable:
-          sortName = playable.source.name.getLocalized(context.l10n);
+          sortName = removeDiacritics(playable.source.name.getLocalized(context.l10n)).toLowerCase();
         case LatestQueues():
         case UnavailableHomeSectionPlayable():
           // TODO: Handle this case.
           throw UnsupportedError("This shouldn't happen.");
       }
-      sortName = removeDiacritics(sortName).toLowerCase();
       if (sortName.isEmpty) continue; // assume empty names are at the start
       int itemCodePoint = sortName.codeUnitAt(0);
       final comparisonResult = itemCodePoint - codePointToScrollTo;

@@ -31,76 +31,89 @@ class ItemCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final showText = forHomeScreen || ref.watch(finampSettingsProvider.showTextOnGridView);
     final hasImage = !(item.blurHash == null && item.imageId == null);
-    return Container(
-      constraints: BoxConstraints(maxWidth: calculateItemCollectionCardWidth(ref, forHomeScreen: forHomeScreen).$1),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(borderRadius: AlbumImage.defaultBorderRadius),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AspectRatio(
-            aspectRatio: 1, // Square aspect ratio for album art
-            child: ClipRRect(
-              borderRadius: AlbumImage.defaultBorderRadius,
-              child: Stack(
-                children: [
-                  if (!hasImage && !showText)
-                    // handle tiles with no image when text is disabled by showing a fallback text instead of the image
-                    Container(
-                      padding: const EdgeInsets.all(4.0),
-                      color: Theme.brightnessOf(context) == Brightness.dark
-                          ? ColorScheme.of(context).primary.withValues(alpha: 0.08)
-                          : Color.alphaBlend(
-                              ColorScheme.of(context).primary.withValues(alpha: 0.1),
-                              Colors.white,
-                            ).withValues(alpha: 1.0),
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: _ItemCollectionCardText(item: item, onImage: true),
-                      ),
-                    )
-                  else
-                    AlbumImage(
-                      item: item,
-                      sizePreset: ref.watch(
-                        forHomeScreen
-                            ? finampSettingsProvider.homeScreenImageSize
-                            : finampSettingsProvider.gridImageSize,
-                      ),
-                    ),
-                  Positioned.fill(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(onTap: onTap),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (showText) ...[
-            const SizedBox(height: _itemCollectionCardTextSpacing, width: 1),
-            _ItemCollectionCardText(item: item, onImage: false),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ItemCollectionCardText extends ConsumerWidget {
-  const _ItemCollectionCardText({required this.item, required this.onImage});
-
-  final BaseItemDto item;
-  final bool onImage;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+    final itemName = item.name ?? context.l10n.unknownName;
     final subtitle = generateSubtitle(
       context: context,
       item: item,
       artistType: ref.watch(finampSettingsProvider.defaultArtistType),
     );
+    final semanticsLabel = subtitle == null
+        ? itemName
+        : context.l10n.itemCollectionCardSemanticsLabel(itemName, subtitle);
+
+    return Semantics(
+      button: onTap != null,
+      label: semanticsLabel,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Container(
+        constraints: BoxConstraints(maxWidth: calculateItemCollectionCardWidth(ref, forHomeScreen: forHomeScreen).$1),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(borderRadius: AlbumImage.defaultBorderRadius),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 1, // Square aspect ratio for album art
+              child: ClipRRect(
+                borderRadius: AlbumImage.defaultBorderRadius,
+                child: Stack(
+                  children: [
+                    if (!hasImage && !showText)
+                      // handle tiles with no image when text is disabled by showing a fallback text instead of the image
+                      Container(
+                        padding: const EdgeInsets.all(4.0),
+                        color: Theme.brightnessOf(context) == Brightness.dark
+                            ? ColorScheme.of(context).primary.withValues(alpha: 0.08)
+                            : Color.alphaBlend(
+                                ColorScheme.of(context).primary.withValues(alpha: 0.1),
+                                Colors.white,
+                              ).withValues(alpha: 1.0),
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: _ItemCollectionCardText(item: item, onImage: true, subtitle: subtitle),
+                        ),
+                      )
+                    else
+                      AlbumImage(
+                        item: item,
+                        sizePreset: ref.watch(
+                          forHomeScreen
+                              ? finampSettingsProvider.homeScreenImageSize
+                              : finampSettingsProvider.gridImageSize,
+                        ),
+                      ),
+                    Positioned.fill(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(onTap: onTap),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (showText) ...[
+              const SizedBox(height: _itemCollectionCardTextSpacing, width: 1),
+              _ItemCollectionCardText(item: item, onImage: false, subtitle: subtitle),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ItemCollectionCardText extends StatelessWidget {
+  const _ItemCollectionCardText({required this.item, required this.onImage, required this.subtitle});
+
+  final BaseItemDto item;
+  final bool onImage;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = this.subtitle;
 
     return SizedBox(
       height: calculateTextHeight(

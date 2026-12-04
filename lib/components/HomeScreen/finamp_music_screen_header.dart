@@ -153,46 +153,56 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 5.0, right: 3.0, top: 5.0, bottom: 3.0),
-                      child: GestureDetector(
+                      child: Semantics(
+                        label: context.l10n.globalMenu,
+                        button: true,
+                        enabled: true,
                         onTap: openMenu,
-                        onSecondaryTap: ref.watch(isDownloadingOrSyncingPollingProvider)
-                            ? () {
-                                if (ref.read(isDownloadingOrSyncingPollingProvider)) {
-                                  Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                        excludeSemantics: true,
+                        container: true,
+                        child: GestureDetector(
+                          onTap: openMenu,
+                          onSecondaryTap: ref.watch(isDownloadingOrSyncingPollingProvider)
+                              ? () {
+                                  if (ref.read(isDownloadingOrSyncingPollingProvider)) {
+                                    Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                                  }
                                 }
-                              }
-                            : null,
-                        onLongPress: ref.watch(isDownloadingOrSyncingPollingProvider)
-                            ? () {
-                                if (ref.read(isDownloadingOrSyncingPollingProvider)) {
-                                  Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                              : null,
+                          onLongPress: ref.watch(isDownloadingOrSyncingPollingProvider)
+                              ? () {
+                                  if (ref.read(isDownloadingOrSyncingPollingProvider)) {
+                                    Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                                  }
                                 }
-                              }
-                            : null,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            FinampIcon(
-                              35,
-                              35,
-                              overrideColor: ref.watch(finampSettingsProvider.isOffline)
-                                  ? TextTheme.of(context).bodyMedium?.color?.withValues(alpha: 0.6)
-                                  : null,
-                            ),
-                            Positioned(bottom: -4, right: -2, child: Icon(statusIcon, size: 16)),
-                            if (ref.watch(isDownloadingOrSyncingPollingProvider))
-                              Positioned(
-                                bottom: statusIcon != null ? -6 : 1,
-                                right: statusIcon != null ? -4 : 3,
-                                child: SizedBox.square(
-                                  dimension: statusIcon != null ? 20.0 : 10.0,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 1,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onSurface),
+                              : null,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              FinampIcon(
+                                35,
+                                35,
+                                overrideColor: ref.watch(finampSettingsProvider.isOffline)
+                                    ? TextTheme.of(context).bodyMedium?.color?.withValues(alpha: 0.6)
+                                    : null,
+                              ),
+                              Positioned(bottom: -4, right: -2, child: Icon(statusIcon, size: 16)),
+                              if (ref.watch(isDownloadingOrSyncingPollingProvider))
+                                Positioned(
+                                  bottom: statusIcon != null ? -6 : 1,
+                                  right: statusIcon != null ? -4 : 3,
+                                  child: SizedBox.square(
+                                    dimension: statusIcon != null ? 20.0 : 10.0,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 1,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Theme.of(context).colorScheme.onSurface,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -346,8 +356,11 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                           style: TextStyle(color: ColorScheme.of(context).onPrimaryContainer),
                         ),
                       ),
-                      IconButton(
-                        icon: Icon(TablerIcons.x, size: 22.0, color: ColorScheme.of(context).onPrimaryContainer),
+                      IconButtonWithSemantics(
+                        label: context.l10n.close,
+                        icon: TablerIcons.x,
+                        iconSize: 22.0,
+                        color: ColorScheme.of(context).onPrimaryContainer,
                         onPressed: () {
                           FinampSetters.setShowQuickActionsBanner(false);
                         },
