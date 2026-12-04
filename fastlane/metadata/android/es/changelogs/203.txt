@@ -1,9 +1,9 @@
-This is a hotfix for version 1.0.1.
+Éste es una parche para la versión 1.0.1.
 
-Here's what's new:
+Aquí está lo nuevo:
 
 <ul>
-<li>Fix startup error "Could not initialize IsarCore" when downloading from F-Droid.</li>
+<li>Arreglar el error al inicio "Could not initialize IsarCore" al descargar de F-Droid.</li>
 </ul>
 
 ¡Gracias por usar Finamp!
