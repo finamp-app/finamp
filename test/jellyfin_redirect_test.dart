@@ -7,12 +7,17 @@ import 'package:http/testing.dart' as http_testing;
 void main() {
   group('Jellyfin API redirects', () {
     for (final statusCode in [307, 308]) {
-      test('follows a relative $statusCode POST redirect without changing the request', () async {
+      test('follows a $statusCode POST redirect without changing the request', () async {
+        final isRelativeRedirect = statusCode == 307;
+        final location = isRelativeRedirect ? '/redirected' : 'http://198.51.100.10:8096/redirected';
+        final expectedTarget = isRelativeRedirect
+            ? Uri.parse('http://gateway.test/redirected')
+            : Uri.parse('http://198.51.100.10:8096/redirected');
         final requests = <http.Request>[];
         final mockClient = http_testing.MockClient((request) async {
           requests.add(request);
           if (requests.length == 1) {
-            return http.Response('', statusCode, headers: {'location': '/redirected'});
+            return http.Response('', statusCode, headers: {'location': location});
           }
           return http.Response('{}', 200, headers: {'content-type': 'application/json'});
         });
@@ -22,7 +27,7 @@ void main() {
         expect(response.statusCode, 200);
         expect(requests, hasLength(2));
         expect(requests[1].method, 'POST');
-        expect(requests[1].url, Uri.parse('http://gateway.test/redirected'));
+        expect(requests[1].url, expectedTarget);
         expect(requests[1].body, 'request-body');
         expect(requests[1].headers['authorization'], 'MediaBrowser Token="test-token"');
       });
@@ -57,7 +62,11 @@ void main() {
 }
 
 Future<chopper.Response<dynamic>> sendPost(http.Client mockClient) {
-  final client = chopper.ChopperClient(client: mockClient, authenticator: FullRedirector());
+  final client = chopper.ChopperClient(
+    client: mockClient,
+    interceptors: [RedirectInterceptor()],
+    authenticator: FullRedirector(),
+  );
 
   return client.send<dynamic, dynamic>(
     chopper.Request(
