@@ -302,10 +302,14 @@ class QueueService {
           final packageInfo = await PackageInfo.fromPlatform();
           artUri = Uri(scheme: "content", host: packageInfo.packageName, path: artUri.path);
         }
-        if (Platform.isLinux) {
-          artUri = await resolveMediaItemArtUri(artUri);
+        final resolveLinuxArtwork = Platform.isLinux;
+        if (resolveLinuxArtwork) {
+          artUri = await resolveLinuxMediaItemArtUri(artUri);
         }
         if (!force && _audioHandler.mediaItem.valueOrNull?.id != currentMediaItem?.id) return;
+        if (resolveLinuxArtwork) {
+          cleanupLinuxMediaItemArtCache(artUri);
+        }
         currentMediaItem = currentMediaItem?.copyWith(artUri: artUri);
         _audioHandler.mediaItem.add(currentMediaItem);
       }

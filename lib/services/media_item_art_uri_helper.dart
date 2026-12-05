@@ -8,66 +8,68 @@ final _mediaItemArtUriHelperLogger = Logger("MediaItemArtUriHelper");
 
 /// Flatpak gives Finamp a private /tmp, while the XDG cache directory is
 /// bind-mounted at the same path inside the sandbox and on the host. Keep the
-/// copied file names unique so MPRIS clients do not reuse artwork cached by URI,
-/// and clean older copies after each track change.
+/// copied file names unique so MPRIS clients do not reuse artwork cached by URI.
 const _coverArtDirectoryName = "mpris-cover-art";
 
-Future<void> _artUriResolutionLock = Future.value();
+Directory? _coverArtDirectory;
+Future<dynamic> _artUriResolutionLock = Future.value();
 
-Future<Uri> resolveMediaItemArtUri(Uri artUri) async {
-  if (!Platform.isLinux) {
-    return artUri;
-  }
-
-  final resolution = _artUriResolutionLock.then((_) => _resolveMediaItemArtUri(artUri));
-  _artUriResolutionLock = resolution.then((_) {});
+Future<Uri> resolveLinuxMediaItemArtUri(Uri artUri) {
+  final resolution = _artUriResolutionLock.then((_) => _resolveLinuxMediaItemArtUri(artUri));
+  _artUriResolutionLock = resolution;
   return resolution;
 }
 
-Future<Uri> _resolveMediaItemArtUri(Uri artUri) async {
+Future<Uri> _resolveLinuxMediaItemArtUri(Uri artUri) async {
   try {
-    return await resolveMediaItemArtUriForPlatform(
-      artUri: artUri,
-      isLinux: Platform.isLinux,
-      temporaryDirectory: await getTemporaryDirectory(),
-      cacheDirectory: await getApplicationCacheDirectory(),
-    );
+    if (artUri.scheme != "file") {
+      return artUri;
+    }
+
+    final cacheDirectory = await getApplicationCacheDirectory();
+    final supportDirectory = await getApplicationSupportDirectory();
+    _coverArtDirectory = Directory(path_helper.join(cacheDirectory.path, _coverArtDirectoryName));
+
+    final sourceFile = File(artUri.path);
+    if (!sourceFile.existsSync()) {
+      return artUri;
+    }
+
+    final sourcePath = path_helper.normalize(sourceFile.absolute.path);
+    final isAlreadyHostVisible =
+        path_helper.isWithin(path_helper.normalize(cacheDirectory.absolute.path), sourcePath) ||
+        path_helper.isWithin(path_helper.normalize(supportDirectory.absolute.path), sourcePath);
+    if (isAlreadyHostVisible) {
+      return artUri;
+    }
+
+    await _coverArtDirectory!.create(recursive: true);
+    final targetFile = File(path_helper.join(_coverArtDirectory!.path, path_helper.basename(sourcePath)));
+    await targetFile.writeAsBytes(await sourceFile.readAsBytes(), flush: true);
+    return Uri.file(targetFile.path);
   } catch (error, stackTrace) {
-    _mediaItemArtUriHelperLogger.warning("Failed to resolve media item art URI", error, stackTrace);
+    _mediaItemArtUriHelperLogger.warning("Failed to resolve Linux media item art URI", error, stackTrace);
     return artUri;
   }
 }
 
-Future<Uri> resolveMediaItemArtUriForPlatform({
-  required Uri artUri,
-  required bool isLinux,
-  required Directory temporaryDirectory,
-  required Directory cacheDirectory,
-}) async {
-  if (!isLinux || artUri.scheme != "file" || !path_helper.isWithin(temporaryDirectory.path, artUri.path)) {
-    return artUri;
+/// Synchronously removes superseded cover copies. This must only be called
+/// after the media item id has been validated, so a stale track update cannot
+/// delete artwork for the current item.
+void cleanupLinuxMediaItemArtCache(Uri currentArtUri) {
+  final coverArtDirectory = _coverArtDirectory;
+  if (coverArtDirectory == null || !coverArtDirectory.existsSync()) {
+    return;
   }
 
-  final sourceFile = File(artUri.path);
-  if (!sourceFile.existsSync()) {
-    return artUri;
-  }
-
-  final targetDirectory = Directory(path_helper.join(cacheDirectory.path, _coverArtDirectoryName));
-  await targetDirectory.create(recursive: true);
-  final targetFile = File(path_helper.join(targetDirectory.path, path_helper.basename(artUri.path)));
-  await targetFile.writeAsBytes(await sourceFile.readAsBytes(), flush: true);
-
-  await for (final entity in targetDirectory.list(followLinks: false)) {
-    if (entity is! File || entity.path == targetFile.path) {
+  for (final entity in coverArtDirectory.listSync(followLinks: false)) {
+    if (entity is! File || entity.path == currentArtUri.path) {
       continue;
     }
     try {
-      await entity.delete();
+      entity.deleteSync();
     } catch (error, stackTrace) {
       _mediaItemArtUriHelperLogger.fine("Failed to delete stale media item artwork", error, stackTrace);
     }
   }
-
-  return Uri.file(targetFile.path);
 }
