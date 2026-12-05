@@ -14,6 +14,8 @@ class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
   }
 
+  // Leave "Visible At Launch" on in MainMenu.xib: the Flutter engine only starts once its view is
+  // about to appear. This hides the window that first time, until Dart calls windowManager.show().
   override public func order(_ place: NSWindow.OrderingMode, relativeTo otherWin: Int) {
     super.order(place, relativeTo: otherWin)
     hiddenWindowAtLaunch()
