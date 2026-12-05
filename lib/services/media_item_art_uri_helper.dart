@@ -6,7 +6,11 @@ import 'package:path_provider/path_provider.dart';
 
 final _mediaItemArtUriHelperLogger = Logger("MediaItemArtUriHelper");
 
-const _coverArtFilePrefix = "mpris-cover";
+/// Flatpak gives Finamp a private /tmp, while the XDG cache directory is
+/// bind-mounted at the same path inside the sandbox and on the host. Keep the
+/// copied file names unique so MPRIS clients do not reuse artwork cached by URI,
+/// and clean older copies after each track change.
+const _coverArtDirectoryName = "mpris-cover-art";
 
 Future<void> _artUriResolutionLock = Future.value();
 
@@ -49,17 +53,13 @@ Future<Uri> resolveMediaItemArtUriForPlatform({
     return artUri;
   }
 
-  await cacheDirectory.create(recursive: true);
-  final targetFile = File(
-    path_helper.join(cacheDirectory.path, "$_coverArtFilePrefix${path_helper.extension(artUri.path)}"),
-  );
+  final targetDirectory = Directory(path_helper.join(cacheDirectory.path, _coverArtDirectoryName));
+  await targetDirectory.create(recursive: true);
+  final targetFile = File(path_helper.join(targetDirectory.path, path_helper.basename(artUri.path)));
   await targetFile.writeAsBytes(await sourceFile.readAsBytes(), flush: true);
 
-  await for (final entity in cacheDirectory.list(followLinks: false)) {
+  await for (final entity in targetDirectory.list(followLinks: false)) {
     if (entity is! File || entity.path == targetFile.path) {
-      continue;
-    }
-    if (!path_helper.basename(entity.path).startsWith(_coverArtFilePrefix)) {
       continue;
     }
     try {

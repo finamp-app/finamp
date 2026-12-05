@@ -39,17 +39,19 @@ void main() {
 
     final result = await resolve(Uri.file(sourceFile.path), isLinux: true);
 
-    final expectedPath = path_helper.join(cacheDirectory.path, 'mpris-cover.jpg');
+    final expectedPath = path_helper.join(cacheDirectory.path, 'mpris-cover-art', 'cover.jpg');
     expect(result.scheme, 'file');
     expect(result.path, expectedPath);
     expect(result.path, isNot(startsWith(temporaryDirectory.path)));
     expect(await File(result.path).readAsBytes(), const [1, 2, 3, 4]);
   });
 
-  test('overwrites the reused Linux artwork cache file and removes stale variants', () async {
-    final staleFile = File(path_helper.join(cacheDirectory.path, 'mpris-cover.png'));
+  test('overwrites reused Linux artwork cache files and removes stale variants', () async {
+    final targetDirectory = Directory(path_helper.join(cacheDirectory.path, 'mpris-cover-art'));
+    await targetDirectory.create(recursive: true);
+    final staleFile = File(path_helper.join(targetDirectory.path, 'stale-cover.png'));
     await staleFile.writeAsBytes(const [9]);
-    final oldTargetFile = File(path_helper.join(cacheDirectory.path, 'mpris-cover.jpg'));
+    final oldTargetFile = File(path_helper.join(targetDirectory.path, 'cover.jpg'));
     await oldTargetFile.writeAsBytes(const [8]);
     final sourceFile = File(path_helper.join(temporaryDirectory.path, 'libCachedImageData', 'cover.jpg'));
     await sourceFile.create(recursive: true);
@@ -80,6 +82,6 @@ void main() {
     final result = await resolve(sourceUri, isLinux: false);
 
     expect(result, sourceUri);
-    expect(File(path_helper.join(cacheDirectory.path, 'mpris-cover.jpg')).existsSync(), isFalse);
+    expect(Directory(path_helper.join(cacheDirectory.path, 'mpris-cover-art')).existsSync(), isFalse);
   });
 }
