@@ -624,6 +624,7 @@ abstract class JellyfinApi extends ChopperService {
       interceptors: [
         /// Gets baseUrl from SharedPreferences.
         JellyfinInterceptor(inForeground),
+        if (followRedirects) RedirectInterceptor(),
         HttpAggregateLoggingInterceptor(level: chopperHttpLogLevel),
       ],
       authenticator: followRedirects ? FullRedirector() : null,
@@ -631,10 +632,52 @@ abstract class JellyfinApi extends ChopperService {
   }
 }
 
+class RedirectInterceptor implements Interceptor {
+  static const maxRedirects = 5;
+
+  @override
+  FutureOr<Response<BodyType>> intercept<BodyType>(Chain<BodyType> chain) async {
+    var request = chain.request;
+    var redirectCount = 0;
+
+    while (true) {
+      final response = await chain.proceed(request);
+      if (!const [307, 308].contains(response.statusCode)) {
+        return response;
+      }
+
+      final location = response.headers.entries
+          .where((entry) => entry.key.toLowerCase() == "location")
+          .map((entry) => entry.value)
+          .firstOrNull;
+      if (location == null || redirectCount >= maxRedirects) {
+        return response;
+      }
+
+      final Uri target;
+      try {
+        target = request.url.resolve(location);
+      } catch (e) {
+        chopperLogger.warning("Ignoring invalid redirect location $location: $e");
+        return response;
+      }
+      if (!target.isScheme("http") && !target.isScheme("https")) {
+        chopperLogger.warning("Ignoring redirect to unsupported scheme $target");
+        return response;
+      }
+
+      chopperLogger.fine("Following ${response.statusCode} redirect to $target");
+      request = request.copyWith(uri: target, parameters: const <String, dynamic>{});
+      request.followRedirects = false;
+      redirectCount++;
+    }
+  }
+}
+
 class FullRedirector extends Authenticator {
   @override
   FutureOr<Request?> authenticate(Request request, Response<dynamic> response, [Request? originalRequest]) {
-    if (const [301, 302, 307, 308].contains(response.statusCode)) {
+    if (const [301, 302].contains(response.statusCode)) {
       final target = response.headers["location"];
       if (target == null) return null;
       chopperLogger.fine("Following ${response.statusCode} redirect to $target");
