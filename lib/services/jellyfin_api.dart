@@ -632,6 +632,9 @@ abstract class JellyfinApi extends ChopperService {
   }
 }
 
+/// Handles redirects that must preserve the original method and body. Chopper's
+/// [Authenticator] can only retry a request once, so bounded redirect chains
+/// are implemented here where downstream requests can be repeated.
 class RedirectInterceptor implements Interceptor {
   static const maxRedirects = 5;
 
@@ -674,6 +677,9 @@ class RedirectInterceptor implements Interceptor {
   }
 }
 
+/// Legacy one-hop handling for 301/302. These statuses have historically
+/// ambiguous method semantics, while 303 remains outside the manual redirect
+/// path because it requires converting POST requests to GET.
 class FullRedirector extends Authenticator {
   @override
   FutureOr<Request?> authenticate(Request request, Response<dynamic> response, [Request? originalRequest]) {
