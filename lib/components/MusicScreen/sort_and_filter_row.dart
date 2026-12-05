@@ -146,6 +146,12 @@ class StaticSortAndFilterController extends SortAndFilterController {
 }
 
 class TrackingSortAndFilterController extends SortAndFilterController {
+  static const _locallyFilteredTypes = {
+    ContentType.inPlaylistOrAlbum,
+    ContentType.inPerformingArtistAlbums,
+    ContentType.inAlbumArtistAlbums,
+  };
+
   TrackingSortAndFilterController({required super.contentType})
     : super._(
         startingConfig: switch (contentType) {
@@ -166,8 +172,9 @@ class TrackingSortAndFilterController extends SortAndFilterController {
       FinampSetters.setTabSortOrder(_type, newConfig.sortOrder);
     }
 
-    // prevent propagating configuration changes to the globally tracked settings for track lists in albums or playlists until we are able to store the filter per tab/context
-    if (_type != ContentType.inPlaylistOrAlbum) {
+    // Prevent propagating configuration changes to the globally tracked settings for local item
+    // lists until we are able to store the filter per tab/context.
+    if (!_locallyFilteredTypes.contains(_type)) {
       if (newConfig.filters.contains(ItemFilter(type: ItemFilterType.isFavorite)) !=
           FinampSettingsHelper.finampSettings.onlyShowFavorites) {
         FinampSetters.setOnlyShowFavorites(newConfig.filters.contains(ItemFilter(type: ItemFilterType.isFavorite)));
@@ -189,10 +196,10 @@ class TrackingSortAndFilterController extends SortAndFilterController {
     return _config.copyWith(
       sortBy: ref.watch(finampSettingsProvider.tabSortBy(_type)),
       sortOrder: ref.watch(finampSettingsProvider.tabSortOrder(_type)),
-      favoriteFilter: _type == ContentType.inPlaylistOrAlbum
+      favoriteFilter: _locallyFilteredTypes.contains(_type)
           ? _config.favoritesFilter
           : ref.watch(finampSettingsProvider.onlyShowFavorites),
-      onlyShowFullyDownloadedFilter: _type == ContentType.inPlaylistOrAlbum
+      onlyShowFullyDownloadedFilter: _locallyFilteredTypes.contains(_type)
           ? _config.onlyShowFullyDownloadedFilter
           : ref.watch(finampSettingsProvider.onlyShowFullyDownloaded),
     );
