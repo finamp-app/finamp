@@ -3893,5 +3893,19 @@
                 "example": "1.2 GB"
             }
         }
+    },
+    "itemCollectionCardSemanticsLabel": "{itemName}, {itemSubtitle}",
+    "@itemCollectionCardSemanticsLabel": {
+        "placeholders": {
+            "itemName": {
+                "type": "String",
+                "example": "Abbey Road"
+            },
+            "itemSubtitle": {
+                "type": "String",
+                "example": "The Beatles"
+            }
+        },
+        "description": "Screen reader label for a music item card that combines the item name with its subtitle, such as an album and its artist"
     }
 }
