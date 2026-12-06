@@ -2,6 +2,11 @@ import 'dart:async';
 import 'dart:io' show HttpClient, Platform;
 
 import 'package:chopper/chopper.dart';
+// Redirect handling must be able to drop the body when a 303 response converts
+// a request to GET. Chopper exempts internal interceptors from its assertion
+// that user interceptors do not transform bodies.
+// ignore: implementation_imports
+import 'package:chopper/src/interceptors/internal_interceptor.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/http_aggregate_logging_interceptor.dart';
@@ -627,16 +632,15 @@ abstract class JellyfinApi extends ChopperService {
         if (followRedirects) RedirectInterceptor(),
         HttpAggregateLoggingInterceptor(level: chopperHttpLogLevel),
       ],
-      authenticator: followRedirects ? FullRedirector() : null,
     );
   }
 }
 
-/// Handles redirects that must preserve the original method and body. Chopper's
-/// [Authenticator] can only retry a request once, so bounded redirect chains
-/// are implemented here where downstream requests can be repeated.
-class RedirectInterceptor implements Interceptor {
+/// Handles redirects in one place so relative locations, redirect chains, and
+/// the redirect limit are applied consistently.
+class RedirectInterceptor implements InternalInterceptor {
   static const maxRedirects = 5;
+  static const _useExistingBody = Object();
 
   @override
   FutureOr<Response<BodyType>> intercept<BodyType>(Chain<BodyType> chain) async {
@@ -645,7 +649,7 @@ class RedirectInterceptor implements Interceptor {
 
     while (true) {
       final response = await chain.proceed(request);
-      if (!const [307, 308].contains(response.statusCode)) {
+      if (!const [301, 302, 303, 307, 308].contains(response.statusCode)) {
         return response;
       }
 
@@ -669,30 +673,62 @@ class RedirectInterceptor implements Interceptor {
         return response;
       }
 
+      var method = request.method;
+      Object? body = _useExistingBody;
+      var headers = request.headers;
+      final convertToGet = response.statusCode == 303 && method != "GET" && method != "HEAD";
+      if (convertToGet) {
+        method = "GET";
+        body = null;
+        headers = Map.of(headers)
+          ..removeWhere((key, value) => const ["content-length", "content-type"].contains(key.toLowerCase()));
+      }
+
       chopperLogger.fine("Following ${response.statusCode} redirect to $target");
-      request = request.copyWith(uri: target, parameters: const <String, dynamic>{});
+      // Clear parameters so the original query is not reapplied to the redirect
+      // target. Query parameters encoded in Location are retained by Request.
+      request = _copyRequest(
+        request,
+        method: method,
+        uri: target,
+        body: body,
+        parameters: const {},
+        headers: headers,
+        multipart: convertToGet ? false : request.multipart,
+        parts: convertToGet ? const [] : request.parts,
+      );
       request.followRedirects = false;
       redirectCount++;
     }
   }
-}
 
-/// Legacy one-hop handling for 301/302. These statuses have historically
-/// ambiguous method semantics, while 303 remains outside the manual redirect
-/// path because it requires converting POST requests to GET.
-class FullRedirector extends Authenticator {
-  @override
-  FutureOr<Request?> authenticate(Request request, Response<dynamic> response, [Request? originalRequest]) {
-    if (const [301, 302].contains(response.statusCode)) {
-      final target = response.headers["location"];
-      if (target == null) return null;
-      chopperLogger.fine("Following ${response.statusCode} redirect to $target");
-      final out = request.copyWith(uri: Uri.parse(target));
-      out.followRedirects = false;
-      return out;
-    } else {
-      return null;
-    }
+  Request _copyRequest(
+    Request request, {
+    required String method,
+    required Uri uri,
+    required Object? body,
+    required Map<String, dynamic> parameters,
+    required Map<String, String> headers,
+    required bool multipart,
+    required List<PartValue<dynamic>> parts,
+  }) {
+    return Request(
+      method,
+      uri,
+      request.baseUri,
+      body: identical(body, _useExistingBody) ? request.body : body,
+      parameters: parameters,
+      headers: headers,
+      multipart: multipart,
+      parts: parts,
+      listFormat: request.listFormat,
+      // ignore: deprecated_member_use
+      useBrackets: request.useBrackets,
+      dateFormat: request.dateFormat,
+      includeNullQueryVars: request.includeNullQueryVars,
+      tag: request.tag,
+      abortTrigger: request.abortTrigger,
+    );
   }
 }
 
