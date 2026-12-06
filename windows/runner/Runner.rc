@@ -53,6 +53,14 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
+IDI_TASKBAR_PREV_WHITE  ICON                    "resources\\taskbar_prev_white.ico"
+IDI_TASKBAR_PLAY_WHITE  ICON                    "resources\\taskbar_play_white.ico"
+IDI_TASKBAR_PAUSE_WHITE ICON                    "resources\\taskbar_pause_white.ico"
+IDI_TASKBAR_NEXT_WHITE  ICON                    "resources\\taskbar_next_white.ico"
+IDI_TASKBAR_PREV_BLACK  ICON                    "resources\\taskbar_prev_black.ico"
+IDI_TASKBAR_PLAY_BLACK  ICON                    "resources\\taskbar_play_black.ico"
+IDI_TASKBAR_PAUSE_BLACK ICON                    "resources\\taskbar_pause_black.ico"
+IDI_TASKBAR_NEXT_BLACK  ICON                    "resources\\taskbar_next_black.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
