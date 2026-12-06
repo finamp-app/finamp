@@ -28,6 +28,7 @@ Future<Uri> _resolveLinuxMediaItemArtUri(Uri artUri) async {
 
     final cacheDirectory = await getApplicationCacheDirectory();
     final supportDirectory = await getApplicationSupportDirectory();
+    final temporaryDirectory = await getTemporaryDirectory();
     _coverArtDirectory = Directory(path_helper.join(cacheDirectory.path, _coverArtDirectoryName));
 
     final sourceFile = File(artUri.path);
@@ -36,6 +37,17 @@ Future<Uri> _resolveLinuxMediaItemArtUri(Uri artUri) async {
     }
 
     final sourcePath = path_helper.normalize(sourceFile.absolute.path);
+    // Flatpak mounts a per-app host directory from
+    // $XDG_RUNTIME_DIR/.flatpak/$FLATPAK_ID/tmp at the sandbox's /tmp.
+    final flatpakId = Platform.environment["FLATPAK_ID"];
+    final xdgRuntimeDirectory = Platform.environment["XDG_RUNTIME_DIR"];
+    if (flatpakId != null &&
+        xdgRuntimeDirectory != null &&
+        path_helper.isWithin(path_helper.normalize(temporaryDirectory.absolute.path), sourcePath)) {
+      final temporaryRelativePath = path_helper.relative(sourcePath, from: temporaryDirectory.absolute.path);
+      return Uri.file(path_helper.join(xdgRuntimeDirectory, ".flatpak", flatpakId, "tmp", temporaryRelativePath));
+    }
+
     final isAlreadyHostVisible =
         path_helper.isWithin(path_helper.normalize(cacheDirectory.absolute.path), sourcePath) ||
         path_helper.isWithin(path_helper.normalize(supportDirectory.absolute.path), sourcePath);
