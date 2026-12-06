@@ -45,12 +45,30 @@ Future<Uri> _resolveLinuxMediaItemArtUri(Uri artUri) async {
 
     await _coverArtDirectory!.create(recursive: true);
     final targetFile = File(path_helper.join(_coverArtDirectory!.path, path_helper.basename(sourcePath)));
-    await targetFile.writeAsBytes(await sourceFile.readAsBytes(), flush: true);
+    final sourceBytes = await sourceFile.readAsBytes();
+    final targetBytes = targetFile.existsSync() && await targetFile.length() == sourceBytes.length
+        ? await targetFile.readAsBytes()
+        : null;
+    if (targetBytes == null || !_bytesEqual(sourceBytes, targetBytes)) {
+      await targetFile.writeAsBytes(sourceBytes, flush: true);
+    }
     return Uri.file(targetFile.path);
   } catch (error, stackTrace) {
     _mediaItemArtUriHelperLogger.warning("Failed to resolve Linux media item art URI", error, stackTrace);
     return artUri;
   }
+}
+
+bool _bytesEqual(List<int> left, List<int> right) {
+  if (left.length != right.length) {
+    return false;
+  }
+  for (var index = 0; index < left.length; index++) {
+    if (left[index] != right[index]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /// Synchronously removes superseded cover copies. This must only be called

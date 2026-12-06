@@ -77,6 +77,22 @@ void main() {
     expect(await File(result.path).readAsBytes(), const [1, 2, 3, 4]);
   });
 
+  test('reuses an identical existing artwork copy without rewriting it', () async {
+    final sourceFile = await writeSource(path_helper.join(temporaryDirectory.path, 'libCachedImageData', 'cover.jpg'));
+
+    final firstResult = await resolveLinuxMediaItemArtUri(Uri.file(sourceFile.path));
+    final targetFile = File(firstResult.path);
+    final fixedModificationTime = DateTime.fromMillisecondsSinceEpoch(1000000000);
+    await targetFile.setLastModified(fixedModificationTime);
+
+    final secondResult = await resolveLinuxMediaItemArtUri(Uri.file(sourceFile.path));
+
+    expect(secondResult, firstResult);
+    expect((await targetFile.lastModified()).millisecondsSinceEpoch, fixedModificationTime.millisecondsSinceEpoch);
+    cleanupLinuxMediaItemArtCache(secondResult);
+    expect(targetFile.existsSync(), isTrue);
+  });
+
   test('cleanup is synchronous and removes only superseded artwork copies', () async {
     final sourceFile = await writeSource(path_helper.join(temporaryDirectory.path, 'libCachedImageData', 'cover.jpg'));
     final result = await resolveLinuxMediaItemArtUri(Uri.file(sourceFile.path));
