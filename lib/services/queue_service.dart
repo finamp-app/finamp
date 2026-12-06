@@ -19,6 +19,7 @@ import 'package:finamp/services/downloads_service.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
+import 'package:finamp/services/media_item_art_uri_helper.dart';
 import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/playback_history_service.dart';
 import 'package:finamp/services/radio_service_helper.dart';
@@ -301,7 +302,14 @@ class QueueService {
           final packageInfo = await PackageInfo.fromPlatform();
           artUri = Uri(scheme: "content", host: packageInfo.packageName, path: artUri.path);
         }
+        final resolveLinuxArtwork = Platform.isLinux;
+        if (resolveLinuxArtwork) {
+          artUri = await resolveLinuxMediaItemArtUri(artUri);
+        }
         if (!force && _audioHandler.mediaItem.valueOrNull?.id != currentMediaItem?.id) return;
+        if (resolveLinuxArtwork) {
+          cleanupLinuxMediaItemArtCache(artUri);
+        }
         currentMediaItem = currentMediaItem?.copyWith(artUri: artUri);
         _audioHandler.mediaItem.add(currentMediaItem);
       }
