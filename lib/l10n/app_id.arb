@@ -3917,5 +3917,43 @@
             }
         }
     },
-    "queueRestoreCancel": "Batalkan pengembalian"
+    "queueRestoreCancel": "Batalkan pengembalian",
+    "syncItem": "Sinkron",
+    "@syncItem": {
+        "description": "Menu entry on the downloads screen to sync a downloaded collection with its current contents on the server."
+    },
+    "redownloadItem": "Unduh ulang",
+    "@redownloadItem": {
+        "description": "Menu entry to replace the downloaded files and metadata of an already downloaded item with fresh copies from the server, without removing the download."
+    },
+    "redownloadQueued": "Unduh ulang dimulai",
+    "@redownloadQueued": {
+        "description": "Snackbar confirmation shown after the user starts redownloading an already downloaded item."
+    },
+    "redownloadConfirmation": "Timpa {size} file yang pernah diunduh?",
+    "@redownloadConfirmation": {
+        "description": "Confirmation prompt shown before redownloading a large item, replacing its downloaded files with fresh copies from the server. The size is the current size of the files on disk.",
+        "placeholders": {
+            "size": {
+                "type": "String",
+                "example": "1.2 GB"
+            }
+        }
+    },
+    "itemCollectionCardSemanticsLabel": "{itemName}, {itemSubtitle}",
+    "@itemCollectionCardSemanticsLabel": {
+        "placeholders": {
+            "itemName": {
+                "type": "String",
+                "example": "Abbey Road"
+            },
+            "itemSubtitle": {
+                "type": "String",
+                "example": "The Beatles"
+            }
+        },
+        "description": "Screen reader label for a music item card that combines the item name with its subtitle, such as an album and its artist"
+    },
+    "queueAutorestoreOversized": "Pemulihan dibatalkan - Antrian tersimpan terlalu besar.",
+    "queueSizeLimitSubtitle": "Terapkan batas untuk antrian dengan membatasi ukuran tiap item yang ditambahkan. Antrian yang terlalu besar mungkin tetap dibuat melalui penambahan beberapa item dalam satu antrian. Percobaan untuk memutar antrian yang terlalu besar untuk perangkat dapat menyebabkan crash aplikasi."
 }
