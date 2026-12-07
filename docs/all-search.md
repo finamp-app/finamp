@@ -39,22 +39,3 @@ prefix requests rather than offset paging, including deduplicated artist results
 - Device checklist: search from Home and Tracks; search with Home disabled;
   clear/back restores the previous tab; matching album opens; a track plays;
   switch between All and a category without retyping; no-result and offline states.
-
-This development branch builds on the discovery-feedback branch so the personal
-debug build retains its existing discovery fixes. The All-search commit is kept
-separate for review or cherry-picking upstream. No credentials or server-specific
-configuration are required by the change.
-
-### Initial validation result
-
-- All 33 automated tests pass (9 new search tests and 24 discovery regressions).
-- Focused Flutter analysis has no errors or warnings; four pre-existing
-  `withOpacity` deprecation infos remain in the shared header.
-- Android arm64 debug APK built and installed as an update to the existing debug
-  package on Android 16, preserving login/settings. Official app remains separate.
-- Real-server device checks passed: combined album/artist search, opening a
-  16-track album with artwork, track search and playback with advancing position,
-  switching to Tracks without retyping, starting search from Tracks selects All,
-  and close/back restores the pre-search tab. Playback was paused after testing.
-- Offline/empty query, stale response, retry and Show more are covered by automated
-  tests. Hidden-Home behavior still needs a full device settings round trip.
