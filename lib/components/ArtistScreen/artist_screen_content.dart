@@ -298,6 +298,7 @@ class _ArtistScreenContentState extends ConsumerState<ArtistScreenContent> {
                 ),
               IconButton(
                 icon: const Icon(Icons.more_vert),
+                tooltip: AppLocalizations.of(context)!.menuButtonLabel,
                 onPressed: () {
                   openItemMenu(context: context, item: widget.parent);
                 },
