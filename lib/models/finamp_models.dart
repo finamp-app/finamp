@@ -128,6 +128,7 @@ class DefaultSettings {
   static const androidStopForegroundOnPause = true;
   static const onlyShowFavorites = false;
   static const trackShuffleItemCount = 250;
+  static const shuffleAllFromAllLibraries = false;
 
   /// Default track count for CarPlay and Siri shuffle. Lower than default
   /// for main app as the longer shuffle amount is slow over constrained
@@ -355,6 +356,7 @@ class FinampSettings {
     this.showTabs = DefaultSettings.showTabs,
     this.onlyShowFavorites = DefaultSettings.onlyShowFavorites,
     this.trackShuffleItemCount = DefaultSettings.trackShuffleItemCount,
+    this.shuffleAllFromAllLibraries = DefaultSettings.shuffleAllFromAllLibraries,
     this.volumeNormalizationActive = DefaultSettings.volumeNormalizationActive,
     this.volumeNormalizationIOSBaseGain = DefaultSettings.volumeNormalizationIOSBaseGain,
     this.volumeNormalizationMode = DefaultSettings.volumeNormalizationMode,
@@ -530,6 +532,9 @@ class FinampSettings {
   /// Amount of tracks to get when shuffling tracks.
   @HiveField(9, defaultValue: DefaultSettings.trackShuffleItemCount)
   int trackShuffleItemCount;
+
+  @HiveField(167, defaultValue: DefaultSettings.shuffleAllFromAllLibraries)
+  bool shuffleAllFromAllLibraries;
 
   /// The content view type used by the music screen.
   @HiveField(10)
