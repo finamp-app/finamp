@@ -24,11 +24,14 @@ class AudioServiceHelper {
   final _finampUserHelper = GetIt.instance<FinampUserHelper>();
   final audioServiceHelperLogger = Logger("AudioServiceHelper");
 
-  /// Shuffles every track in the user's current view.
+  /// Shuffles every track in the user's current view, or in all selected libraries
+  /// if [FinampSettings.shuffleAllFromAllLibraries] is enabled.
   Future<void> shuffleAll({required bool onlyShowFavorites, BaseItemDto? genreFilter, int? itemCount}) async {
     List<jellyfin_models.BaseItemDto>? items = (await getShuffleAllTracks(
       onlyShowFavorites: onlyShowFavorites,
-      library: _finampUserHelper.currentUser!.currentView!,
+      library: FinampSettingsHelper.finampSettings.shuffleAllFromAllLibraries
+          ? null
+          : _finampUserHelper.currentUser!.currentView!,
       genreFilter: genreFilter,
       itemCount: itemCount,
     ))?.$1;
@@ -50,16 +53,21 @@ class AudioServiceHelper {
                 type: onlyShowFavorites ? QueueItemSourceNameType.yourLikes : QueueItemSourceNameType.shuffleAll,
               ),
               id: "shuffleAll",
-              library: _finampUserHelper.currentUser!.currentView!.id,
+              // null tells the radio to refill from all selected libraries too.
+              library: FinampSettingsHelper.finampSettings.shuffleAllFromAllLibraries
+                  ? null
+                  : _finampUserHelper.currentUser!.currentView!.id,
             );
 
       await _queueService.startPlayback(items: items, source: source, order: FinampPlaybackOrder.shuffled);
     }
   }
 
+  /// Returns up to [itemCount] random tracks from [library], plus the total number of matching tracks.
+  /// A null [library] means all libraries selected in Finamp (offline: all downloaded tracks).
   Future<(List<BaseItemDto>, int)?> getShuffleAllTracks({
     required bool onlyShowFavorites,
-    required BaseItemDto library,
+    required BaseItemDto? library,
     BaseItemDto? genreFilter,
     int? itemCount,
   }) async {
@@ -69,7 +77,7 @@ class AudioServiceHelper {
       // shuffle them before making a sublist, but I couldn't think of a better
       // way.
       final items = (await _isarDownloader.getAllTracks(
-        viewFilter: library.id,
+        viewFilter: library?.id,
         genreFilter: genreFilter?.id,
         onlyFavorites: onlyShowFavorites,
         nullableViewFilters: FinampSettingsHelper.finampSettings.showDownloadsWithUnknownLibrary,
@@ -81,16 +89,43 @@ class AudioServiceHelper {
       }
       return (items, items.length);
     } else {
-      // If online, get all audio items from the user's view
-      final record = await _jellyfinApiHelper.getItemsWithTotalRecordCount(
-        parentItem: library,
-        includeItemTypes: "Audio",
-        filters: onlyShowFavorites ? "IsFavorite" : null,
-        limit: itemCount ?? FinampSettingsHelper.finampSettings.trackShuffleItemCount,
-        sortBy: "Random",
-        genreFilter: genreFilter?.id,
-      );
-      return (record.items ?? [], record.totalRecordCount);
+      // If online, get random audio items from the user's view, or from each selected library.
+      // Jellyfin can't filter by several libraries in one request, and leaving out the parent
+      // would include libraries the user didn't select in Finamp.
+      final count = itemCount ?? FinampSettingsHelper.finampSettings.trackShuffleItemCount;
+      final libraries = library != null
+          ? [library]
+          : _finampUserHelper.currentUser!.views.values.where((view) => view.collectionType == "music").toList();
+      final records = (await Future.wait(
+        libraries.map((view) async {
+          try {
+            return await _jellyfinApiHelper.getItemsWithTotalRecordCount(
+              parentItem: view,
+              includeItemTypes: "Audio",
+              filters: onlyShowFavorites ? "IsFavorite" : null,
+              limit: count,
+              sortBy: "Random",
+              genreFilter: genreFilter?.id,
+            );
+          } catch (e) {
+            // With a single library, keep the previous behavior and let the error through.
+            if (library != null) rethrow;
+            audioServiceHelperLogger.warning("Skipping library ${view.name} in Shuffle All: $e");
+            return null;
+          }
+        }),
+      )).nonNulls.toList();
+      if (library != null) {
+        return (records.first.items ?? [], records.first.totalRecordCount);
+      }
+      // Each library fills a share of the queue proportional to its size,
+      // so tracks are picked roughly evenly across libraries.
+      final total = records.fold(0, (sum, record) => sum + record.totalRecordCount);
+      final items = [
+        for (final record in records)
+          ...(record.items ?? []).take(total == 0 ? 0 : (count * record.totalRecordCount / total).ceil()),
+      ]..shuffle();
+      return (items.take(count).toList(), total);
     }
   }
 
