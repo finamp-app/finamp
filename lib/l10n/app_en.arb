@@ -3956,5 +3956,13 @@
             }
         }
     },
-    "queueRestoreCancel": "Cancel Restore"
+    "queueRestoreCancel": "Cancel Restore",
+    "shuffleAllFromAllLibrariesTitle": "Shuffle All uses all libraries",
+    "@shuffleAllFromAllLibrariesTitle": {
+        "description": "Title of the setting that makes Shuffle All (also in Android Auto and CarPlay) mix tracks from every library selected in Finamp instead of only the current one"
+    },
+    "shuffleAllFromAllLibrariesSubtitle": "Shuffle All, also in Android Auto and CarPlay, mixes tracks from all libraries selected in Finamp. When offline, it mixes all downloaded tracks.",
+    "@shuffleAllFromAllLibrariesSubtitle": {
+        "description": "Subtitle of the setting that makes Shuffle All mix tracks from every library selected in Finamp"
+    }
 }
