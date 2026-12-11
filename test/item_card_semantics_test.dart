@@ -3,6 +3,7 @@ import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/services/hidden_items_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ void main() {
   testWidgets('album card exposes one button semantics node with album and artist', (tester) async {
     final container = ProviderContainer(
       overrides: [
+        hiddenIdsProvider.overrideWithValue(const {}),
         finampSettingsProvider.overrideWith(
           (ref) => Stream.value(
             FinampSettings(
