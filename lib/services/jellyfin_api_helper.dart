@@ -30,10 +30,16 @@ import 'finamp_user_helper.dart';
 import 'jellyfin_api.dart' as jellyfin_api;
 
 class JellyfinApiHelper {
-  final jellyfinApi = jellyfin_api.JellyfinApi.create(
-    inForeground: true,
-    verboseLogging: FinampSettingsHelper.finampSettings.verboseLogging,
-  );
+  JellyfinApiHelper()
+    : jellyfinApi = jellyfin_api.JellyfinApi.create(
+        inForeground: true,
+        verboseLogging: FinampSettingsHelper.finampSettings.verboseLogging,
+        followRedirects: FinampSettingsHelper.finampSettings.followRedirects,
+      ) {
+    _startBackgroundWorker();
+  }
+
+  final jellyfin_api.JellyfinApi jellyfinApi;
   static final _jellyfinApiHelperLogger = Logger("JellyfinApiHelper");
 
   // Stores the ids of the artists that the user selected to mix
@@ -46,12 +52,13 @@ class JellyfinApiHelper {
   List<BaseItemDto> selectedMixGenres = [];
 
   Uri? baseUrlTemp;
+  Map<String, String>? customHeadersTemp;
 
   final String defaultFields = jellyfin_api.defaultFields;
 
   final _finampUserHelper = GetIt.instance<FinampUserHelper>();
 
-  JellyfinApiHelper() {
+  void _startBackgroundWorker() {
     ReceivePort startupPort = ReceivePort();
     ReceivePort loggingPort = ReceivePort();
     final logsHelper = GetIt.instance<FinampLogsHelper>();
@@ -74,10 +81,17 @@ class JellyfinApiHelper {
       FinampSettingsHelper.finampSettings.deviceId,
       loggingPort.sendPort,
       FinampSettingsHelper.finampSettings.verboseLogging,
+      FinampSettingsHelper.finampSettings.followRedirects,
     ));
     Future.sync(() async {
       _workerIsolatePort = await startupPort.first as SendPort?;
     });
+  }
+
+  void setUpSettingsListener() {
+    final container = GetIt.instance<ProviderContainer>();
+    container.listen(finampSettingsProvider.verboseLogging, (_, _) => resetNetworkConnections());
+    container.listen(finampSettingsProvider.followRedirects, (_, _) => resetNetworkConnections());
   }
 
   SendPort? _workerIsolatePort;
@@ -85,7 +99,7 @@ class JellyfinApiHelper {
   /// This should only be run in a worker isolate
   /// Sets up singletons and listens for work.
   static Future<void> _processRequestsBackground(
-    (SendPort, RootIsolateToken, ClientCertificate?, String, SendPort, bool) input,
+    (SendPort, RootIsolateToken, ClientCertificate?, String, SendPort, bool, bool) input,
   ) async {
     BackgroundIsolateBinaryMessenger.ensureInitialized(input.$2);
     ReceivePort requestPort = ReceivePort();
@@ -127,25 +141,69 @@ class JellyfinApiHelper {
     GetIt.instance.registerSingleton(isar);
     GetIt.instance.registerSingleton(FinampUserHelper(deviceId: input.$4));
     await GetIt.instance<FinampUserHelper>().setAuthHeader();
-    jellyfin_api.JellyfinApi backgroundApi = jellyfin_api.JellyfinApi.create(
+    final backgroundApi = jellyfin_api.JellyfinApi.create(
       inForeground: false,
       verboseLogging: input.$6,
+      followRedirects: input.$7,
     );
-    await for (var request in requestPort) {
+    // Do not use `await for` here. A network reset is itself sent through this
+    // port and must replace the HTTP transport while an older request on the
+    // disconnected route is still unwinding.
+    requestPort.listen((request) {
       var (func, outputPort) = request as (Future<dynamic> Function(jellyfin_api.JellyfinApi), SendPort);
-      try {
-        var output = await func(backgroundApi);
-        outputPort.send(output);
-      } catch (e, stack) {
-        _jellyfinApiHelperLogger.severe("Error processing background request - $e", e, stack);
-        outputPort.send(e);
-      }
+      Future.sync(() => func(backgroundApi)).then(outputPort.send).catchError((Object error, StackTrace stack) {
+        _jellyfinApiHelperLogger.severe("Error processing background request - $error", error, stack);
+        outputPort.send(error);
+      });
+    });
+  }
+
+  static void _replaceClient(
+    jellyfin_api.JellyfinApi api, {
+    required bool inForeground,
+    required bool verboseLogging,
+    required bool followRedirects,
+  }) {
+    final oldClient = api.client;
+    api.client = jellyfin_api.JellyfinApi.createClient(
+      inForeground: inForeground,
+      verboseLogging: verboseLogging,
+      followRedirects: followRedirects,
+    );
+    // Chopper deliberately does not close a custom IOClient. Closing it here
+    // terminates stale keep-alive sockets and any request on the old route.
+    oldClient.dispose();
+    oldClient.httpClient.close();
+  }
+
+  /// Replaces only the Chopper transport after a network change. The same
+  /// helper is executed in the worker isolate through [runInIsolate], so no
+  /// custom control protocol is needed there.
+  Future<void> resetNetworkConnections() async {
+    _jellyfinApiHelperLogger.info("Replacing HTTP transports");
+    final verboseLogging = FinampSettingsHelper.finampSettings.verboseLogging;
+    final followRedirects = FinampSettingsHelper.finampSettings.followRedirects;
+
+    _replaceClient(jellyfinApi, inForeground: true, verboseLogging: verboseLogging, followRedirects: followRedirects);
+    if (_workerIsolatePort == null) return;
+
+    try {
+      await runInIsolate<void>((api) async {
+        GetIt.instance<FinampUserHelper>().refreshCurrentUser();
+        _replaceClient(api, inForeground: false, verboseLogging: verboseLogging, followRedirects: followRedirects);
+      }, allowForegroundFallback: false);
+    } catch (error, stack) {
+      _jellyfinApiHelperLogger.warning("Could not replace the background HTTP transport", error, stack);
     }
   }
 
   /// Runs the given function in a background isolate, supplying a valid API instance.
-  Future<T> runInIsolate<T>(Future<T> Function(jellyfin_api.JellyfinApi) func) async {
+  Future<T> runInIsolate<T>(
+    Future<T> Function(jellyfin_api.JellyfinApi) func, {
+    bool allowForegroundFallback = true,
+  }) async {
     if (_workerIsolatePort == null) {
+      if (!allowForegroundFallback) throw StateError("Background worker is not running");
       return func(jellyfinApi);
     }
     ReceivePort port = ReceivePort();
@@ -153,12 +211,19 @@ class JellyfinApiHelper {
       _workerIsolatePort!.send((func, port.sendPort));
     } catch (e) {
       GlobalSnackbar.error(e);
+      port.close();
+      if (!allowForegroundFallback) rethrow;
+      return func(jellyfinApi);
     }
-    dynamic output = await port.first;
-    if (output is T) {
-      return output;
+    try {
+      final dynamic output = await port.first;
+      if (output is T) {
+        return output;
+      }
+      throw output as Object;
+    } finally {
+      port.close();
     }
-    throw output as Object;
   }
 
   Future<List<BaseItemDto>?> getItems({
@@ -245,6 +310,8 @@ class JellyfinApiHelper {
     ArtistType? artistType,
     BaseItemId? genreFilter,
     bool? isFavorite,
+    String? nameStartsWith,
+    String? nameLessThan,
     int? startIndex,
     int? limit,
   }) async {
@@ -263,6 +330,8 @@ class JellyfinApiHelper {
       artistType: artistType,
       genreFilter: genreFilter,
       isFavorite: isFavorite,
+      nameStartsWith: nameStartsWith,
+      nameLessThan: nameLessThan,
       startIndex: startIndex,
       limit: limit,
     );
@@ -345,6 +414,7 @@ class JellyfinApiHelper {
             fields: fields,
             isFavorite: isFavorite,
             nameStartsWith: nameStartsWith,
+            nameLessThan: nameLessThan,
           );
         } else {
           //artistType == ArtistType.artist
@@ -361,6 +431,7 @@ class JellyfinApiHelper {
             fields: fields,
             isFavorite: isFavorite,
             nameStartsWith: nameStartsWith,
+            nameLessThan: nameLessThan,
           );
         }
       } else if (parentItem?.type == "MusicArtist") {
@@ -419,6 +490,8 @@ class JellyfinApiHelper {
           startIndex: startIndex,
           limit: limit,
           fields: fields,
+          nameStartsWith: nameStartsWith,
+          nameLessThan: nameLessThan,
         );
       } else if (parentItem?.type == "MusicGenre") {
         response = await api.getItems(
@@ -601,11 +674,13 @@ class JellyfinApiHelper {
       accessToken: newUserAuthenticationResult.accessToken!,
       serverId: newUserAuthenticationResult.serverId!,
       views: {},
+      customHeaders: customHeadersTemp ?? {},
     );
 
     await _finampUserHelper.saveUser(newUser);
-    baseUrlTemp =
-        null; // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    baseUrlTemp = null;
+    customHeadersTemp = null;
   }
 
   /// Authenticates a user and saves the login details
@@ -630,11 +705,13 @@ class JellyfinApiHelper {
       accessToken: newUserAuthenticationResult.accessToken!,
       serverId: newUserAuthenticationResult.serverId!,
       views: {},
+      customHeaders: customHeadersTemp ?? {},
     );
 
     await _finampUserHelper.saveUser(newUser);
-    baseUrlTemp =
-        null; // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    // Clear the temporary base URL after authentication, since this has priority over the regular URL
+    baseUrlTemp = null;
+    customHeadersTemp = null;
   }
 
   /// Gets the current user.
@@ -1069,8 +1146,14 @@ class JellyfinApiHelper {
       // because then its not a jellyfin server
       return body.containsKey("IsInNetwork");
     } catch (e) {
-      Logger("Ayoo").severe(e);
+      _jellyfinApiHelperLogger.severe('Server reachability check failed', e);
       return false;
+    } finally {
+      // This short-lived client is not part of JellyfinApiHelper's managed
+      // pool. Chopper does not close a custom IOClient, so release both
+      // layers after every probe.
+      client.dispose();
+      client.httpClient.close();
     }
   }
 

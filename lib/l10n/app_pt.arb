@@ -638,7 +638,7 @@
     "@playbackModeTranscoding": {
         "description": "Feature chip that is shown when tracks are being transcoded by the server"
     },
-    "kiloBitsPerSecondLabel": "{bitrate} kbps",
+    "kiloBitsPerSecondLabel": "{bitrate} KiB/s",
     "@kiloBitsPerSecondLabel": {
         "description": "Label for the bitrate of a track or for transcoding. The value will be the bitrate in kilobits per second.",
         "placeholders": {
@@ -814,7 +814,7 @@
     "bufferDisableSizeConstraintsTitle": "Não limitar o tamanho do buffer",
     "bufferDisableSizeConstraintsSubtitle": "Desativa as restrições do tamanho do buffer. O buffer será sempre carregado de acordo com a duração configurada, mesmo para ficheiros muito grandes. Pode causar instabilidade. É necessário reiniciar.",
     "bufferSizeTitle": "Tamanho do Buffer",
-    "bufferSizeSubtitle": "O tamanho do buffer em MB. É necessário reiniciar",
+    "bufferSizeSubtitle": "O tamanho do buffer em MiB. É necessário reiniciar",
     "confirmPlayNext": "{type, select, track{Faixa} album{Álbum} artist{Artista} playlist{Lista de Reprodução} genre{Estilo} disc{Disco} other{Item}} vai tocar a seguir",
     "@confirmPlayNext": {
         "description": "A confirmation message that is shown after successfully adding a track to the front of the \"Next Up\" queue",
@@ -1840,7 +1840,7 @@
     "preferLocalNetworkEnableSwitchDescription": "Se usa ou não um endereço diferente quando você está na sua rede local do seu servidor jellyfin",
     "preferLocalNetworkPublicAddressSettingTitle": "Endereço Público",
     "preferLocalNetworkPublicAddressSettingDescription": "O endereço principal usado para ligação ao seu servidor Jellyfin",
-    "missingSchemaError": "Url precisa de começar com http(s)://",
+    "missingSchemaError": "URL precisa de começar com http(s)://",
     "@missingSchemaError": {
         "description": "Snackbar message when the user changes their home/public address but it doesn't start with http"
     },
@@ -1933,7 +1933,7 @@
     "@autoOfflineSettingDescription": {
         "description": "Setting description. Make sure the Mode names match the translations."
     },
-    "releaseDateFormatMonthDayYear": "Mês, Dia e Ano",
+    "releaseDateFormatMonthDayYear": "Mês, Dia e Ano (Baseado na localização)",
     "@releaseDateFormatMonthDayYear": {
         "description": "Date format option for the release date of an album, showing the year and month and day/date. Example: March 2, 2022"
     },
@@ -2712,7 +2712,7 @@
         },
         "description": "Subtitle displayed in the queue to describe what the radio is doing if enabled"
     },
-    "lyricsEmptyStateLoading": "A carregar letras...",
+    "lyricsEmptyStateLoading": "A carregar letras…",
     "@lyricsEmptyStateLoading": {
         "description": "Message shown while lyrics are being loaded"
     },
@@ -2805,7 +2805,7 @@
     "@previousTracksPersistenceModeSelectorTitle": {
         "description": "Title for setting that allows to override state of previous tracks header in queue list"
     },
-    "previousTracksPersistenceModeSelectorSubtitle": "Se você abrir o painel de fila, a secção de pistas anteriores deve estar...",
+    "previousTracksPersistenceModeSelectorSubtitle": "Se você abrir o painel de fila, a secção de pistas anteriores deve estar…",
     "@previousTracksPersistenceModeSelectorSubtitle": {
         "description": "Subtitle for setting that allows to override state of previous tracks header in queue list"
     },
@@ -2842,7 +2842,7 @@
     "@losslessNoBitrate": {
         "description": "Settings text informing the user that transcoding bitrate does not apply to lossless transcodes."
     },
-    "home": "Ecrã Inicial",
+    "home": "Área Inicial",
     "@home": {
         "description": "Label for the home/main screen"
     },
@@ -3057,7 +3057,7 @@
     "@currentLibrary": {
         "description": "Title for dynamic current library option in home screen section editor library selector dropdown"
     },
-    "loading": "A carregar...",
+    "loading": "A carregar…",
     "@loading": {
         "description": "Message when items or libraries are loading in home screen section editor"
     },
@@ -3697,5 +3697,201 @@
     "clientCertificatesUnsupported": "Certificados de cliente não são suportados nesta plataforma",
     "@clientCertificatesUnsupported": {
         "description": "Message shown when client certificates are not supported on the user's current platform."
+    },
+    "releaseDateFormatNumerical": "Numeração Curta (Baseada na localização)",
+    "@releaseDateFormatNumerical": {
+        "description": "Date format option for the release date of an album, showing the date in a short numerical format. Changes based on locale such as DD/MM/YYYY for en_gb and MM/DD/YYYY for en_us."
+    },
+    "loginFlowLocalNetworkServersNoResults": "Ainda não foram detetados servidores - pode precisar de inserir manualmente o endereço do servidor.",
+    "downloadDialogDownloadLocationLabel": "Localização da Descarga",
+    "@downloadDialogDownloadLocationLabel": {
+        "description": "Label for the dropdown in the download dialog that selects where the download is stored. Only shown when multiple download locations are available."
+    },
+    "downloadDialogPath": "Caminho: {path}",
+    "@downloadDialogPath": {
+        "description": "Shows the file system path of the selected download location in the download dialog.",
+        "placeholders": {
+            "path": {
+                "type": "String",
+                "example": "/storage/emulated/0/Android/data/com.unicornsonlsd.finamp/files"
+            }
+        }
+    },
+    "downloadDialogTranscodeFilesTitle": "Transcodificar os ficheiros?",
+    "@downloadDialogTranscodeFilesTitle": {
+        "description": "Title of the checkbox in the download dialog that toggles whether the downloaded tracks are transcoded."
+    },
+    "downloadDialogFileSizeLabel": "Tamanho do Ficheiro:",
+    "@downloadDialogFileSizeLabel": {
+        "description": "Label for the original vs. transcoded file size line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogFormatLabel": "Formato:",
+    "@downloadDialogFormatLabel": {
+        "description": "Label for the original vs. transcoded audio format line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogBitrateLabel": "Taxa de bits:",
+    "@downloadDialogBitrateLabel": {
+        "description": "Label for the original vs. transcoded bitrate line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogTranscodedIntoSemanticLabel": "Transcodificado em",
+    "@downloadDialogTranscodedIntoSemanticLabel": {
+        "description": "Screen reader label for the arrow icon in the download dialog's transcode summary. It sits between the original value and the transcoded value, e.g. 'FLAC, transcoded into, OPUS'."
+    },
+    "noMusicLibrariesLogsCTA": "Se você acha que isto é um erro, por favor ajude-nos a corrigi-lo ao partilhar estes relatórios connosco:",
+    "@noMusicLibrariesLogsCTA": {
+        "description": "Message shown above the 'Share Logs' button when no music libraries have been detected after logging into the server."
+    },
+    "noMusicLibrariesLogout": "Pode também terminar a sessão e tentar de novo.",
+    "@noMusicLibrariesLogout": {
+        "description": "Message above the logout button when no music libraries have been detected after logging into the server. 'Also' as in 'another thing you can try'"
+    },
+    "closeToTrayTitle": "Fechar para a bandeja do sistema",
+    "@closeToTrayTitle": {
+        "description": "Desktop only. Title of the setting that hides the window to the system tray instead of quitting when it is closed"
+    },
+    "closeToTraySubtitle": "Mantém o Finamp a correr a bandeja do sistema quando a janela é fechada. Use \"Terminar\" no menu da bandeja para sair.",
+    "minimizeToTrayTitle": "Minimizar para a bandeja do sistema",
+    "@minimizeToTrayTitle": {
+        "description": "Desktop only. Title of the setting that hides the window to the system tray when it is minimized"
+    },
+    "minimizeToTraySubtitle": "Esconde a janela na bandeja do sistema quando está minimizada.",
+    "trayQuit": "Terminar o Finamp",
+    "@trayQuit": {
+        "description": "System tray menu entry that fully quits the app"
+    },
+    "minimizeToTrayWaylandNote": "Esconde a janela na bandeja do sistema quando está minimizada. Não suportado do Wayland, o qual não diz às aplicações quando são minimizadas. Use \"Fechar para bandeja do sistema\" em vez disto.",
+    "@minimizeToTrayWaylandNote": {
+        "description": "Subtitle of the minimize to tray setting when running on a Linux Wayland session, where minimizing cannot be detected"
+    },
+    "startMinimizedToTrayTitle": "Iniciar na bandeja do sistema",
+    "@startMinimizedToTrayTitle": {
+        "description": "Desktop only. Title of the setting that starts Finamp with the window hidden in the system tray"
+    },
+    "startMinimizedToTraySubtitle": "Arranca o Finamp com a janela escondida na bandeja do sistema. Também pode passar --minimized na linha de comandos.",
+    "trayShowWindow": "Mostrar o Finamp",
+    "@trayShowWindow": {
+        "description": "System tray menu entry that shows the main window"
+    },
+    "trayHideWindow": "Colapsar o Finamp para a bandeja",
+    "@trayHideWindow": {
+        "description": "System tray menu entry that hides the main window to the tray"
+    },
+    "trayNothingPlaying": "Nada a tocar",
+    "@trayNothingPlaying": {
+        "description": "Disabled system tray menu entry shown in place of the current track when nothing is playing"
+    },
+    "trayTooltipPlaying": "{track} - Finamp",
+    "@trayTooltipPlaying": {
+        "description": "System tray icon tooltip shown while a track is loaded",
+        "placeholders": {
+            "track": {
+                "type": "String",
+                "example": "Rick Astley - Never Gonna Give You Up"
+            }
+        }
+    },
+    "autoReloadQueueMaxDroppedTracksPercentageTitle": "Limite de Perda de Pistas ao Recarregar Automaticamente a Fila",
+    "@autoReloadQueueMaxDroppedTracksPercentageTitle": {
+        "description": "Title for the setting that limits how many tracks an automatic offline queue reload may remove"
+    },
+    "autoReloadQueueMaxDroppedTracksPercentageSubtitle": "Quando se muda para modo offline, apenas recarrega automaticamente se não mais do que esta percentagem de faixas devem ser removidas. Pode sempre recarregar manualmente.",
+    "@autoReloadQueueMaxDroppedTracksPercentageSubtitle": {
+        "description": "Subtitle for the setting that limits how many tracks an automatic offline queue reload may remove"
+    },
+    "autoReloadQueueMaxDroppedTracksPercentageLabel": "Máximo de faixas removidas: {percentage}%",
+    "@autoReloadQueueMaxDroppedTracksPercentageLabel": {
+        "description": "Current automatic queue reload track loss limit",
+        "placeholders": {
+            "percentage": {
+                "type": "int"
+            }
+        }
+    },
+    "autoReloadPromptDroppedTracks": "Isto irá remover {removedPercentage}% de ({amountUndownloadedTracks} faixas em fila).",
+    "@autoReloadPromptDroppedTracks": {
+        "description": "Additional prompt text shown when an offline queue reload would remove tracks that are not downloaded.",
+        "placeholders": {
+            "amountUndownloadedTracks": {
+                "type": "int"
+            },
+            "removedPercentage": {
+                "type": "int"
+            }
+        }
+    },
+    "customHeaders": "Cabeçalhos HTTP Personalizados",
+    "httpHeaderNotAuth": "Nome usado internamente.",
+    "@httpHeaderNotAuth": {
+        "description": "Error message when the user configures a custom authorization header that overlaps with one finamp already uses."
+    },
+    "httpHeaderConflict": "Nome de cabeçalho duplicado.",
+    "@httpHeaderConflict": {
+        "description": "Error message when the user configures two custom authorization headers with duplicate names."
+    },
+    "customHeaderNameLabel": "Nome de Cabeçalho",
+    "@customHeaderNameLabel": {
+        "description": "Label for custom HTTP header name entry field."
+    },
+    "customHeaderValueLabel": "Valor de Cabeçalho",
+    "@customHeaderValueLabel": {
+        "description": "Label for custom HTTP header value entry field."
+    },
+    "followRedirectsTitle": "Ativar Redirecionamentos",
+    "@followRedirectsTitle": {
+        "description": "Title of setting that allows Finamp to follow redirects."
+    },
+    "followRedirectsSubtitle": "Permite ao Finamp seguir redirecionamentos HTTP, incluindo para domínios diferentes do configurado.  Isto é potencialmente incompatível com cabeçalhos HTTP personalizados.",
+    "advancedLoginOptionsWarning": "Opções de autenticação avançadas para configurações de servidor não usuais.  Estas são fornecidas numa base de melhor-esforço e podem não funcionar corretamente em todas as plataformas.",
+    "playSomeButtonLabel": "Reproduzir algumas",
+    "addSomeToQueue": "Adicionar algumas à Fila",
+    "playSomeNext": "Reproduzir algumas próxima",
+    "addSomeToNextUp": "Adicionar algumas a Próximas",
+    "queueAutorestoreOversized": "Restauro abortado - A fila salva é excessivamente grande.",
+    "oversizedQueueItemTruncated": "Item de tamanho exagerado truncado das faixas {itemSize} a {maxSize}.",
+    "@oversizedQueueItemTruncated": {
+        "description": "Message displayed if an item is truncated while being added to queue",
+        "placeholders": {
+            "itemSize": {
+                "type": "int"
+            },
+            "maxSize": {
+                "type": "int"
+            }
+        }
+    },
+    "queueSizeLimitTitle": "Limite de fila de faixas",
+    "oversizedQueueContinue": "Tenta carregar mesmo assim",
+    "oversizedQueueTruncate": "Fila truncada pelo máximo de {maxSize} faixas",
+    "@oversizedQueueTruncate": {
+        "description": "Button to truncate oversized queues while restoring",
+        "placeholders": {
+            "maxSize": {
+                "type": "int"
+            }
+        }
+    },
+    "queueRestoreCancel": "Cancelar Restauro",
+    "queueSizeLimitSubtitle": "Aplica uma tampa flexível à fila ao limitar o tamanho dos items individuais adicionados.  As filas excessivamente grandes podem ainda ser criadas através da adição de vários items a uma fila.  A tentativa de reproduzir uma fila demasiado grande pode resultar em colisões na aplicação.",
+    "syncItem": "Sincronizar",
+    "@syncItem": {
+        "description": "Menu entry on the downloads screen to sync a downloaded collection with its current contents on the server."
+    },
+    "redownloadItem": "Re-descarregar",
+    "@redownloadItem": {
+        "description": "Menu entry to replace the downloaded files and metadata of an already downloaded item with fresh copies from the server, without removing the download."
+    },
+    "redownloadQueued": "Re-descarga iniciada",
+    "@redownloadQueued": {
+        "description": "Snackbar confirmation shown after the user starts redownloading an already downloaded item."
+    },
+    "redownloadConfirmation": "Substituir {size} de ficheiros descarregados?",
+    "@redownloadConfirmation": {
+        "description": "Confirmation prompt shown before redownloading a large item, replacing its downloaded files with fresh copies from the server. The size is the current size of the files on disk.",
+        "placeholders": {
+            "size": {
+                "type": "String",
+                "example": "1.2 GB"
+            }
+        }
     }
 }

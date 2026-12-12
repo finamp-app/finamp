@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:finamp/extensions/text_scaler.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ part 'artist_chip.g.dart';
 const _radius = Radius.circular(4);
 const _borderRadius = BorderRadius.all(_radius);
 const _height = 24.0; // I'm sure this magic number will work on all devices
-final _defaultBackgroundColour = Colors.white.withOpacity(0.1);
+final _defaultBackgroundColour = Colors.white.withValues(alpha: 0.1);
 
 @riverpod
 Future<BaseItemDto?> artistItem(Ref ref, BaseItemId id) async {
@@ -42,9 +43,7 @@ class ArtistChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final artists = ((artistType == ArtistType.albumArtist) ? baseItem?.albumArtists : baseItem?.artistItems) ?? [];
-    final filteredArtists = {
-      for (var artist in artists) artist.id: artist,
-    }.values.sortedBy((e) => e.name ?? '').toList();
+    final filteredArtists = {for (var artist in artists) artist.id: artist}.values.toList();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -111,7 +110,7 @@ class _ArtistChipContent extends StatelessWidget {
       properties: SemanticsProperties(label: "$name (${AppLocalizations.of(context)!.artist})", button: true),
       container: true,
       child: SizedBox(
-        height: _height,
+        height: _height + MediaQuery.textScalerOf(context).heightAdjustment(14),
         child: Material(
           color: backgroundColor,
           borderRadius: _borderRadius,

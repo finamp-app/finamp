@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/extensions/string.dart';
@@ -486,7 +485,7 @@ class TrackListItem extends ConsumerWidget {
         return GestureDetector(
           onTapDown: (_) {
             // Begin precalculating theme for song menu
-            ref.listenManual(finampThemeProvider(ThemeInfo(baseItem)), (_, __) {});
+            ref.listenManual(finampThemeProvider(ThemeInfo(baseItem)), (_, _) {});
           },
           onLongPressStart: features.contains(TrackListItemFeatures.fullyDraggable)
               ? null
@@ -526,15 +525,15 @@ class TrackListItem extends ConsumerWidget {
             themeOverride: (imageTheme) {
               return imageTheme.copyWith(
                 colorScheme: imageTheme.colorScheme.copyWith(
-                  surfaceContainer: imageTheme.colorScheme.primary.withOpacity(
-                    imageTheme.brightness == Brightness.dark ? 0.35 : 0.3,
+                  surfaceContainer: imageTheme.colorScheme.primary.withValues(
+                    alpha: imageTheme.brightness == Brightness.dark ? 0.35 : 0.3,
                   ),
                 ),
                 textTheme: imageTheme.textTheme.copyWith(
                   bodyLarge: imageTheme.textTheme.bodyLarge?.copyWith(
                     color: Color.alphaBlend(
-                      (imageTheme.colorScheme.secondary.withOpacity(
-                        imageTheme.brightness == Brightness.light ? 0.5 : 0.1,
+                      (imageTheme.colorScheme.secondary.withValues(
+                        alpha: imageTheme.brightness == Brightness.light ? 0.5 : 0.1,
                       )),
                       imageTheme.textTheme.bodyLarge?.color ??
                           (imageTheme.brightness == Brightness.light ? Colors.black : Colors.white),
@@ -646,11 +645,9 @@ class TrackListItemTile extends ConsumerWidget {
     final String artistsString;
     if (forceAlbumArtists || (baseItem.artists?.isEmpty ?? true)) {
       artistsString =
-          baseItem.albumArtists?.sortedBy((e) => e.name ?? '').map((e) => e.name).joinNonNull(", ") ??
-          AppLocalizations.of(context)!.unknownArtist;
+          baseItem.albumArtists?.map((e) => e.name).joinNonNull(", ") ?? AppLocalizations.of(context)!.unknownArtist;
     } else {
-      artistsString =
-          baseItem.artists?.sortedBy((e) => e).joinNonNull(", ") ?? AppLocalizations.of(context)!.unknownArtist;
+      artistsString = baseItem.artists?.joinNonNull(", ") ?? AppLocalizations.of(context)!.unknownArtist;
     }
     final downloadedIndicator = DownloadedIndicator(
       item: DownloadStub.fromItem(item: baseItem, type: DownloadItemType.track),
@@ -717,7 +714,7 @@ class TrackListItemTile extends ConsumerWidget {
                     Container(
                       foregroundDecoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(albumCoverBorderRadius),
-                        color: Colors.black.withOpacity(0.4),
+                        color: Colors.black.withValues(alpha: 0.4),
                       ),
                       child: AlbumImage(item: baseItem, borderRadius: BorderRadius.circular(albumCoverBorderRadius)),
                     ),
@@ -821,7 +818,7 @@ class TrackListItemTile extends ConsumerWidget {
                     TextSpan(
                       text: AppLocalizations.of(context)!.playCountValue(baseItem.userData?.playCount ?? 0),
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.75),
+                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
@@ -847,7 +844,7 @@ class TrackListItemTile extends ConsumerWidget {
                         dateString: baseItem.userData?.lastPlayedDate,
                         fallback: AppLocalizations.of(context)!.noDateLastPlayed,
                         style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.75),
+                          color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                         ),
@@ -859,7 +856,7 @@ class TrackListItemTile extends ConsumerWidget {
                     TextSpan(
                       text: (ReleaseDateHelper.autoFormat(baseItem) ?? AppLocalizations.of(context)!.noReleaseDate),
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.75),
+                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                       ),
@@ -874,7 +871,7 @@ class TrackListItemTile extends ConsumerWidget {
                           child: Icon(
                             TablerIcons.calendar_plus,
                             size: Theme.of(context).textTheme.bodyMedium!.fontSize! + 1,
-                            color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.75),
+                            color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                           ),
                         ),
                       ),
@@ -889,7 +886,7 @@ class TrackListItemTile extends ConsumerWidget {
                         dateString: baseItem.dateCreated,
                         fallback: AppLocalizations.of(context)!.noDateAdded,
                         style: TextStyle(
-                          color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.75),
+                          color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                         ),
@@ -901,7 +898,7 @@ class TrackListItemTile extends ConsumerWidget {
                     TextSpan(
                       text: artistsString,
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.75),
+                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                         fontSize: 13,
                         fontWeight: FontWeight.w400,
                         overflow: TextOverflow.ellipsis,
@@ -912,7 +909,7 @@ class TrackListItemTile extends ConsumerWidget {
                     TextSpan(
                       text: artistsString,
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.75),
+                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.75),
                         fontSize: 13,
                         fontWeight: FontWeight.w300,
                       ),
@@ -922,7 +919,7 @@ class TrackListItemTile extends ConsumerWidget {
                     TextSpan(
                       text: baseItem.album,
                       style: TextStyle(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.6),
+                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.6),
                         fontSize: 13,
                         fontWeight: FontWeight.w300,
                       ),
@@ -958,7 +955,7 @@ class TrackListItemTile extends ConsumerWidget {
                     printDuration(baseItem.runTimeTicksDuration(), leadingZeroes: false),
                     semanticsLabel: durationLabelString,
                     textAlign: TextAlign.end,
-                    style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.6)),
+                    style: TextStyle(color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.6)),
                   ),
                 if (features.contains(TrackListItemFeatures.addToPlaylistOrFavorite))
                   Semantics(
@@ -1040,7 +1037,7 @@ class TrackListItemTile extends ConsumerWidget {
                     widthFactor: playbackProgress,
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
-                        color: Theme.of(context).textTheme.bodyMedium!.color!.withOpacity(0.1),
+                        color: Theme.of(context).textTheme.bodyMedium!.color!.withValues(alpha: 0.1),
                         shape: const RoundedRectangleBorder(
                           borderRadius: BorderRadius.all(Radius.circular(albumCoverBorderRadius)),
                         ),

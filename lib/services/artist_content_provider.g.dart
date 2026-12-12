@@ -12,7 +12,7 @@ part of 'artist_content_provider.dart';
 // **************************************************************************
 
 String _$getArtistTracksSectionHash() =>
-    r'9e6ca484c3c7e235b3b287faa706100e8d16c4cb';
+    r'9f7a1f1a8b59398c3d0ca2eaff116b2bf0e0e453';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -57,7 +57,7 @@ class GetArtistTracksSectionFamily
   /// See also [getArtistTracksSection].
   GetArtistTracksSectionProvider call({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    BaseItemDto? libraryFilter,
     BaseItemId? genreFilter,
   }) {
     return GetArtistTracksSectionProvider(
@@ -106,7 +106,7 @@ class GetArtistTracksSectionProvider
   /// See also [getArtistTracksSection].
   GetArtistTracksSectionProvider({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    BaseItemDto? libraryFilter,
     BaseItemId? genreFilter,
   }) : this._internal(
          (ref) => getArtistTracksSection(
@@ -141,7 +141,7 @@ class GetArtistTracksSectionProvider
   }) : super.internal();
 
   final BaseItemDto artist;
-  final DynamicLibraryId? libraryFilter;
+  final BaseItemDto? libraryFilter;
   final BaseItemId? genreFilter;
 
   @override
@@ -218,7 +218,7 @@ mixin GetArtistTracksSectionRef
   BaseItemDto get artist;
 
   /// The parameter `libraryFilter` of this provider.
-  DynamicLibraryId? get libraryFilter;
+  BaseItemDto? get libraryFilter;
 
   /// The parameter `genreFilter` of this provider.
   BaseItemId? get genreFilter;
@@ -239,14 +239,198 @@ class _GetArtistTracksSectionProviderElement
   @override
   BaseItemDto get artist => (origin as GetArtistTracksSectionProvider).artist;
   @override
-  DynamicLibraryId? get libraryFilter =>
+  BaseItemDto? get libraryFilter =>
       (origin as GetArtistTracksSectionProvider).libraryFilter;
   @override
   BaseItemId? get genreFilter =>
       (origin as GetArtistTracksSectionProvider).genreFilter;
 }
 
-String _$getArtistAlbumsHash() => r'1fb6a70d25d67b6ba749304ab689ccb5e2ecec72';
+String _$getArtistTrackCountHash() =>
+    r'f9760ad4a29654a567fcc011a3e58c756a7ac552';
+
+/// Distinct tracks with an album-artist OR track-artist credit.
+/// Rendering an online artist page must not fetch every track just to count it.
+///
+/// Copied from [getArtistTrackCount].
+@ProviderFor(getArtistTrackCount)
+const getArtistTrackCountProvider = GetArtistTrackCountFamily();
+
+/// Distinct tracks with an album-artist OR track-artist credit.
+/// Rendering an online artist page must not fetch every track just to count it.
+///
+/// Copied from [getArtistTrackCount].
+class GetArtistTrackCountFamily extends Family<AsyncValue<int>> {
+  /// Distinct tracks with an album-artist OR track-artist credit.
+  /// Rendering an online artist page must not fetch every track just to count it.
+  ///
+  /// Copied from [getArtistTrackCount].
+  const GetArtistTrackCountFamily();
+
+  /// Distinct tracks with an album-artist OR track-artist credit.
+  /// Rendering an online artist page must not fetch every track just to count it.
+  ///
+  /// Copied from [getArtistTrackCount].
+  GetArtistTrackCountProvider call({
+    required BaseItemDto artist,
+    LibraryId? libraryFilter,
+    BaseItemId? genreFilter,
+  }) {
+    return GetArtistTrackCountProvider(
+      artist: artist,
+      libraryFilter: libraryFilter,
+      genreFilter: genreFilter,
+    );
+  }
+
+  @override
+  GetArtistTrackCountProvider getProviderOverride(
+    covariant GetArtistTrackCountProvider provider,
+  ) {
+    return call(
+      artist: provider.artist,
+      libraryFilter: provider.libraryFilter,
+      genreFilter: provider.genreFilter,
+    );
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'getArtistTrackCountProvider';
+}
+
+/// Distinct tracks with an album-artist OR track-artist credit.
+/// Rendering an online artist page must not fetch every track just to count it.
+///
+/// Copied from [getArtistTrackCount].
+class GetArtistTrackCountProvider extends AutoDisposeFutureProvider<int> {
+  /// Distinct tracks with an album-artist OR track-artist credit.
+  /// Rendering an online artist page must not fetch every track just to count it.
+  ///
+  /// Copied from [getArtistTrackCount].
+  GetArtistTrackCountProvider({
+    required BaseItemDto artist,
+    LibraryId? libraryFilter,
+    BaseItemId? genreFilter,
+  }) : this._internal(
+         (ref) => getArtistTrackCount(
+           ref as GetArtistTrackCountRef,
+           artist: artist,
+           libraryFilter: libraryFilter,
+           genreFilter: genreFilter,
+         ),
+         from: getArtistTrackCountProvider,
+         name: r'getArtistTrackCountProvider',
+         debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+             ? null
+             : _$getArtistTrackCountHash,
+         dependencies: GetArtistTrackCountFamily._dependencies,
+         allTransitiveDependencies:
+             GetArtistTrackCountFamily._allTransitiveDependencies,
+         artist: artist,
+         libraryFilter: libraryFilter,
+         genreFilter: genreFilter,
+       );
+
+  GetArtistTrackCountProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.artist,
+    required this.libraryFilter,
+    required this.genreFilter,
+  }) : super.internal();
+
+  final BaseItemDto artist;
+  final LibraryId? libraryFilter;
+  final BaseItemId? genreFilter;
+
+  @override
+  Override overrideWith(
+    FutureOr<int> Function(GetArtistTrackCountRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: GetArtistTrackCountProvider._internal(
+        (ref) => create(ref as GetArtistTrackCountRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        artist: artist,
+        libraryFilter: libraryFilter,
+        genreFilter: genreFilter,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<int> createElement() {
+    return _GetArtistTrackCountProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GetArtistTrackCountProvider &&
+        other.artist == artist &&
+        other.libraryFilter == libraryFilter &&
+        other.genreFilter == genreFilter;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, artist.hashCode);
+    hash = _SystemHash.combine(hash, libraryFilter.hashCode);
+    hash = _SystemHash.combine(hash, genreFilter.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin GetArtistTrackCountRef on AutoDisposeFutureProviderRef<int> {
+  /// The parameter `artist` of this provider.
+  BaseItemDto get artist;
+
+  /// The parameter `libraryFilter` of this provider.
+  LibraryId? get libraryFilter;
+
+  /// The parameter `genreFilter` of this provider.
+  BaseItemId? get genreFilter;
+}
+
+class _GetArtistTrackCountProviderElement
+    extends AutoDisposeFutureProviderElement<int>
+    with GetArtistTrackCountRef {
+  _GetArtistTrackCountProviderElement(super.provider);
+
+  @override
+  BaseItemDto get artist => (origin as GetArtistTrackCountProvider).artist;
+  @override
+  LibraryId? get libraryFilter =>
+      (origin as GetArtistTrackCountProvider).libraryFilter;
+  @override
+  BaseItemId? get genreFilter =>
+      (origin as GetArtistTrackCountProvider).genreFilter;
+}
+
+String _$getArtistAlbumsHash() => r'9604fbf0b816367ec52ebadceaf2d1ed242dd1b7';
 
 /// See also [getArtistAlbums].
 @ProviderFor(getArtistAlbums)
@@ -260,7 +444,7 @@ class GetArtistAlbumsFamily extends Family<AsyncValue<List<BaseItemDto>>> {
   /// See also [getArtistAlbums].
   GetArtistAlbumsProvider call({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     SortBy sortBy = SortBy.premiereDate,
     SortOrder sortOrder = SortOrder.ascending,
@@ -308,7 +492,7 @@ class GetArtistAlbumsProvider
   /// See also [getArtistAlbums].
   GetArtistAlbumsProvider({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     SortBy sortBy = SortBy.premiereDate,
     SortOrder sortOrder = SortOrder.ascending,
@@ -351,7 +535,7 @@ class GetArtistAlbumsProvider
   }) : super.internal();
 
   final BaseItemDto artist;
-  final DynamicLibraryId? libraryFilter;
+  final LibraryId? libraryFilter;
   final BaseItemId? genreFilter;
   final SortBy sortBy;
   final SortOrder sortOrder;
@@ -413,7 +597,7 @@ mixin GetArtistAlbumsRef on AutoDisposeFutureProviderRef<List<BaseItemDto>> {
   BaseItemDto get artist;
 
   /// The parameter `libraryFilter` of this provider.
-  DynamicLibraryId? get libraryFilter;
+  LibraryId? get libraryFilter;
 
   /// The parameter `genreFilter` of this provider.
   BaseItemId? get genreFilter;
@@ -433,7 +617,7 @@ class _GetArtistAlbumsProviderElement
   @override
   BaseItemDto get artist => (origin as GetArtistAlbumsProvider).artist;
   @override
-  DynamicLibraryId? get libraryFilter =>
+  LibraryId? get libraryFilter =>
       (origin as GetArtistAlbumsProvider).libraryFilter;
   @override
   BaseItemId? get genreFilter =>
@@ -445,7 +629,7 @@ class _GetArtistAlbumsProviderElement
 }
 
 String _$getPerformingArtistAlbumsHash() =>
-    r'2601da90b7bd6399c0d3f9b360056fbd1b0424f3';
+    r'9dab03f6b5346bfb2e88c4333c5b07f633010b74';
 
 /// See also [getPerformingArtistAlbums].
 @ProviderFor(getPerformingArtistAlbums)
@@ -460,7 +644,7 @@ class GetPerformingArtistAlbumsFamily
   /// See also [getPerformingArtistAlbums].
   GetPerformingArtistAlbumsProvider call({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     SortBy sortBy = SortBy.premiereDate,
     SortOrder sortOrder = SortOrder.ascending,
@@ -508,7 +692,7 @@ class GetPerformingArtistAlbumsProvider
   /// See also [getPerformingArtistAlbums].
   GetPerformingArtistAlbumsProvider({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     SortBy sortBy = SortBy.premiereDate,
     SortOrder sortOrder = SortOrder.ascending,
@@ -551,7 +735,7 @@ class GetPerformingArtistAlbumsProvider
   }) : super.internal();
 
   final BaseItemDto artist;
-  final DynamicLibraryId? libraryFilter;
+  final LibraryId? libraryFilter;
   final BaseItemId? genreFilter;
   final SortBy sortBy;
   final SortOrder sortOrder;
@@ -615,7 +799,7 @@ mixin GetPerformingArtistAlbumsRef
   BaseItemDto get artist;
 
   /// The parameter `libraryFilter` of this provider.
-  DynamicLibraryId? get libraryFilter;
+  LibraryId? get libraryFilter;
 
   /// The parameter `genreFilter` of this provider.
   BaseItemId? get genreFilter;
@@ -636,7 +820,7 @@ class _GetPerformingArtistAlbumsProviderElement
   BaseItemDto get artist =>
       (origin as GetPerformingArtistAlbumsProvider).artist;
   @override
-  DynamicLibraryId? get libraryFilter =>
+  LibraryId? get libraryFilter =>
       (origin as GetPerformingArtistAlbumsProvider).libraryFilter;
   @override
   BaseItemId? get genreFilter =>
@@ -649,7 +833,7 @@ class _GetPerformingArtistAlbumsProviderElement
 }
 
 String _$getPerformingArtistTracksHash() =>
-    r'0d475127d403d9644f5200fcbd342404113c75fb';
+    r'36ea5cce538739f595ba04777bccca6e78778aa2';
 
 /// See also [getPerformingArtistTracks].
 @ProviderFor(getPerformingArtistTracks)
@@ -664,7 +848,7 @@ class GetPerformingArtistTracksFamily
   /// See also [getPerformingArtistTracks].
   GetPerformingArtistTracksProvider call({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     bool onlyFavorites = false,
   }) {
@@ -709,7 +893,7 @@ class GetPerformingArtistTracksProvider
   /// See also [getPerformingArtistTracks].
   GetPerformingArtistTracksProvider({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     bool onlyFavorites = false,
   }) : this._internal(
@@ -748,7 +932,7 @@ class GetPerformingArtistTracksProvider
   }) : super.internal();
 
   final BaseItemDto artist;
-  final DynamicLibraryId? libraryFilter;
+  final LibraryId? libraryFilter;
   final BaseItemId? genreFilter;
   final bool onlyFavorites;
 
@@ -808,7 +992,7 @@ mixin GetPerformingArtistTracksRef
   BaseItemDto get artist;
 
   /// The parameter `libraryFilter` of this provider.
-  DynamicLibraryId? get libraryFilter;
+  LibraryId? get libraryFilter;
 
   /// The parameter `genreFilter` of this provider.
   BaseItemId? get genreFilter;
@@ -826,7 +1010,7 @@ class _GetPerformingArtistTracksProviderElement
   BaseItemDto get artist =>
       (origin as GetPerformingArtistTracksProvider).artist;
   @override
-  DynamicLibraryId? get libraryFilter =>
+  LibraryId? get libraryFilter =>
       (origin as GetPerformingArtistTracksProvider).libraryFilter;
   @override
   BaseItemId? get genreFilter =>
@@ -836,7 +1020,7 @@ class _GetPerformingArtistTracksProviderElement
       (origin as GetPerformingArtistTracksProvider).onlyFavorites;
 }
 
-String _$getArtistTracksHash() => r'3443032e4edc90dd32284d45db15e8610be98e43';
+String _$getArtistTracksHash() => r'be6bc9a56a6900f1a5b60eea9d1e745dfb0d89d9';
 
 /// See also [getArtistTracks].
 @ProviderFor(getArtistTracks)
@@ -850,7 +1034,7 @@ class GetArtistTracksFamily extends Family<AsyncValue<List<BaseItemDto>>> {
   /// See also [getArtistTracks].
   GetArtistTracksProvider call({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     bool onlyFavorites = false,
     SortAndFilterConfiguration? sortAndFilterConfiguration,
@@ -904,7 +1088,7 @@ class GetArtistTracksProvider
   /// See also [getArtistTracks].
   GetArtistTracksProvider({
     required BaseItemDto artist,
-    DynamicLibraryId? libraryFilter,
+    LibraryId? libraryFilter,
     BaseItemId? genreFilter,
     bool onlyFavorites = false,
     SortAndFilterConfiguration? sortAndFilterConfiguration,
@@ -955,7 +1139,7 @@ class GetArtistTracksProvider
   }) : super.internal();
 
   final BaseItemDto artist;
-  final DynamicLibraryId? libraryFilter;
+  final LibraryId? libraryFilter;
   final BaseItemId? genreFilter;
   final bool onlyFavorites;
   final SortAndFilterConfiguration? sortAndFilterConfiguration;
@@ -1025,7 +1209,7 @@ mixin GetArtistTracksRef on AutoDisposeFutureProviderRef<List<BaseItemDto>> {
   BaseItemDto get artist;
 
   /// The parameter `libraryFilter` of this provider.
-  DynamicLibraryId? get libraryFilter;
+  LibraryId? get libraryFilter;
 
   /// The parameter `genreFilter` of this provider.
   BaseItemId? get genreFilter;
@@ -1051,7 +1235,7 @@ class _GetArtistTracksProviderElement
   @override
   BaseItemDto get artist => (origin as GetArtistTracksProvider).artist;
   @override
-  DynamicLibraryId? get libraryFilter =>
+  LibraryId? get libraryFilter =>
       (origin as GetArtistTracksProvider).libraryFilter;
   @override
   BaseItemId? get genreFilter =>

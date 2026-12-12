@@ -458,7 +458,7 @@
     "@playbackModeLocal": {
         "description": "Feature chip that is shown when tracks are being played from local downloads, without using the server"
     },
-    "kiloBitsPerSecondLabel": "{bitrate} kbps",
+    "kiloBitsPerSecondLabel": "{bitrate} KiB/s",
     "@kiloBitsPerSecondLabel": {
         "description": "Label for the bitrate of a track or for transcoding. The value will be the bitrate in kilobits per second.",
         "placeholders": {
@@ -602,19 +602,19 @@
     "@apply": {
         "description": "Used for a button in the playback speed menu"
     },
-    "skipToNextTrackButtonTooltip": "切換到下一首",
+    "skipToNextTrackButtonTooltip": "下一首",
     "@skipToNextTrackButtonTooltip": {
         "description": "Tooltip for the button that skips to the next track"
     },
     "bufferDisableSizeConstraintsTitle": "不要限制緩衝區大小",
     "bufferDisableSizeConstraintsSubtitle": "關閉「緩衝區大小」的限制，無論檔案大小多大，緩衝區都會依照設定的「緩衝區持續時間」載入。不過，這可能會導致程式當機，並且需要重新啟動才能生效。",
     "bufferSizeTitle": "緩衝區大小",
-    "bufferSizeSubtitle": "緩衝區大小 (MB)。變更後需要重新啟動應用程式",
-    "skipToPreviousTrackButtonTooltip": "從頭播放或切換至前一首",
+    "bufferSizeSubtitle": "緩衝區大小 (MiB)。變更後需要重新啟動應用程式",
+    "skipToPreviousTrackButtonTooltip": "重新播放或上一首",
     "@skipToPreviousTrackButtonTooltip": {
         "description": "Tooltip for the button that skips to the beginning of the current track or to the previous track"
     },
-    "togglePlaybackButtonTooltip": "切換播放狀態",
+    "togglePlaybackButtonTooltip": "播放 / 暫停",
     "@togglePlaybackButtonTooltip": {
         "description": "Tooltip for the button that toggles playback"
     },
@@ -819,7 +819,7 @@
     "@loopModeAllButtonLabel": {
         "description": "Label for the button that toggles the loop mode between off, loop one, and loop all, while the queue is in loop all mode"
     },
-    "queuesScreen": "恢復播放",
+    "queuesScreen": "歷史播放佇列",
     "@queuesScreen": {
         "description": "Title for the screen where older now playing queues can be restored"
     },
@@ -1035,7 +1035,7 @@
     "@volumeNormalizationModeTrackBased": {
         "description": "'Track-based' option for the replay gain mode dropdown. In track-based mode, the track gain is always used, regardless of whether an album is playing or not."
     },
-    "startInstantMixForIndividualTracksSwitchSubtitle": "啟用後，在「歌曲」分頁點選單一歌曲時，將會自動播放該歌曲的隨機混播，而非僅播放該歌曲本身。",
+    "startInstantMixForIndividualTracksSwitchSubtitle": "啟用後，在「歌曲」分頁點選單一歌曲時，將會以該歌曲為基礎自動開始即時混播，而非依序播放歌曲。",
     "repairComplete": "下載內容已成功修復。",
     "@repairComplete": {
         "description": "Message displayed after download repair completes."
@@ -3452,11 +3452,11 @@
             }
         }
     },
-    "clientCertificate": "mTLS(SSL) 用戶端憑證",
+    "clientCertificate": "用戶端憑證（mTLS）",
     "@clientCertificate": {
         "description": "Title for the setting that allows managing SSL client certificates used for authentication"
     },
-    "clientCertificateUnavailable": "尚未設定憑證，用戶端驗證已停用",
+    "clientCertificateUnavailable": "尚未設定憑證，額外的用戶端驗證已停用",
     "@clientCertificateUnavailable": {
         "description": "Message shown when the user has no SSL client certificate available to use."
     },
@@ -3464,7 +3464,7 @@
     "@clientCertificateInstalled": {
         "description": "Message shown when the user has successfully installed an SSL client certificate."
     },
-    "clientCertificateDescription": "TLS用戶端憑證（.p12 或 .pfx）可用來讓Jellyfin伺服器驗證此裝置。僅在伺服器已設定雙向TLS時才需要。",
+    "clientCertificateDescription": "TLS 用戶端憑證（.p12 或 .pfx）可用來讓 Jellyfin 伺服器驗證此裝置。僅在伺服器已設定雙向 TLS 時才需要。",
     "@clientCertificateDescription": {
         "description": "Explanatory text in the client certificate settings menu describing what a client certificate is used for"
     },
@@ -3645,5 +3645,243 @@
         "description": "Subtitle explaining the verbose logging toggle"
     },
     "perTabGridMode": "依分頁個別選擇",
-    "showFastScrollerSubtitle": "顯示或隱藏音樂分頁右側的字母索引，可快速跳至指定字母。"
+    "showFastScrollerSubtitle": "顯示或隱藏音樂分頁右側的字母索引，可快速跳至指定字母。",
+    "inAlbumOrPlaylist": "專輯/播放清單順序",
+    "@inAlbumOrPlaylist": {
+        "description": "Sorting order for tracks in an album or playlist (by disc, then index, then name"
+    },
+    "discUnknown": "未知光碟",
+    "@discUnknown": {
+        "description": "Shown when the disc number is unknown or not set for a group of tracks on the album screen"
+    },
+    "discUnknownOfAlbum": "[未知光碟] {albumName}",
+    "@discUnknownOfAlbum": {
+        "description": "Used when a single disc of album is opened, but the disc number is unknown, then album name is replaced with this string",
+        "placeholders": {
+            "albumName": {
+                "type": "String"
+            }
+        }
+    },
+    "advanced": "進階",
+    "@advanced": {
+        "description": "Label for the button on the login screen that opens the advanced options screen, and the title of that screen."
+    },
+    "clientCertificatesUnsupported": "此平台不支援用戶端憑證",
+    "@clientCertificatesUnsupported": {
+        "description": "Message shown when client certificates are not supported on the user's current platform."
+    },
+    "quickActionBanner": "看看一些常用的設定選項！",
+    "@quickActionBanner": {
+        "description": "Banner directing new users to the quick settings, where they can adjust the most commonly used settings"
+    },
+    "themeSettingTitle": "應用程式色彩主題 (深色/淺色)",
+    "@themeSettingTitle": {
+        "description": "Title for the setting that allows you to override the system theme and force dark or light mode"
+    },
+    "perTabGridModeScreen": "設定各分頁的檢視類型",
+    "perTabAlbumGrid": "僅專輯使用網格檢視",
+    "quickSettingsScreen": "快速設定",
+    "quickSettingsScreenDescription": "透過這些基本選項，依照你的偏好自訂 Finamp。你隨時都可以從「設定」回到這裡。",
+    "quickSettingsTabsLink": "重新排列及隱藏分頁",
+    "quickSettingsTranscodeLink": "所有轉碼設定",
+    "quickSettingsLayoutLink": "所有版面配置與主題設定",
+    "quickSettingsAllSettingsLink": "所有設定",
+    "quickSettingsNetworkLink": "設定伺服器的本機位址",
+    "releaseDateFormatNumerical": "短格式數字日期",
+    "@releaseDateFormatNumerical": {
+        "description": "Date format option for the release date of an album, showing the date in a short numerical format. Changes based on locale such as DD/MM/YYYY for en_gb and MM/DD/YYYY for en_us."
+    },
+    "loginFlowLocalNetworkServersNoResults": "尚未偵測到伺服器，請嘗試手動輸入伺服器位址。",
+    "downloadDialogDownloadLocationLabel": "下載位置",
+    "@downloadDialogDownloadLocationLabel": {
+        "description": "Label for the dropdown in the download dialog that selects where the download is stored. Only shown when multiple download locations are available."
+    },
+    "downloadDialogPath": "路徑：{path}",
+    "@downloadDialogPath": {
+        "description": "Shows the file system path of the selected download location in the download dialog.",
+        "placeholders": {
+            "path": {
+                "type": "String",
+                "example": "/storage/emulated/0/Android/data/com.unicornsonlsd.finamp/files"
+            }
+        }
+    },
+    "downloadDialogTranscodeFilesTitle": "是否轉檔？",
+    "@downloadDialogTranscodeFilesTitle": {
+        "description": "Title of the checkbox in the download dialog that toggles whether the downloaded tracks are transcoded."
+    },
+    "downloadDialogFileSizeLabel": "檔案大小：",
+    "@downloadDialogFileSizeLabel": {
+        "description": "Label for the original vs. transcoded file size line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogFormatLabel": "格式：",
+    "@downloadDialogFormatLabel": {
+        "description": "Label for the original vs. transcoded audio format line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogBitrateLabel": "位元率：",
+    "@downloadDialogBitrateLabel": {
+        "description": "Label for the original vs. transcoded bitrate line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogTranscodedIntoSemanticLabel": "轉碼為",
+    "@downloadDialogTranscodedIntoSemanticLabel": {
+        "description": "Screen reader label for the arrow icon in the download dialog's transcode summary. It sits between the original value and the transcoded value, e.g. 'FLAC, transcoded into, OPUS'."
+    },
+    "playSomeButtonLabel": "播放一些歌曲",
+    "addSomeToQueue": "將一些歌曲加入佇列",
+    "playSomeNext": "接著播放部分歌曲",
+    "addSomeToNextUp": "將部分歌曲加入即將播放清單",
+    "noMusicLibrariesLogsCTA": "如果您認為這是錯誤，請與我們分享以下記錄，協助我們修正問題：",
+    "@noMusicLibrariesLogsCTA": {
+        "description": "Message shown above the 'Share Logs' button when no music libraries have been detected after logging into the server."
+    },
+    "noMusicLibrariesLogout": "您也可以嘗試登出後再試一次。",
+    "@noMusicLibrariesLogout": {
+        "description": "Message above the logout button when no music libraries have been detected after logging into the server. 'Also' as in 'another thing you can try'"
+    },
+    "autoReloadQueueMaxDroppedTracksPercentageTitle": "自動重新載入佇列時的歌曲遺失上限",
+    "@autoReloadQueueMaxDroppedTracksPercentageTitle": {
+        "description": "Title for the setting that limits how many tracks an automatic offline queue reload may remove"
+    },
+    "autoReloadQueueMaxDroppedTracksPercentageSubtitle": "切換至離線模式時，僅在將被移除的歌曲比例不超過此百分比時，自動重新載入佇列。您隨時都可以手動重新載入。",
+    "@autoReloadQueueMaxDroppedTracksPercentageSubtitle": {
+        "description": "Subtitle for the setting that limits how many tracks an automatic offline queue reload may remove"
+    },
+    "autoReloadQueueMaxDroppedTracksPercentageLabel": "歌曲移除比例上限：{percentage}%",
+    "@autoReloadQueueMaxDroppedTracksPercentageLabel": {
+        "description": "Current automatic queue reload track loss limit",
+        "placeholders": {
+            "percentage": {
+                "type": "int"
+            }
+        }
+    },
+    "autoReloadPromptDroppedTracks": "這將移除佇列中 {removedPercentage}% 的歌曲（共 {amountUndownloadedTracks} 首）。",
+    "@autoReloadPromptDroppedTracks": {
+        "description": "Additional prompt text shown when an offline queue reload would remove tracks that are not downloaded.",
+        "placeholders": {
+            "amountUndownloadedTracks": {
+                "type": "int"
+            },
+            "removedPercentage": {
+                "type": "int"
+            }
+        }
+    },
+    "closeToTrayTitle": "關閉時最小化至系統匣",
+    "@closeToTrayTitle": {
+        "description": "Desktop only. Title of the setting that hides the window to the system tray instead of quitting when it is closed"
+    },
+    "closeToTraySubtitle": "關閉視窗時，讓 Finamp 繼續在系統匣中執行。若要結束程式，請從系統匣選單中選擇「結束」。",
+    "minimizeToTrayTitle": "最小化至系統匣",
+    "@minimizeToTrayTitle": {
+        "description": "Desktop only. Title of the setting that hides the window to the system tray when it is minimized"
+    },
+    "minimizeToTraySubtitle": "視窗最小化時，將 Finamp 隱藏至系統匣。",
+    "minimizeToTrayWaylandNote": "視窗最小化時，將其隱藏至系統匣。由於 Wayland 不會通知應用程式視窗已最小化，因此不支援此功能。請改用「關閉時最小化至系統匣」。",
+    "@minimizeToTrayWaylandNote": {
+        "description": "Subtitle of the minimize to tray setting when running on a Linux Wayland session, where minimizing cannot be detected"
+    },
+    "startMinimizedToTrayTitle": "啟動時最小化至系統匣",
+    "@startMinimizedToTrayTitle": {
+        "description": "Desktop only. Title of the setting that starts Finamp with the window hidden in the system tray"
+    },
+    "startMinimizedToTraySubtitle": "啟動Finamp時，將視窗隱藏至系統匣。您也可以透過命令列傳入 `--minimized` 參數。",
+    "trayShowWindow": "顯示 Finamp",
+    "@trayShowWindow": {
+        "description": "System tray menu entry that shows the main window"
+    },
+    "trayHideWindow": "將Finamp最小化至系統匣",
+    "@trayHideWindow": {
+        "description": "System tray menu entry that hides the main window to the tray"
+    },
+    "trayQuit": "結束 Finamp",
+    "@trayQuit": {
+        "description": "System tray menu entry that fully quits the app"
+    },
+    "trayNothingPlaying": "目前未播放任何歌曲",
+    "@trayNothingPlaying": {
+        "description": "Disabled system tray menu entry shown in place of the current track when nothing is playing"
+    },
+    "trayTooltipPlaying": "{track} - Finamp",
+    "@trayTooltipPlaying": {
+        "description": "System tray icon tooltip shown while a track is loaded",
+        "placeholders": {
+            "track": {
+                "type": "String",
+                "example": "Rick Astley - Never Gonna Give You Up"
+            }
+        }
+    },
+    "customHeaders": "自訂HTTP標頭",
+    "httpHeaderNotAuth": "供內部使用的名稱。",
+    "@httpHeaderNotAuth": {
+        "description": "Error message when the user configures a custom authorization header that overlaps with one finamp already uses."
+    },
+    "httpHeaderConflict": "標頭名稱重複。",
+    "@httpHeaderConflict": {
+        "description": "Error message when the user configures two custom authorization headers with duplicate names."
+    },
+    "customHeaderNameLabel": "標頭名稱",
+    "@customHeaderNameLabel": {
+        "description": "Label for custom HTTP header name entry field."
+    },
+    "customHeaderValueLabel": "標頭值",
+    "@customHeaderValueLabel": {
+        "description": "Label for custom HTTP header value entry field."
+    },
+    "followRedirectsTitle": "啟用重新導向",
+    "@followRedirectsTitle": {
+        "description": "Title of setting that allows Finamp to follow redirects."
+    },
+    "followRedirectsSubtitle": "允許Finamp遵循HTTP重新導向，包括導向至與原先設定不同的網域。此功能可能與自訂HTTP標頭不相容。",
+    "advancedLoginOptionsWarning": "適用於特殊伺服器設定的進階驗證選項。這些功能以盡可能支援為原則，可能無法在所有平台上正常運作。",
+    "queueAutorestoreOversized": "已中止還原 - 儲存的佇列過於龐大。",
+    "oversizedQueueItemTruncated": "項目歌曲數量超過上限，已從 {itemSize} 首縮減至 {maxSize} 首。",
+    "@oversizedQueueItemTruncated": {
+        "description": "Message displayed if an item is truncated while being added to queue",
+        "placeholders": {
+            "itemSize": {
+                "type": "int"
+            },
+            "maxSize": {
+                "type": "int"
+            }
+        }
+    },
+    "queueSizeLimitTitle": "佇列歌曲數量上限",
+    "queueSizeLimitSubtitle": "透過限制單次加入項目的歌曲數量，為佇列設定非強制性上限。將多個項目加入同一佇列時，仍可能使佇列過於龐大。若嘗試播放超出裝置負荷的佇列，可能導致應用程式當機。",
+    "oversizedQueueContinue": "仍然嘗試載入",
+    "oversizedQueueTruncate": "將佇列歌曲數量縮減至最多 {maxSize} 首",
+    "@oversizedQueueTruncate": {
+        "description": "Button to truncate oversized queues while restoring",
+        "placeholders": {
+            "maxSize": {
+                "type": "int"
+            }
+        }
+    },
+    "queueRestoreCancel": "取消還原",
+    "syncItem": "同步",
+    "@syncItem": {
+        "description": "Menu entry on the downloads screen to sync a downloaded collection with its current contents on the server."
+    },
+    "redownloadItem": "重新下載",
+    "@redownloadItem": {
+        "description": "Menu entry to replace the downloaded files and metadata of an already downloaded item with fresh copies from the server, without removing the download."
+    },
+    "redownloadQueued": "已開始重新下載",
+    "@redownloadQueued": {
+        "description": "Snackbar confirmation shown after the user starts redownloading an already downloaded item."
+    },
+    "redownloadConfirmation": "要取代已下載的 {size} 檔案嗎？",
+    "@redownloadConfirmation": {
+        "description": "Confirmation prompt shown before redownloading a large item, replacing its downloaded files with fresh copies from the server. The size is the current size of the files on disk.",
+        "placeholders": {
+            "size": {
+                "type": "String",
+                "example": "1.2 GB"
+            }
+        }
+    }
 }

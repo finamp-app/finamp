@@ -25,7 +25,16 @@ class FinampUserHelper {
   }
 
   Future<void> setAuthHeader() async {
-    authorizationHeader = await jellyfin_api.getAuthHeader(deviceId: deviceId);
+    authorizationHeaders = await buildHeaders(currentUser?.customHeaders ?? <String, String>{});
+  }
+
+  static const httpAuthorizationHeader = "Authorization";
+
+  Future<Map<String, String>> buildHeaders(Map<String, String> customHeaders) async {
+    final jellyfinAuth = await jellyfin_api.getAuthHeader(deviceId: deviceId);
+    final headers = Map.of(customHeaders);
+    headers[httpAuthorizationHeader] = jellyfinAuth;
+    return headers;
   }
 
   final _isar = GetIt.instance<Isar>();
@@ -45,9 +54,16 @@ class FinampUserHelper {
   FinampUser? get currentUser => _currentUserCache ??= _isar.finampUsers.getSync(0);
   FinampUser? _currentUserCache;
 
+  /// The background API isolate receives network hand-off notifications before
+  /// Isar's cross-isolate watcher is guaranteed to run.  Clear its snapshot so
+  /// the next request reads the newly selected local/public address directly.
+  void refreshCurrentUser() {
+    _currentUserCache = null;
+  }
+
   Iterable<FinampUser> get finampUsers => _isar.finampUsers.where().findAllSync();
 
-  late String authorizationHeader;
+  late Map<String, String> authorizationHeaders;
 
   static final Provider<FinampUser?> currentUserProvider = Provider((ref) {
     return GetIt.instance<FinampUserHelper>().currentUser;

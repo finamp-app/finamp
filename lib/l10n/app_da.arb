@@ -556,7 +556,7 @@
     "@accentColorTitle": {
         "description": "Title for the accent color picker sheet"
     },
-    "systemAccentColor": "Brug System Accent",
+    "systemAccentColor": "Brug System Accent Farve",
     "@systemAccentColor": {
         "description": "Title of the System Accent Color setting."
     },
@@ -616,7 +616,7 @@
     "@playbackModeTranscoding": {
         "description": "Feature chip that is shown when tracks are being transcoded by the server"
     },
-    "kiloBitsPerSecondLabel": "{bitrate} kbps",
+    "kiloBitsPerSecondLabel": "{bitrate} KiB/s",
     "@kiloBitsPerSecondLabel": {
         "description": "Label for the bitrate of a track or for transcoding. The value will be the bitrate in kilobits per second.",
         "placeholders": {
@@ -643,7 +643,7 @@
         "description": "Menu label for starting a radio from a playlist, album, etc."
     },
     "bufferSizeTitle": "Buffer Størrelse",
-    "bufferSizeSubtitle": "Størrelse af bufferen i MB. Kræver en genstart",
+    "bufferSizeSubtitle": "Størrelse af bufferen i MiB. Kræver en genstart",
     "skipToPreviousTrackButtonTooltip": "Spring til begyndelsen af sidste track",
     "@skipToPreviousTrackButtonTooltip": {
         "description": "Tooltip for the button that skips to the beginning of the current track or to the previous track"
@@ -684,7 +684,7 @@
     "@moveAddToQueue": {
         "description": "Used for moving a track to the end of the queue, to play after all prior tracks from the queue have played"
     },
-    "yourLikes": "Dine Likes",
+    "yourLikes": "Dine Likes (fra \"{trackName}\")",
     "@yourLikes": {
         "description": "Title for the queue source when the user is playing their liked tracks"
     },
@@ -1319,7 +1319,7 @@
     "@quickConnectAuthorizationMenuTitle": {
         "description": "Title for the quick connect authorization menu that allows the user to authorize a quick connect request from another device"
     },
-    "quickConnectAuthorizationMenuStateTitleProcessing": "Prøver at Autorisere Anmodning",
+    "quickConnectAuthorizationMenuStateTitleProcessing": "Autoriserer Anmodning",
     "@quickConnectAuthorizationMenuStateTitleProcessing": {
         "description": "Title for the quick connect authorization menu state info (above the input field) while a request is being processed"
     },
@@ -1397,7 +1397,7 @@
     "@previousTracksPersistenceModeSelectorTitle": {
         "description": "Title for setting that allows to override state of previous tracks header in queue list"
     },
-    "previousTracksPersistenceModeSelectorSubtitle": "Hvis du åbner kø panelet, de tidligere spor valg skal være...",
+    "previousTracksPersistenceModeSelectorSubtitle": "Hvis du åbner kø panelet, de tidligere spor valg skal være…",
     "@previousTracksPersistenceModeSelectorSubtitle": {
         "description": "Subtitle for setting that allows to override state of previous tracks header in queue list"
     },
@@ -1546,7 +1546,7 @@
     "@shuffleSomeToQueue": {
         "description": "Used for shuffling some tracks to the end of the regular queue, to play after all prior tracks from the queue have played"
     },
-    "confirmPlayNext": "{type, select, track{Track} album{Album} artist{Artist} playlist{Playlist} genre{Genre} other{Item}} vil spille efter",
+    "confirmPlayNext": "{type, select, track{Track} album{Album} artist{Artist} playlist{Playlist} genre{Genre} disc{Disc} other{Item}} vil spille efter",
     "@confirmPlayNext": {
         "description": "A confirmation message that is shown after successfully adding a track to the front of the \"Next Up\" queue",
         "placeholders": {
@@ -1636,7 +1636,7 @@
     "@playbackSpeedIncreaseLabel": {
         "description": "Label for the button in the speed menu that increases the playback speed."
     },
-    "queuesScreen": "Gendan Spiller Nu",
+    "queuesScreen": "Forbi Køerne",
     "@queuesScreen": {
         "description": "Title for the screen where older now playing queues can be restored"
     },
@@ -1866,7 +1866,7 @@
     "@homeScreenSectionPresetForgottenFavoriteTracksTitle": {
         "description": "Title for the forgotten favorite tracks preset section, which can be added to the home screen"
     },
-    "retryPageLoad": "Fejlede at indlæse genstande fra serveren.  Klik for at prøve igen.",
+    "retryPageLoad": "Kunne ikke indlæse genstande fra serveren.  Klik for at prøve igen.",
     "noFilterActive": "Ingen Filter Aktiv",
     "@noFilterActive": {
         "description": "Message in sort & filter row when no filters are active"
@@ -1910,5 +1910,312 @@
     "serverSharingMenuDescription": "Deling af din server addresse kan være brugbart til at sætte nye klienter op på samme lokale netværk som din Jellyfin server,",
     "@serverSharingMenuDescription": {
         "description": "Description text shown in the server sharing menu, right below the controls"
+    },
+    "customizeHomeScreen": "Personliggør Hjemmeskærm",
+    "@customizeHomeScreen": {
+        "description": "Label for home screen customize button"
+    },
+    "trayNothingPlaying": "Intet spiller",
+    "@trayNothingPlaying": {
+        "description": "Disabled system tray menu entry shown in place of the current track when nothing is playing"
+    },
+    "quickSettingsLayoutLink": "Alle layout & tema indstillinger",
+    "quickSettingsAllSettingsLink": "Alle Indstillinger",
+    "quickSettingsNetworkLink": "konfigurer den lokale adresse for din server",
+    "loginFlowLocalNetworkServersNoResults": "Ingen server registreret endnu - du bliver måske nød til at indtaste server adressen manuelt.",
+    "closeToTrayTitle": "Luk til systembakken",
+    "@closeToTrayTitle": {
+        "description": "Desktop only. Title of the setting that hides the window to the system tray instead of quitting when it is closed"
+    },
+    "minimizeToTrayTitle": "Minimer til systembakken",
+    "@minimizeToTrayTitle": {
+        "description": "Desktop only. Title of the setting that hides the window to the system tray when it is minimized"
+    },
+    "minimizeToTraySubtitle": "Gem vinduet til systembakken når den er minimeret.",
+    "themeSettingTitle": "App farve tema (mørk/lys)",
+    "@themeSettingTitle": {
+        "description": "Title for the setting that allows you to override the system theme and force dark or light mode"
+    },
+    "clientCertificateImportSuccess": "Certifikat importeret med succes",
+    "@clientCertificateImportSuccess": {
+        "description": "Message shown after successfully importing a client certificate."
+    },
+    "clientCertificateImportError": "Kunne ikke importere certifikat",
+    "@clientCertificateImportError": {
+        "description": "Error message shown when importing a client certificate fails."
+    },
+    "clientCertificateRequired": "Klient certifikat påkrævet",
+    "@clientCertificateRequired": {
+        "description": "Message shown on the server selection screen when the server requires a client certificate to be provided."
+    },
+    "cancelChanges": "Annuller ændringer",
+    "@cancelChanges": {
+        "description": "Button on sort and filter menu that clears any pending changes."
+    },
+    "applyChangesOnClose": "Ændringer vil blive anvendt når menuen lukkes",
+    "@applyChangesOnClose": {
+        "description": "Notification on sort and filter menu that currently pending changes will be automatically applied on close."
+    },
+    "removeFromQueue": "Fjern Fra Kø",
+    "unknownVersion": "Ukendt Version",
+    "@unknownVersion": {
+        "description": "Reported server version if request fails"
+    },
+    "isFavoriteFilter": "Favoritter",
+    "@isFavoriteFilter": {
+        "description": "Name of favorite filter"
+    },
+    "isUnplayedFilter": "Uspillet",
+    "@isUnplayedFilter": {
+        "description": "Name of unplayed items filter"
+    },
+    "isFullyDownloadedFilter": "Fuldt overført",
+    "@isFullyDownloadedFilter": {
+        "description": "Name of fully downloaded items filter"
+    },
+    "genreFilter": "Genre: {name}",
+    "@genreFilter": {
+        "description": "Name of genreFilter",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "artistFilter": "Kunstner: {name}",
+    "@artistFilter": {
+        "description": "Name of artistFilter",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "startsWithFilter": "Starter med: {letter}",
+    "@startsWithFilter": {
+        "description": "Name of starts with letter filter",
+        "placeholders": {
+            "letter": {
+                "type": "String"
+            }
+        }
+    },
+    "searchTermFilter": "Søg:{searchTerm}",
+    "@searchTermFilter": {
+        "description": "Name of search term filter",
+        "placeholders": {
+            "searchTerm": {
+                "type": "String"
+            }
+        }
+    },
+    "allTypes": "Alle Typer",
+    "noPreviousQueueFoundToPlay": "Ingen tidligere kø fundet til at afspille.",
+    "@noPreviousQueueFoundToPlay": {
+        "description": "Message if play previous queue quick action fails"
+    },
+    "randomPlaylistAction": "Tilfældig Afspilningsliste",
+    "@randomPlaylistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomArtistAction": "Tilfældig Kunstner",
+    "@randomArtistAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "randomGenreAction": "Tilfældig Genre",
+    "@randomGenreAction": {
+        "description": "Name of a home screen quick action"
+    },
+    "editAction": "Rediger Handling",
+    "@editAction": {
+        "description": "Button to edit a quick action"
+    },
+    "keepScreenOnSubtitle": "Hvornår skærmen skal holdes tændt",
+    "keepScreenOnAlwaysOn": "Altid Tændt",
+    "discUnknown": "Disk Ukendt",
+    "@discUnknown": {
+        "description": "Shown when the disc number is unknown or not set for a group of tracks on the album screen"
+    },
+    "downloadDialogDownloadLocationLabel": "Overførsel Lokation",
+    "@downloadDialogDownloadLocationLabel": {
+        "description": "Label for the dropdown in the download dialog that selects where the download is stored. Only shown when multiple download locations are available."
+    },
+    "downloadDialogPath": "Sti:{path}",
+    "@downloadDialogPath": {
+        "description": "Shows the file system path of the selected download location in the download dialog.",
+        "placeholders": {
+            "path": {
+                "type": "String",
+                "example": "/storage/emulated/0/Android/data/com.unicornsonlsd.finamp/files"
+            }
+        }
+    },
+    "downloadDialogTranscodeFilesTitle": "Omkod Filer?",
+    "@downloadDialogTranscodeFilesTitle": {
+        "description": "Title of the checkbox in the download dialog that toggles whether the downloaded tracks are transcoded."
+    },
+    "downloadDialogFileSizeLabel": "Fil Størrelse:",
+    "@downloadDialogFileSizeLabel": {
+        "description": "Label for the original vs. transcoded file size line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "downloadDialogFormatLabel": "Format:",
+    "@downloadDialogFormatLabel": {
+        "description": "Label for the original vs. transcoded audio format line in the download dialog's transcode summary. Should ideally have a colon at the end."
+    },
+    "doTranscode": "Overfør som {codec} @ {bitrate}{size, select, null{} other{ - ~{size}}}",
+    "@doTranscode": {
+        "placeholders": {
+            "bitrate": {
+                "type": "String",
+                "example": "123kbps"
+            },
+            "codec": {
+                "type": "String",
+                "example": "OPUS"
+            },
+            "size": {
+                "type": "String",
+                "example": "167 MB"
+            }
+        },
+        "description": "Dropdown option to download transcoded version of tracks"
+    },
+    "dontTranscode": "Hent original{description, select, null{} other{ - {description}}}",
+    "@dontTranscode": {
+        "placeholders": {
+            "description": {
+                "type": "String",
+                "example": "456 MB FLAC"
+            }
+        },
+        "description": "Dropdown option to download original version of tracks"
+    },
+    "fontSizeOptionSmall": "Lille",
+    "@fontSizeOptionSmall": {
+        "description": "Font size option for things like the lyrics view. Small means a smaller font size."
+    },
+    "fontSizeOptionMedium": "Mellem",
+    "@fontSizeOptionMedium": {
+        "description": "Font size option for things like the lyrics view. Medium means a medium font size."
+    },
+    "fontSizeOptionLarge": "Stor",
+    "@fontSizeOptionLarge": {
+        "description": "Font size option for things like the lyrics view. Large means a larger font size."
+    },
+    "keepScreenOn": "Hold Skærm Tændt",
+    "@keepScreenOn": {
+        "description": "Option to keep the screen on while using the app"
+    },
+    "keepScreenOnWhilePlaying": "Når Musik Spiller",
+    "quickSettingsScreen": "Hurtige Indstillinger",
+    "quickSettingsTabsLink": "Omroker og skjul faner",
+    "removeSection": "Fjern Sektion",
+    "@removeSection": {
+        "description": "Button to remove a home screen section"
+    },
+    "sectionsMenu": "Sektion",
+    "@sectionsMenu": {
+        "description": "Title for home screen sections edit menu"
+    },
+    "sectionMenuSubtitle": "Vælg og omroker sektioner vis på hjemmeskærmen.",
+    "@sectionMenuSubtitle": {
+        "description": "Subtitle for home screen sections edit menu"
+    },
+    "editSection": "Rediger sektion",
+    "@editSection": {
+        "description": "Label for edit home section menu entry"
+    },
+    "recentQueues": "Nylige Køer",
+    "@recentQueues": {
+        "description": "Name of a home screen section preset"
+    },
+    "addNewSection": "Tilføj Ny Sektion",
+    "@addNewSection": {
+        "description": "Button to add a new home screen section"
+    },
+    "preferLocalNetworkPublicAddressSettingDescription": "Den primære adresse brugt til at forbinde til din Jellyfin server",
+    "preferLocalNetworkEnableSwitchDescription": "Om der skal bruges en anden adresse når du er på det lokale netværk af din jellyfin server",
+    "preferLocalNetworkTargetAddressLocalSettingTitle": "Lokal Netværk adresse",
+    "sortFilter": "Sorter & Filtrer",
+    "@sortFilter": {
+        "description": "title for Sort & Filter menu"
+    },
+    "outputMenuOpenConnectionSettingsButtonTitle": "Forbind til en enhed",
+    "@outputMenuOpenConnectionSettingsButtonTitle": {
+        "description": "Button title for connecting to a device from the output menu"
+    },
+    "preferLocalNetworkActiveAddressInfoText": "Aktive Adresse",
+    "@preferLocalNetworkActiveAddressInfoText": {
+        "description": "Shows the active address inside the network settings screen so the user can see if this feature works"
+    },
+    "missingSchemaError": "URL skal starte med http(s)://",
+    "@missingSchemaError": {
+        "description": "Snackbar message when the user changes their home/public address but it doesn't start with http"
+    },
+    "removeFilter": "Fjern Dette Filter",
+    "@removeFilter": {
+        "description": "Tooltip for removable filter chips in Sort & Filter row"
+    },
+    "removeFilters": "Fjern Filtre",
+    "@removeFilters": {
+        "description": "Title for remove filters only variant of sort and filter menu"
+    },
+    "connected": "Forbundet",
+    "@connected": {
+        "description": "Fallback for 'Connected to <server name>' message while server info is loaded"
+    },
+    "timerMinutes": "{minutes} min",
+    "@timerMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        },
+        "description": "Label for sleep timer duration slider"
+    },
+    "timerTracks": "{tracks} spor",
+    "@timerTracks": {
+        "placeholders": {
+            "tracks": {
+                "type": "int"
+            }
+        },
+        "description": "Label for sleep timer track count slider"
+    },
+    "noSearchResults": "Intet søge resultat.",
+    "@noSearchResults": {
+        "description": "Message in home screen section editor search widget when no results are returned"
+    },
+    "homeScreenImageSizeTitle": "Hjemmeskærm Tile Størrelse",
+    "@homeScreenImageSizeTitle": {
+        "description": "Title of home screen tile image size setting"
+    },
+    "inPlaylist": "I Afspilningsliste",
+    "@inPlaylist": {
+        "description": "Name of 'In Playlist' content type"
+    },
+    "queues": "Køer",
+    "@queues": {
+        "description": "Name of home screen section type which shows the latest played queues"
+    },
+    "favoritePlaylists": "Favorit Afspilningslister",
+    "@favoritePlaylists": {
+        "description": "Name of a home screen section preset"
+    },
+    "favoriteGenres": "Favorit Genre",
+    "@favoriteGenres": {
+        "description": "Name of a home screen section preset"
+    },
+    "frequentlyPlayedTracks": "Ofte Spillede Spor",
+    "@frequentlyPlayedTracks": {
+        "description": "Name of a home screen section preset"
+    },
+    "surpriseMeActionDescription": "Starter 'Kontinuerlig' radio fra et tilfældigt spor",
+    "@surpriseMeActionDescription": {
+        "description": "Description of a home screen quick action"
+    },
+    "previousQueueAction": "Forrige Kø",
+    "@previousQueueAction": {
+        "description": "Name of a home screen quick action"
     }
 }

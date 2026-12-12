@@ -8,6 +8,7 @@ import 'package:collection/collection.dart';
 import 'package:finamp/components/PlayerScreen/queue_source_helper.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/components/now_playing_bar.dart';
+import 'package:finamp/extensions/list.dart';
 import 'package:finamp/gen/assets.gen.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
@@ -32,7 +33,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart';
 
+import '../extensions/localizations.dart';
 import '../models/music_slices.dart';
+
+enum OversizedSavedQueueHandling { abort, truncate, loadFully }
 
 /// A track queueing service for Finamp.
 class QueueService {
@@ -98,13 +102,10 @@ class QueueService {
   FinampStorableQueueInfo? _failedSavedQueue;
   static const int _maxSavedQueues = 60;
 
-  static int get maxInitialQueueItems => Platform.isIOS || Platform.isMacOS
-      ? 1000
-      : Platform.isAndroid
-      ? 1000
-      : 1000;
+  final _initialQueueLoad = Completer<void>();
 
-  static int get maxQueueItems => Platform.isIOS || Platform.isMacOS ? 1500 : 5000;
+  static int get queueRadioLimit =>
+      ((FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit) * 0.5).ceil();
 
   QueueService() {
     // _queueServiceLogger.level = Level.OFF;
@@ -139,7 +140,7 @@ class QueueService {
       // pausing/seeking is occurring
       // We also update on every track switch.
       if ((_saveUpdateCycleCount >= 5 && !_audioHandler.paused) || _saveUpdateImmediate) {
-        if (_savedQueueState == SavedQueueState.pendingSave && !_audioHandler.paused) {
+        if (_savedQueueState.isPending && !_audioHandler.paused) {
           _savedQueueState = SavedQueueState.saving;
         }
         if (_savedQueueState == SavedQueueState.saving) {
@@ -196,6 +197,8 @@ class QueueService {
         .map((e) => e.tag as FinampQueueItem)
         .toList();
     _latestShuffleIndices = _audioHandler.sequenceState.shuffleIndices;
+
+    final previousTrackId = _currentTrack?.id;
 
     _queuePreviousTracks.clear();
     _queueNextUp.clear();
@@ -322,7 +325,9 @@ class QueueService {
     _audioHandler.queueTitle.add("Finamp");
 
     if (_savedQueueState == SavedQueueState.saving) {
-      _saveCurrentQueue(withPosition: false);
+      // Keep the seek position unless the track changed, otherwise a paused queue restores from the start
+      final sameTrack = _currentTrack != null && _currentTrack!.id == previousTrackId;
+      _saveCurrentQueue(withPosition: sameTrack);
       _queueServiceLogger.finest("Saved new rebuilt queue");
       _saveUpdateImmediate = false;
       _saveUpdateCycleCount = 0;
@@ -341,8 +346,8 @@ class QueueService {
     final queueToSave = getQueue();
     List<int> shuffleIndices = [..._latestShuffleIndices];
     // if we exceeded the queue size limit, remove as many tracks from previousTracks as needed
-    if (queueToSave.fullQueue.length > maxQueueItems) {
-      final excess = queueToSave.fullQueue.length - maxQueueItems;
+    if (queueToSave.fullQueue.length > queueRadioLimit) {
+      final excess = queueToSave.fullQueue.length - queueRadioLimit;
       // create a copy of previous tracks to avoid modifying the original list, which is tied directly to Finamp's internal queue
       var trimmedPreviousTracks = [...queueToSave.previousTracks];
       List<int> indicesToRemove = [];
@@ -382,33 +387,66 @@ class QueueService {
     return info;
   }
 
-  Future<void> performInitialQueueLoad() async {
-    if (_savedQueueState == SavedQueueState.preInit) {
-      try {
-        _savedQueueState = SavedQueueState.init;
-        archiveSavedQueue(inInit: true);
-        var info = _queuesBox.get("latest");
-        if (info != null) {
-          var keys = _queuesBox.values.map((x) => DateTime.fromMillisecondsSinceEpoch(x.creation)).toList();
-          keys.sort();
-          _queueServiceLogger.finest("Stored queue dates: $keys");
-          if (keys.length > _maxSavedQueues) {
-            var extra = keys.getRange(0, keys.length - _maxSavedQueues).map((e) => e.millisecondsSinceEpoch.toString());
-            _queueServiceLogger.finest("Deleting stored queues: $extra");
-            unawaited(_queuesBox.deleteAll(extra));
-          }
+  /// Returns the saved queue history (excluding the live "latest" queue),
+  /// newest first.
+  List<FinampStorableQueueInfo> getRecentQueueHistory() {
+    final queueMap = _queuesBox.toMap();
+    queueMap.remove("latest");
+    final queueList = queueMap.values.toList();
+    queueList.sort((x, y) => y.creation - x.creation);
+    return queueList;
+  }
 
-          if (FinampSettingsHelper.finampSettings.autoloadLastQueueOnStartup && !await _hasInitialPlayLink()) {
-            await loadSavedQueue(info);
-          } else {
-            _savedQueueState = SavedQueueState.pendingSave;
-          }
+  /// Startup queue restore, called once from main().
+  Future<void> performInitialQueueLoad() async {
+    if (_savedQueueState != SavedQueueState.preInit) return;
+    try {
+      _savedQueueState = SavedQueueState.init;
+      archiveSavedQueue(inInit: true);
+      var info = _queuesBox.get("latest");
+      if (info != null) {
+        var keys = _queuesBox.values.map((x) => DateTime.fromMillisecondsSinceEpoch(x.creation)).toList();
+        keys.sort();
+        _queueServiceLogger.finest("Stored queue dates: $keys");
+        if (keys.length > _maxSavedQueues) {
+          var extra = keys.getRange(0, keys.length - _maxSavedQueues).map((e) => e.millisecondsSinceEpoch.toString());
+          _queueServiceLogger.finest("Deleting stored queues: $extra");
+          unawaited(_queuesBox.deleteAll(extra));
         }
-      } catch (e) {
-        _queueServiceLogger.severe(e);
-        rethrow;
+
+        if (FinampSettingsHelper.finampSettings.autoloadLastQueueOnStartup && !await _hasInitialPlayLink()) {
+          await loadSavedQueue(info);
+        } else {
+          _savedQueueState = SavedQueueState.pendingSave;
+        }
+      }
+    } catch (e) {
+      _queueServiceLogger.severe(e);
+      rethrow;
+    } finally {
+      if (!_initialQueueLoad.isCompleted) {
+        _initialQueueLoad.complete();
       }
     }
+  }
+
+  /// Completes when the startup restore finishes, and never errors.
+  Future<void> get initialQueueLoaded => _initialQueueLoad.future;
+
+  /// Waits for the startup restore, then loads the latest saved queue if that restore skipped it.
+  Future<bool> ensureQueueLoaded() async {
+    await _initialQueueLoad.future;
+    if (_currentTrack == null && _audioHandler.audioSources.isEmpty) {
+      if (_savedQueueState == SavedQueueState.failed) {
+        await retryQueueLoad();
+      } else if (_savedQueueState == SavedQueueState.pendingSave) {
+        final info = _queuesBox.get("latest");
+        if (info != null) {
+          await loadSavedQueue(info);
+        }
+      }
+    }
+    return _currentTrack != null || _audioHandler.audioSources.isNotEmpty;
   }
 
   Future<bool> _hasInitialPlayLink() async {
@@ -432,9 +470,18 @@ class QueueService {
     }
   }
 
-  Future<void> retryQueueLoad() async {
-    if (_savedQueueState == SavedQueueState.failed && _failedSavedQueue != null) {
-      await loadSavedQueue(_failedSavedQueue!);
+  Future<void> retryQueueLoad({
+    OversizedSavedQueueHandling oversizeHandling = OversizedSavedQueueHandling.abort,
+  }) async {
+    if (_savedQueueState.isFailed && _failedSavedQueue != null) {
+      await loadSavedQueue(_failedSavedQueue!, oversizeHandling: oversizeHandling);
+    }
+  }
+
+  Future<void> cancelQueueLoad() async {
+    if (_savedQueueState == SavedQueueState.loading || _savedQueueState.isFailed) {
+      _savedQueueState = SavedQueueState.canceled;
+      refreshQueueStream();
     }
   }
 
@@ -442,6 +489,7 @@ class QueueService {
     FinampStorableQueueInfo info, {
     Map<jellyfin_models.BaseItemId, jellyfin_models.BaseItemDto>? existingItems,
     bool isReload = false,
+    OversizedSavedQueueHandling oversizeHandling = OversizedSavedQueueHandling.abort,
   }) async {
     final playbackHistoryService = GetIt.instance<PlaybackHistoryService>();
     if (_savedQueueState == SavedQueueState.loading) {
@@ -450,8 +498,23 @@ class QueueService {
     _queueServiceLogger.info("Loading stored queue: $info");
 
     SavedQueueState finalState = SavedQueueState.failed;
+    // min/max queue indexes to truncate to
+    (int, int)? truncateLimits;
     try {
       _savedQueueState = SavedQueueState.loading;
+      final maxSize = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
+      if (info.trackCount > maxSize) {
+        switch (oversizeHandling) {
+          case OversizedSavedQueueHandling.abort:
+            finalState = SavedQueueState.failedOversized;
+            _queueServiceLogger.info("Aborting auto-restore of large queue with ${info.trackCount} tracks");
+            return;
+          case OversizedSavedQueueHandling.truncate:
+            truncateLimits = (info.previousTracks.length, min(info.trackCount, maxSize + info.previousTracks.length));
+          case OversizedSavedQueueHandling.loadFully:
+            break;
+        }
+      }
       if (info.trackCount == 0) {
         finalState = SavedQueueState.pendingSave;
         return;
@@ -460,6 +523,10 @@ class QueueService {
 
       List<jellyfin_models.BaseItemId> allIds =
           info.previousTracks + ((info.currentTrack == null) ? [] : [info.currentTrack!]) + info.nextUp + info.queue;
+      // No need to load items for tracks we will truncate
+      if (truncateLimits != null) {
+        allIds = allIds.sublist(truncateLimits.$1, truncateLimits.$2);
+      }
       allIds.addAll(info.sourceList.where((x) => x.wantsItem).map((x) => jellyfin_models.BaseItemId(x.id)));
       Map<jellyfin_models.BaseItemId, jellyfin_models.BaseItemDto> idMap = existingItems ?? {};
 
@@ -537,7 +604,12 @@ class QueueService {
       int i = 0;
       int j = 0;
       void processTrack(jellyfin_models.BaseItemId id) {
-        if (idMap.containsKey(id) && idMap[id] != null) {
+        bool truncated = false;
+        if (truncateLimits != null) {
+          final truncateIndex = order == null ? i : order.indexOf(i);
+          truncated = truncateIndex < truncateLimits.$1 || truncateIndex >= truncateLimits.$2;
+        }
+        if (!truncated && idMap.containsKey(id) && idMap[id] != null) {
           items.add(idMap[id]!);
           sources.add(allSources[i].withItem(idMap[jellyfin_models.BaseItemId(allSources[i].id)]));
           postDropIndices.add(j);
@@ -567,10 +639,16 @@ class QueueService {
       assert(order == null || order.length == items.length);
 
       int loadedTracks = items.length;
-      int droppedTracks = info.trackCount - loadedTracks;
+      // Truncations are directly user-confirmed and do not need to count as dropped tracks.
+      int expectedTracks = truncateLimits == null ? info.trackCount : truncateLimits.$2 - truncateLimits.$1;
+      int droppedTracks = expectedTracks - loadedTracks;
 
       if (_savedQueueState != SavedQueueState.loading) {
-        return Future.error("Loading of saved Queue was interrupted.");
+        if (_savedQueueState == SavedQueueState.canceled) {
+          return;
+        } else {
+          throw "Loading of saved Queue was interrupted.";
+        }
       }
 
       if (loadedTracks > 0) {
@@ -606,7 +684,7 @@ class QueueService {
       // Do not overwrite state or bump reporting if loading was interrupted by the user starting a new queue
       if (_savedQueueState == SavedQueueState.loading) {
         _savedQueueState = finalState;
-        if (finalState == SavedQueueState.failed) {
+        if (finalState.isFailed) {
           _failedSavedQueue = info;
         }
         refreshQueueStream();
@@ -629,6 +707,21 @@ class QueueService {
   }) async {
     // _initialQueue = list; // save original PlaybackList for looping/restarting and meta info
 
+    order ??= FinampPlaybackOrder.linear;
+
+    final limit = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
+    if (items.length > limit) {
+      // If item is to be shuffled, we need to preshuffle before the limit is applied to reach all tracks
+      if (order == FinampPlaybackOrder.shuffled) {
+        order = FinampPlaybackOrder.linear;
+        items = List.of(items);
+        items.shuffle();
+      }
+      final fullSize = items.length;
+      items = items.safeSliceByLength(0, limit);
+      GlobalSnackbar.message((context) => context.l10n.oversizedQueueItemTruncated(fullSize, items.length));
+    }
+
     await _replaceWholeQueue(
       itemList: items,
       source: source,
@@ -646,18 +739,36 @@ class QueueService {
   Future<void> startSlicePlayback(PlayableSlice slice) async => _startSlicePlayback(slice: slice);
 
   Future<void> _startSlicePlayback({required PlayableSlice slice, bool beginPlaying = true}) async {
+    final limit = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
     switch (slice) {
       case BasePlayableSlice():
       case GroupedPlayableSlice():
-      case PreCachedPlayableSlice() when slice.shuffleState == SliceShuffleState.playerShuffled:
+      case PreCachedPlayableSlice()
+          when slice.shuffleState == SliceShuffleState.playerShuffled || slice.cachedTracks.length > limit:
+        // We don't really expect to be hitting the queue limit with cached Tracks, so trying to shortcut the resolve isn't needed.
         final base = await slice.resolve();
-        final order = switch (base.shuffleState) {
+        var order = switch (base.shuffleState) {
           SliceShuffleState.preShuffled => FinampPlaybackOrder.linear,
           SliceShuffleState.playerShuffled => FinampPlaybackOrder.shuffled,
           SliceShuffleState.linear => FinampPlaybackOrder.linear,
         };
+
+        List<jellyfin_models.BaseItemDto> items = base.items;
+        if (base.items.length > limit) {
+          // If item is to be shuffled, we need to preshuffle before the limit is applied to reach all tracks
+          if (order == FinampPlaybackOrder.shuffled) {
+            order = FinampPlaybackOrder.linear;
+            items = List.of(base.items);
+            items.shuffle();
+          }
+          items = items.safeSliceByLength(0, limit);
+          GlobalSnackbar.message(
+            (context) => context.l10n.oversizedQueueItemTruncated(base.items.length, items.length),
+          );
+        }
+
         await _replaceWholeQueue(
-          itemList: base.items,
+          itemList: items,
           source: base.source,
           order: order,
           initialIndex: order == FinampPlaybackOrder.linear ? base.startingIndex : null,
@@ -681,7 +792,7 @@ class QueueService {
           "Started playing '${slice.source.name.getLocalized(GlobalSnackbar.requireL10n)}' (${slice.source.type}), pending additional tracks",
         );
         _queueServiceLogger.info("Items for queue: [${slice.cachedTracks.map((e) => e.name).join(", ")}]");
-        final additionalTracks = List.of(await slice.fetchTracks);
+        var additionalTracks = List.of(await slice.fetchTracks);
         if (!slice.combineTracks) {
           assert(() {
             for (int i = 0; i < slice.cachedTracks.length; i++) {
@@ -694,6 +805,14 @@ class QueueService {
           for (var track in slice.cachedTracks) {
             additionalTracks.remove(track);
           }
+        }
+        final itemSize = additionalTracks.length + slice.cachedTracks.length;
+        if (additionalTracks.length + slice.cachedTracks.length > limit) {
+          additionalTracks = additionalTracks.safeSliceByLength(0, limit - slice.cachedTracks.length);
+          GlobalSnackbar.message(
+            (context) =>
+                context.l10n.oversizedQueueItemTruncated(itemSize, additionalTracks.length + slice.cachedTracks.length),
+          );
         }
         // TODO verify we haven't made other queue changes?
         await _insertFollowupItems(additionalTracks, slice.source, slice.cachedTracks.length);
@@ -711,7 +830,7 @@ class QueueService {
     int? nextUpLength,
     List<int>? shuffleOrder,
     Duration? initialSeekPosition,
-    FinampPlaybackOrder? order,
+    required FinampPlaybackOrder order,
     bool beginPlaying = true,
     bool isRestoredQueue = false,
     bool skipRadioCacheInvalidation = false,
@@ -749,8 +868,6 @@ class QueueService {
         invalidateRadioCache();
       }
 
-      order ??= FinampPlaybackOrder.linear;
-
       nextUpLength ??= 0;
 
       if (initialIndex == null) {
@@ -762,13 +879,11 @@ class QueueService {
       }
 
       if (initialIndex >= itemList.length) {
-        return Future.error("initialIndex is bigger than the itemList! ($initialIndex >= ${itemList.length})");
+        throw "initialIndex is bigger than the itemList! ($initialIndex >= ${itemList.length})";
       }
 
       if (initialIndex + nextUpLength >= itemList.length) {
-        return Future.error(
-          "nextUpLength is longer than available items! ($nextUpLength >= ${itemList.length - initialIndex})",
-        );
+        throw "nextUpLength is longer than available items! ($nextUpLength >= ${itemList.length - initialIndex})";
       }
 
       _queueServiceLogger.info("Replacing whole queue with ${itemList.length} items.");
@@ -907,7 +1022,7 @@ class QueueService {
     queueServiceLogger.info("Stopping playback");
 
     archiveSavedQueue();
-    if (_savedQueueState == SavedQueueState.pendingSave) {
+    if (_savedQueueState.isPending) {
       _savedQueueState = SavedQueueState.saving;
     }
 
@@ -934,10 +1049,19 @@ class QueueService {
       return _startSlicePlayback(slice: slice, beginPlaying: false);
     }
     final baseSlice = await slice.resolve(preShuffle: true);
-    final items = baseSlice.items;
+    List<jellyfin_models.BaseItemDto> items;
+    final limit = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
+    if (baseSlice.items.length > limit) {
+      items = baseSlice.items.safeSliceByLength(0, limit);
+      GlobalSnackbar.message(
+        (context) => context.l10n.oversizedQueueItemTruncated(baseSlice.items.length, items.length),
+      );
+    } else {
+      items = baseSlice.items;
+    }
 
     try {
-      if (_savedQueueState == SavedQueueState.pendingSave) {
+      if (_savedQueueState.isPending) {
         _savedQueueState = SavedQueueState.saving;
       }
       List<FinampQueueItem> queueItems = [];
@@ -969,10 +1093,19 @@ class QueueService {
       return _startSlicePlayback(slice: slice, beginPlaying: false);
     }
     final baseSlice = await slice.resolve(preShuffle: true);
-    final items = baseSlice.items;
+    List<jellyfin_models.BaseItemDto> items;
+    final limit = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
+    if (baseSlice.items.length > limit) {
+      items = baseSlice.items.safeSliceByLength(0, limit);
+      GlobalSnackbar.message(
+        (context) => context.l10n.oversizedQueueItemTruncated(baseSlice.items.length, items.length),
+      );
+    } else {
+      items = baseSlice.items;
+    }
 
     try {
-      if (_savedQueueState == SavedQueueState.pendingSave) {
+      if (_savedQueueState.isPending) {
         _savedQueueState = SavedQueueState.saving;
       }
       List<FinampQueueItem> queueItems = [];
@@ -1005,10 +1138,19 @@ class QueueService {
       return _startSlicePlayback(slice: slice, beginPlaying: false);
     }
     final baseSlice = await slice.resolve(preShuffle: true);
-    final items = baseSlice.items;
+    List<jellyfin_models.BaseItemDto> items;
+    final limit = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
+    if (baseSlice.items.length > limit) {
+      items = baseSlice.items.safeSliceByLength(0, limit);
+      GlobalSnackbar.message(
+        (context) => context.l10n.oversizedQueueItemTruncated(baseSlice.items.length, items.length),
+      );
+    } else {
+      items = baseSlice.items;
+    }
 
     try {
-      if (_savedQueueState == SavedQueueState.pendingSave) {
+      if (_savedQueueState.isPending) {
         _savedQueueState = SavedQueueState.saving;
       }
       List<FinampQueueItem> queueItems = [];
@@ -1143,6 +1285,47 @@ class QueueService {
     });
   }
 
+  /// Replaces the upcoming tracks with [slice] without interrupting the current track.
+  Future<void> replaceUpcoming(PlayableSlice slice) async {
+    if (_audioHandler.audioSources.isEmpty || _currentTrack == null) {
+      return _startSlicePlayback(slice: slice);
+    }
+
+    final upcomingCount = _queueNextUp.length + _queue.length;
+
+    archiveSavedQueue();
+
+    _order.originalSource = slice.source;
+
+    await addToQueue(slice);
+
+    final adjustedIndicesToRemove = List.generate(
+      upcomingCount,
+      (index) => getActualIndexByLinearIndex(_currentQueueIndex + index + 1),
+    )..sort();
+
+    if (upcomingCount > 0) {
+      int currentRangeEnd = adjustedIndicesToRemove.last;
+      int currentRangeStart = currentRangeEnd;
+      // remove from the back to avoid index shifting
+      for (final adjustedIndex in adjustedIndicesToRemove.reversed.skip(1)) {
+        if (adjustedIndex == currentRangeStart - 1) {
+          currentRangeStart = adjustedIndex;
+        } else {
+          // remove in batches to improve performance
+          await _audioHandler.removeFinampQueueItemRange(currentRangeStart, currentRangeEnd + 1);
+          currentRangeStart = adjustedIndex;
+          currentRangeEnd = adjustedIndex;
+        }
+      }
+      await _audioHandler.removeFinampQueueItemRange(currentRangeStart, currentRangeEnd + 1);
+    }
+
+    _buildQueueFromNativePlayerQueue();
+
+    _queueServiceLogger.fine("Replaced $upcomingCount upcoming items with items from '${slice.source.name}'");
+  }
+
   Future<void> removeQueueItem(FinampQueueItem queueItem) async {
     int? offset = getQueue().getOffsetForQueueItem(queueItem);
     if (offset == null) {
@@ -1157,10 +1340,7 @@ class QueueService {
     if (playbackOrder == FinampPlaybackOrder.shuffled) {
       final newShuffleOrder = [..._shuffleOrder.indices];
       final int itemToMove = newShuffleOrder.removeAt(_currentQueueIndex + oldOffset);
-      newShuffleOrder.insert(
-        oldOffset < newOffset ? _currentQueueIndex + newOffset - 1 : _currentQueueIndex + newOffset,
-        itemToMove,
-      );
+      newShuffleOrder.insert(_currentQueueIndex + newOffset, itemToMove);
       try {
         _shuffleOrder.overrideShuffle(newShuffleOrder);
         await _audioHandler.shuffle();
@@ -1169,7 +1349,7 @@ class QueueService {
       }
     } else {
       final oldIndex = _currentQueueIndex + oldOffset;
-      final newIndex = oldOffset < newOffset ? _currentQueueIndex + newOffset - 1 : _currentQueueIndex + newOffset;
+      final newIndex = _currentQueueIndex + newOffset;
 
       await _audioHandler.moveFinampQueueItem(oldIndex, newIndex);
     }
@@ -1502,7 +1682,7 @@ class QueueService {
       playable:
           isItemPlayable, // this dictates whether clicking on an item will try to play it or browse it in media browsers like Android Auto
       album: item.album,
-      artist: item.artists?.sortedBy((e) => e).join(", ") ?? item.albumArtist,
+      artist: item.artists?.join(", ") ?? item.albumArtist,
       title: item.name ?? "unknown",
       extras: {
         //!!! this ID has to be consistent across the transcoding URL and the playback reporting status, otherwise the server won't show that we're transcoding

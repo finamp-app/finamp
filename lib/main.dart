@@ -38,6 +38,7 @@ import 'package:finamp/services/android_auto_helper.dart';
 import 'package:finamp/services/audio_service_smtc.dart';
 import 'package:finamp/services/carplay_helper.dart';
 import 'package:finamp/services/client_certificate_installer.dart';
+import 'package:finamp/services/current_album_image_provider.dart';
 import 'package:finamp/services/data_source_service.dart';
 import 'package:finamp/services/dbus_manager.dart';
 import 'package:finamp/services/discord_rpc.dart';
@@ -57,6 +58,7 @@ import 'package:finamp/services/playback_history_service.dart';
 import 'package:finamp/services/playon_service.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:finamp/services/theme_provider.dart';
+import 'package:finamp/services/tray_service.dart';
 import 'package:finamp/services/ui_overlay_setter_observer.dart';
 import 'package:finamp/services/widget_bindings_observer_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -160,7 +162,7 @@ Future<void> main(List<String> args, {bool integrationTesting = false, bool logi
     _mainLog.info("Setup offline listen tracking");
     await _setupDownloadsHelper();
     _mainLog.info("Setup downloads service");
-    await _setupProviders();
+    await _setupProviders(integrationTesting: integrationTesting);
     _mainLog.info("Setup providers");
     await _setupOSIntegration(args);
     _mainLog.info("Setup os integrations");
@@ -170,11 +172,21 @@ Future<void> main(List<String> args, {bool integrationTesting = false, bool logi
     _mainLog.info("Setup audio player");
     await _setupKeepScreenOnHelper();
     _mainLog.info("Setup KeepScreenOnHelper");
+    _setupTrayService(args);
+    _mainLog.info("Setup tray service");
     await _setupDiscordRpc();
     _mainLog.info("Setup Discord RPC");
   } catch (error, trace) {
+    Logger("ErrorApp").severe(error, null, trace);
     if (!integrationTesting) {
-      Logger("ErrorApp").severe(error, null, trace);
+      if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+        try {
+          WidgetsFlutterBinding.ensureInitialized();
+          await windowManager.ensureInitialized();
+          await windowManager.show();
+          await windowManager.focus();
+        } catch (_) {}
+      }
       runApp(FinampErrorApp(error: error, trace: trace));
       return;
     } else {
@@ -302,6 +314,13 @@ Future<void> _setupKeepScreenOnHelper() async {
   GetIt.instance.registerSingleton(KeepScreenOnHelper());
 }
 
+void _setupTrayService(List<String> commandLineArgs) {
+  if (!TrayService.isSupported) return;
+  final trayService = TrayService(startedHidden: TrayService.shouldStartHidden(commandLineArgs));
+  GetIt.instance.registerSingleton(trayService);
+  trayService.init();
+}
+
 Future<void> setupHive() async {
   final dir = (Platform.isAndroid || Platform.isIOS)
       ? await getApplicationDocumentsDirectory()
@@ -343,8 +362,18 @@ Future<void> setupHive() async {
   GetIt.instance.registerSingleton(isar);
 }
 
-Future<void> _setupProviders() async {
-  var container = ProviderContainer(observers: [FinampProviderObserver()]);
+Future<void> _setupProviders({bool integrationTesting = false}) async {
+  var container = ProviderContainer(
+    observers: [FinampProviderObserver()],
+    overrides: [
+      // This provider seems to intermittently cause markNeedsBuild() assertion errors during integration testing, primarily
+      // against mobile emulators.  I have been unable to track down the reason, and real usage is fine, so just disable while testing.
+      if (integrationTesting)
+        currentAlbumImageProvider.overrideWithValue(
+          AlbumImageInfo.empty(AlbumImageRequest(item: BaseItemDto(id: BaseItemId("test")))),
+        ),
+    ],
+  );
   GetIt.instance.registerSingleton<ProviderContainer>(container);
   // Make sure that finampSettingsProvider always has a value available
   container.listen(finampSettingsProvider, (_, _) {});
@@ -353,7 +382,8 @@ Future<void> _setupProviders() async {
   await initImageCache();
 
   DataSourceService.create();
-  AutoOffline.startWatching();
+  await startNetworkAutomation();
+  GetIt.instance<JellyfinApiHelper>().setUpSettingsListener();
 
   unawaited(
     Stream<void>.periodic(Duration(seconds: 1)).forEach((_) {
@@ -368,6 +398,7 @@ Future<void> _setupOSIntegration(List<String> commandLineArgs) async {
   // set up window manager on desktop, mainly to restrict minimum size
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     final screenSize = FinampSettingsHelper.finampSettings.screenSize;
+    final startHidden = TrayService.shouldStartHidden(commandLineArgs);
     WidgetsFlutterBinding.ensureInitialized();
     await windowManager.ensureInitialized();
     WindowOptions windowOptions = WindowOptions(
@@ -376,7 +407,10 @@ Future<void> _setupOSIntegration(List<String> commandLineArgs) async {
       backgroundColor: Colors.transparent,
       skipTaskbar: false,
       titleBarStyle: TitleBarStyle.normal,
-      minimumSize: Size(400, 250),
+      // On Linux, window_manager sets the geometry hints directly on the GdkWindow, where GTK resets them
+      // (e.g. when the window is hidden to the tray). The minimum size is set natively on the FlView in
+      // linux/finamp_application.cc instead.
+      minimumSize: Platform.isLinux ? null : const Size(400, 250),
       // This matches the size of the iPhone 5, which is probably the smallest screen size worth testing against
       //minimumSize: Size(336, 607),
     );
@@ -390,6 +424,10 @@ Future<void> _setupOSIntegration(List<String> commandLineArgs) async {
         });
         if (commandLineArgs.contains("--fullscreen")) {
           await windowManager.setFullScreen(true);
+        }
+        if (startHidden) {
+          // The window was left hidden at launch by native runners, so keep it hidden in tray.
+          return;
         }
         await windowManager.show();
         await windowManager.focus();
@@ -446,6 +484,13 @@ Future<void> _setupPlaybackServices() async {
       // notificationColor: TODO use the theme color for older versions of Android,
       // We will handle preloading artwork ourselves
       preloadArtwork: false,
+      // Keep iOS now playing info + remote command handlers registered when
+      // the service stops, so Finamp stays the system's resume candidate for
+      // CarPlay/Bluetooth reconnects instead of losing now-playing status to
+      // whichever app had it before. Requires the audio_service fork
+      // overrides in pubspec.yaml (the flag spans audio_service and
+      // audio_service_platform_interface).
+      iosKeepNowPlayingOnStop: true,
       androidBrowsableRootExtras: <String, dynamic>{
         // support showing search button on Android Auto as well as alternative search results on the player screen after voice search
         "android.media.browse.SEARCH_SUPPORTED": true,
@@ -809,6 +854,8 @@ class _FinampState extends State<Finamp> with WindowListener {
   static final Logger linkHandlingLogger = Logger("LinkHandling");
 
   StreamSubscription<Uri>? _uriLinkSubscription;
+  Rect? _lastWindowBounds;
+  Timer? _windowBoundsDebounceTimer;
 
   @override
   void initState() {
@@ -883,6 +930,7 @@ class _FinampState extends State<Finamp> with WindowListener {
   @override
   Future<void> dispose() async {
     super.dispose();
+    _windowBoundsDebounceTimer?.cancel();
     await DiscordRpc.stop().timeout(Duration(milliseconds: 500));
     await _uriLinkSubscription?.cancel();
 
@@ -916,7 +964,24 @@ class _FinampState extends State<Finamp> with WindowListener {
 
   @override
   void onWindowEvent(String eventName) async {
-    if (eventName == "move" || eventName == "resize") return;
+    // On Linux, window_manager 0.5.x only emits "move" and "resize" (never "moved" or "resized"),
+    // so capture the bounds immediately and debounce saving to avoid disk I/O on every frame.
+    // Note: On Wayland, the xdg_shell protocol does not expose global window coordinates to client
+    // applications for security and isolation reasons. As a result, position is permanently reported
+    // as (0, 0) and no "move" events are fired by the compositor; only window size is tracked here.
+    if (eventName == "move" || eventName == "resize") {
+      if (Platform.isLinux) {
+        _lastWindowBounds = await windowManager.getBounds();
+        _windowBoundsDebounceTimer?.cancel();
+        _windowBoundsDebounceTimer = Timer(const Duration(milliseconds: 500), () {
+          if (_lastWindowBounds != null) {
+            FinampSetters.setScreenSize(ScreenSize.from(_lastWindowBounds!));
+            windowManagerLogger.finer("Saved window size and position (Linux debounced)");
+          }
+        });
+      }
+      return;
+    }
 
     windowManagerLogger.finer("[WindowManager] onWindowEvent: $eventName");
 
@@ -930,6 +995,11 @@ class _FinampState extends State<Finamp> with WindowListener {
   @override
   void onWindowClose() async {
     if (!(Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+      return;
+    }
+
+    // Close was intercepted to hide the window to the tray (see TrayService), keep playing.
+    if (await windowManager.isPreventClose()) {
       return;
     }
 

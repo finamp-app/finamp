@@ -132,7 +132,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                     surfaceTintColor: Colors.transparent,
                     shadowColor: Theme.brightnessOf(context) == Brightness.dark
                         ? Colors.transparent
-                        : Theme.of(context).colorScheme.shadow.withOpacity(0.4),
+                        : Theme.of(context).colorScheme.shadow.withValues(alpha: 0.4),
                     color: Theme.brightnessOf(context) == Brightness.dark
                         ? Color.alphaBlend(
                             // only use primary accent if Finamp icon is guaranteed to look nice on it
@@ -140,7 +140,7 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                             ref.watch(finampSettingsProvider.useMonochromeIcon) ||
                                     (!ref.watch(finampSettingsProvider.useSystemAccentColor) &&
                                         ref.watch(finampSettingsProvider.accentColor) == null)
-                                ? ColorScheme.of(context).primary.withOpacity(0.1)
+                                ? ColorScheme.of(context).primary.withValues(alpha: 0.1)
                                 : Color(0xff000e2e),
                             ColorScheme.of(context).surface,
                           )
@@ -148,51 +148,61 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadiusGeometry.circular(12.0),
                       side: Theme.brightnessOf(context) == Brightness.dark
-                          ? BorderSide(color: ColorScheme.of(context).outline.withOpacity(0.3), width: 0.5)
+                          ? BorderSide(color: ColorScheme.of(context).outline.withValues(alpha: 0.3), width: 0.5)
                           : BorderSide.none,
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 5.0, right: 3.0, top: 5.0, bottom: 3.0),
-                      child: GestureDetector(
+                      child: Semantics(
+                        label: context.l10n.globalMenu,
+                        button: true,
+                        enabled: true,
                         onTap: openMenu,
-                        onSecondaryTap: ref.watch(isDownloadingOrSyncingPollingProvider)
-                            ? () {
-                                if (ref.read(isDownloadingOrSyncingPollingProvider)) {
-                                  Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                        excludeSemantics: true,
+                        container: true,
+                        child: GestureDetector(
+                          onTap: openMenu,
+                          onSecondaryTap: ref.watch(isDownloadingOrSyncingPollingProvider)
+                              ? () {
+                                  if (ref.read(isDownloadingOrSyncingPollingProvider)) {
+                                    Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                                  }
                                 }
-                              }
-                            : null,
-                        onLongPress: ref.watch(isDownloadingOrSyncingPollingProvider)
-                            ? () {
-                                if (ref.read(isDownloadingOrSyncingPollingProvider)) {
-                                  Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                              : null,
+                          onLongPress: ref.watch(isDownloadingOrSyncingPollingProvider)
+                              ? () {
+                                  if (ref.read(isDownloadingOrSyncingPollingProvider)) {
+                                    Navigator.of(context).pushNamed(DownloadsScreen.routeName);
+                                  }
                                 }
-                              }
-                            : null,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            FinampIcon(
-                              35,
-                              35,
-                              overrideColor: ref.watch(finampSettingsProvider.isOffline)
-                                  ? TextTheme.of(context).bodyMedium?.color?.withOpacity(0.6)
-                                  : null,
-                            ),
-                            Positioned(bottom: -4, right: -2, child: Icon(statusIcon, size: 16)),
-                            if (ref.watch(isDownloadingOrSyncingPollingProvider))
-                              Positioned(
-                                bottom: statusIcon != null ? -6 : 1,
-                                right: statusIcon != null ? -4 : 3,
-                                child: SizedBox.square(
-                                  dimension: statusIcon != null ? 20.0 : 10.0,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 1,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onSurface),
+                              : null,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              FinampIcon(
+                                35,
+                                35,
+                                overrideColor: ref.watch(finampSettingsProvider.isOffline)
+                                    ? TextTheme.of(context).bodyMedium?.color?.withValues(alpha: 0.6)
+                                    : null,
+                              ),
+                              Positioned(bottom: -4, right: -2, child: Icon(statusIcon, size: 16)),
+                              if (ref.watch(isDownloadingOrSyncingPollingProvider))
+                                Positioned(
+                                  bottom: statusIcon != null ? -6 : 1,
+                                  right: statusIcon != null ? -4 : 3,
+                                  child: SizedBox.square(
+                                    dimension: statusIcon != null ? 20.0 : 10.0,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 1,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Theme.of(context).colorScheme.onSurface,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -339,10 +349,18 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                     children: [
                       Icon(TablerIcons.bulb, size: 22.0, color: ColorScheme.of(context).onPrimaryContainer),
                       Expanded(
-                        child: Text(context.l10n.quickActionBanner, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          context.l10n.quickActionBanner,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: ColorScheme.of(context).onPrimaryContainer),
+                        ),
                       ),
-                      IconButton(
-                        icon: Icon(TablerIcons.x, size: 22.0, color: ColorScheme.of(context).onPrimaryContainer),
+                      IconButtonWithSemantics(
+                        label: context.l10n.close,
+                        icon: TablerIcons.x,
+                        iconSize: 22.0,
+                        color: ColorScheme.of(context).onPrimaryContainer,
                         onPressed: () {
                           FinampSetters.setShowQuickActionsBanner(false);
                         },

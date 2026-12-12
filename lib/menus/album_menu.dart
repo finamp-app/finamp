@@ -7,6 +7,7 @@ import 'package:finamp/menus/components/menuEntries/delete_from_server_menu_entr
 import 'package:finamp/menus/components/menuEntries/instant_mix_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/mix_builder_menu_entry.dart';
+import 'package:finamp/menus/components/menuEntries/redownload_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/restore_queue_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/start_radio_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/toggle_favorite_menu_entry.dart';
@@ -48,6 +49,7 @@ Future<void> showModalAlbumMenu({
         AdaptiveDownloadLockDeleteMenuEntry(baseItem: baseItem),
         // backend is not flexible too
         ToggleFavoriteMenuEntry(baseItem: baseItem),
+        RedownloadMenuEntry(baseItem: baseItem),
         DeleteFromServerMenuEntry(baseItem: baseItem),
       ],
     ];
@@ -60,7 +62,9 @@ Future<void> showModalAlbumMenu({
       SliverPersistentHeader(delegate: MenuItemInfoSliverHeader(item: album), pinned: true),
       MenuMask(
         height: MenuItemInfoSliverHeader.defaultHeight,
-        child: SliverToBoxAdapter(child: PlaybackActionRow(item: album)),
+        child: SliverToBoxAdapter(
+          child: PlaybackActionRow(item: album, trackCount: baseItem.childCount),
+        ),
       ),
       MenuMask(
         height: MenuItemInfoSliverHeader.defaultHeight,
@@ -74,7 +78,7 @@ Future<void> showModalAlbumMenu({
     return (stackHeight, menu);
   }
 
-  await showThemedBottomSheet(
+  await showThemedBottomSheet<void>(
     context: context,
     item: baseItem,
     routeName: albumMenuRouteName,
