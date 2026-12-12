@@ -190,7 +190,7 @@ final setOfflineModeProvider = AutoDisposeProvider<bool?>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef SetOfflineModeRef = AutoDisposeProviderRef<bool?>;
-String _$setLocalUrlHash() => r'03ec7ee7080c5b61922f6f58de2fba8bb17a10a0';
+String _$setLocalUrlHash() => r'1658f24cbda43b462f8df95aff217b021c6832d0';
 
 /// See also [setLocalUrl].
 @ProviderFor(setLocalUrl)

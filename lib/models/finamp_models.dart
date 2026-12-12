@@ -1546,7 +1546,7 @@ class DownloadStub {
     if (view == null) {
       return DownloadStub.fromItem(type: DownloadItemType.collection, item: item);
     } else {
-      return DownloadStub.fromFinampCollection(FinampCollection.libraryFiltered2(library: view, item: item));
+      return DownloadStub.fromFinampCollection(FinampCollection.libraryFiltered(library: view, item: item));
     }
   }
 
@@ -2873,7 +2873,7 @@ class FinampCollection {
 
   FinampCollection({required this.type}) : library = null, item = null;
 
-  FinampCollection.libraryFiltered2({required BaseItemDto this.library, required BaseItemDto this.item})
+  FinampCollection.libraryFiltered({required BaseItemDto this.library, required BaseItemDto this.item})
     : type = FinampCollectionType.collectionWithLibraryFilter;
 
   FinampCollection.libraryImages({required BaseItemDto this.library})
