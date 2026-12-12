@@ -13,26 +13,21 @@ import 'package:finamp/services/music_providers.dart';
 import 'package:finamp/services/music_screen_provider.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_carplay/flutter_carplay.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
-import 'package:audio_service/audio_service.dart';
-import 'package:finamp/models/finamp_models.dart';
-import 'package:finamp/models/jellyfin_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:logging/logging.dart';
 
-import 'favorite_provider.dart';
 import 'audio_service_helper.dart';
+import 'carplay_image_helper.dart';
+import 'favorite_provider.dart';
 import 'finamp_settings_helper.dart';
 import 'finamp_user_helper.dart';
-import 'audio_service_helper.dart';
-import 'queue_service.dart';
 import 'item_helper.dart';
+import 'queue_service.dart';
 import 'radio_service_helper.dart' as radio;
-import 'carplay_image_helper.dart';
 
 final _carPlayLogger = Logger("CarPlay");
 

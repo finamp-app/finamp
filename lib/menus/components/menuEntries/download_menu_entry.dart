@@ -26,16 +26,16 @@ class DownloadMenuEntry extends DownloadActionMenuEntry {
       title: AppLocalizations.of(context)!.downloadItem,
       onTap: () async {
         final library = ref.watch(FinampUserHelper.currentLibraryProvider)!;
-          if (warningMessage != null) {
-            final confirmed = await showDialog<bool?>(
-              context: context,
-              builder: (context) => ConfirmationPromptDialog(
-                promptText: warningMessage!,
-                confirmButtonText: AppLocalizations.of(context)!.addButtonLabel,
-              ),
-            );
-            if ((confirmed ?? false) && context.mounted) {
-              await DownloadDialog.show(context, downloadStub, library);
+        if (warningMessage != null) {
+          final confirmed = await showDialog<bool?>(
+            context: context,
+            builder: (context) => ConfirmationPromptDialog(
+              promptText: warningMessage!,
+              confirmButtonText: AppLocalizations.of(context)!.addButtonLabel,
+            ),
+          );
+          if ((confirmed ?? false) && context.mounted) {
+            await DownloadDialog.show(context, downloadStub, library);
           }
         } else {
           await DownloadDialog.show(context, downloadStub, library);

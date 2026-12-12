@@ -103,6 +103,7 @@ class FinampUser {
   );
 
   @ignore
+  @Deprecated("Prefer using LibraryId if possible")
   /// Gets the current library view.  Returns null for all library view.
   BaseItemDto? get currentView2 {
     final viewId = currentLibraryId?.viewId;

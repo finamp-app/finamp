@@ -59,7 +59,7 @@ Future<bool> startRedownload(BuildContext context, DownloadStub stub) async {
 
 /// Redownloads the given item and informs the user about the result.
 Future<void> _redownload(DownloadStub stub) async {
-  final viewId = GetIt.instance<FinampUserHelper>().currentUser?.currentViewId;
+  final viewId = GetIt.instance<FinampUserHelper>().currentUser?.currentLibraryId?.viewId;
   GlobalSnackbar.message((context) => AppLocalizations.of(context)!.redownloadQueued, isConfirmation: true);
   try {
     await GetIt.instance<DownloadsService>().redownload(stub, viewId);

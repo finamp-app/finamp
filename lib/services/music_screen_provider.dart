@@ -312,7 +312,7 @@ Future<QueryResult_BaseItemDto> _fetchMusicScreenPageOnline(
 }) async {
   final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
 
-  final library = request.tab == ContentType.playlists?null:request.library.resolve(ref);
+  final library = request.tab == ContentType.playlists ? null : request.library.resolve(ref);
 
   final genreFilter = request.sortConfig.filters.firstWhereOrNull((x) => x.type == ItemFilterType.genreFilter);
   final artistFilter = request.sortConfig.filters.firstWhereOrNull((x) => x.type == ItemFilterType.artistFilter);
@@ -391,7 +391,7 @@ Future<List<BaseItemDto>?> _buildHomeSectionItemsOffline({
   final genreFilter = request.sortConfig.filters.firstWhereOrNull((x) => x.type == ItemFilterType.genreFilter);
   final artistFilter = request.sortConfig.filters.firstWhereOrNull((x) => x.type == ItemFilterType.artistFilter);
 
-  LibraryId? libraryId = request.tab == ContentType.playlists?null:request.library.resolve(ref);
+  LibraryId? libraryId = request.tab == ContentType.playlists ? null : request.library.resolve(ref);
 
   //FIXME this seems to also return metadata-only albums which don't have any downloaded children
   if (request.tab == ContentType.tracks && artistFilter != null) {
