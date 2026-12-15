@@ -37,7 +37,7 @@
     "shuffleAll": "隨機播放全部",
     "finamp": "Finamp",
     "downloads": "下載",
-    "settings": "設置",
+    "settings": "設定",
     "offlineMode": "離線模式",
     "sortOrder": "排序",
     "sortBy": "排序方式",
@@ -208,8 +208,8 @@
     },
     "removeFromMix": "從混播中刪除",
     "addToMix": "加入混播",
-    "disableGesture": "禁用手勢",
-    "disableGestureSubtitle": "是否禁用手勢功能。",
+    "disableGesture": "停用手勢",
+    "disableGestureSubtitle": "是否停用手勢功能。",
     "removeFromPlaylistTooltip": "移出播放清單",
     "removeFromPlaylistTitle": "移出播放清單",
     "removedFromPlaylist": "已從播放清單中移除。",
@@ -223,7 +223,7 @@
     "@playNext": {
         "description": "Popup menu item title for inserting an item into the play queue after the currently-playing item."
     },
-    "noMusicLibrariesBody": "找不到音樂庫。請確保 Jellyfin 中至少有一個媒體庫的類別需設置成\"音樂\"。",
+    "noMusicLibrariesBody": "Finamp 找不到音樂庫。請確保 Jellyfin 中至少有一個媒體庫的類別需設為 \"音樂\"。",
     "noMusicLibrariesTitle": "尚無音樂庫",
     "@noMusicLibrariesTitle": {
         "description": "Title for message that shows on the views screen when no music libraries could be found."
