@@ -77,7 +77,7 @@ void main() {
     expect(await File(result.path).readAsBytes(), const [1, 2, 3, 4]);
   });
 
-  test('reuses an identical existing artwork copy without rewriting it', () async {
+  test('reuses an existing artwork copy without rewriting it', () async {
     final sourceFile = await writeSource(path_helper.join(temporaryDirectory.path, 'libCachedImageData', 'cover.jpg'));
 
     final firstResult = await resolveLinuxMediaItemArtUri(Uri.file(sourceFile.path));
