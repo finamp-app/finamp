@@ -17,6 +17,7 @@ import 'package:finamp/services/feedback_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
+import 'package:finamp/services/queue_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -193,6 +194,24 @@ Future<bool> removeFromPlaylist(
 
       playlistRemovalsCache.add(parent.id.raw + playlistItemId);
 
+      // Remove the track from the current queue if it was queued from this
+      // playlist, otherwise it keeps playing although it is no longer part of
+      // the playlist (issue #1820).
+      final queueService = GetIt.instance<QueueService>();
+      final removedFromQueue = queueService
+          .getQueue()
+          .fullQueue
+          .where(
+            (queueItem) =>
+                [QueueItemSourceType.playlist, QueueItemSourceType.nextUpPlaylist].contains(queueItem.source.type) &&
+                queueItem.source.id == parent.id.raw &&
+                queueItem.baseItem.playlistItemId == playlistItemId,
+          )
+          .toList();
+      for (final queueItem in removedFromQueue) {
+        await queueService.removeQueueItem(queueItem);
+      }
+
       GlobalSnackbar.message((context) => AppLocalizations.of(context)!.removedFromPlaylist, isConfirmation: true);
       return true;
     } catch (err) {
@@ -236,8 +255,9 @@ Future<bool> addItemsToPlaylist(BuildContext context, List<BaseItemDto> items, B
   return true;
 }
 
-// Removed playlist items will persist in queue with playlist source.  Store removed items
-// to hide remove from playlist prompt on those items.
+// Removed playlist items are also removed from the queue (see removeFromPlaylist),
+// but may still be referenced elsewhere. Store removed items to hide the
+// remove-from-playlist prompt on those items.
 final Set<String> playlistRemovalsCache = {};
 
 bool queueItemInPlaylist(FinampQueueItem? queueItem) {
