@@ -40,6 +40,27 @@ Future<(List<BaseItemDto>, List<BaseItemDto>)> getAlbumOrPlaylistTracks(Ref ref,
   return (allTracks, playableTracks);
 }
 
+/// The actual number of tracks in a playlist. Unlike [BaseItemDto.childCount],
+/// this excludes tracks that were deleted from the server without being removed
+/// from the playlist (see issue #1356): the server only returns existing items,
+/// so fetching a single item and reading [QueryResult_BaseItemDto.totalRecordCount]
+/// gives the real count without downloading the whole track list.
+/// In offline mode, falls back to [BaseItemDto.childCount], which is refreshed
+/// from the server when syncing downloads.
+@riverpod
+Future<int> playlistTrackCount(Ref ref, BaseItemDto playlist) async {
+  if (ref.watch(finampSettingsProvider.isOffline)) {
+    return playlist.childCount ?? 0;
+  }
+  final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
+  final result = await jellyfinApiHelper.getItemsWithTotalRecordCount(
+    parentItem: playlist,
+    includeItemTypes: "Audio",
+    limit: 1,
+  );
+  return result.totalRecordCount;
+}
+
 SortAndFilterController _defaultPlaylistSort = SortAndFilterController.trackSettings(ContentType.inPlaylistOrAlbum);
 
 @riverpod

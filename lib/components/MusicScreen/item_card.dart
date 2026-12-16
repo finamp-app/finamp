@@ -6,6 +6,7 @@ import 'package:finamp/menus/queue_restore_menu.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
 import 'package:finamp/services/datetime_helper.dart';
+import 'package:finamp/services/album_screen_provider.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/generate_subtitle.dart';
 import 'package:flutter/material.dart';
@@ -32,11 +33,24 @@ class ItemCard extends ConsumerWidget {
     final showText = forHomeScreen || ref.watch(finampSettingsProvider.showTextOnGridView);
     final hasImage = !(item.blurHash == null && item.imageId == null);
     final itemName = item.name ?? context.l10n.unknownName;
-    final subtitle = generateSubtitle(
-      context: context,
-      item: item,
-      artistType: ref.watch(finampSettingsProvider.defaultArtistType),
-    );
+    final itemType = BaseItemDtoType.fromItem(item);
+    // Playlists show the actual track count instead of childCount, which can
+    // still include tracks deleted from the server (issue #1356). While loading,
+    // no subtitle is shown rather than the stale childCount.
+    final playlistTrackCount = itemType == BaseItemDtoType.playlist
+        ? ref.watch(playlistTrackCountProvider(item)).valueOrNull
+        : null;
+    final subtitle = switch (itemType) {
+      BaseItemDtoType.playlist when playlistTrackCount != null => AppLocalizations.of(context)!.trackCount(
+        playlistTrackCount,
+      ),
+      BaseItemDtoType.playlist => null,
+      _ => generateSubtitle(
+        context: context,
+        item: item,
+        artistType: ref.watch(finampSettingsProvider.defaultArtistType),
+      ),
+    };
     final semanticsLabel = subtitle == null
         ? itemName
         : context.l10n.itemCollectionCardSemanticsLabel(itemName, subtitle);
