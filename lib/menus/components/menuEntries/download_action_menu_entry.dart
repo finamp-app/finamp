@@ -20,12 +20,11 @@ abstract class DownloadActionMenuEntry extends ConsumerWidget implements Hideabl
 
   /// Gets the stub used to download the given item from its menu.
   static DownloadStub stubForItem(BaseItemDto baseItem) {
-    final library = GetIt.instance<FinampUserHelper>().currentUser?.currentView;
+    final library = GetIt.instance<FinampUserHelper>().currentUser?.currentLibraryId;
     return switch (BaseItemDtoType.fromItem(baseItem)) {
       BaseItemDtoType.track => DownloadStub.fromItem(type: DownloadItemType.track, item: baseItem),
-      BaseItemDtoType.artist || BaseItemDtoType.genre => DownloadStub.fromFinampCollection(
-        FinampCollection(type: FinampCollectionType.collectionWithLibraryFilter, library: library, item: baseItem),
-      ),
+      BaseItemDtoType.artist ||
+      BaseItemDtoType.genre => DownloadStub.libraryFilteredItem(item: baseItem, library: library),
       _ => DownloadStub.fromItem(type: DownloadItemType.collection, item: baseItem),
     };
   }
