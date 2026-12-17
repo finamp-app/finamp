@@ -833,7 +833,7 @@ class _GetPerformingArtistAlbumsProviderElement
 }
 
 String _$getPerformingArtistTracksHash() =>
-    r'36ea5cce538739f595ba04777bccca6e78778aa2';
+    r'70eb893a37ece4bff079d96b1da5bce5a62c6334';
 
 /// See also [getPerformingArtistTracks].
 @ProviderFor(getPerformingArtistTracks)

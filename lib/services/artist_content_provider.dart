@@ -277,26 +277,16 @@ Future<List<BaseItemDto>> getPerformingArtistTracks(
   // Get Items
   if (isOffline) {
     // In Offline Mode:
-    final List<BaseItemDto> performingArtistTracks = [];
-    // Fetch every album where the artist is a performing artist
-    final List<BaseItemDto> allPerformingArtistAlbums = await ref.watch(
-      getPerformingArtistAlbumsProvider(artist: artist, libraryFilter: libraryFilter, genreFilter: genreFilter).future,
-    );
-    // Loop through the albums and add the tracks
-    for (var album in allPerformingArtistAlbums) {
-      final performingArtistAlbumTracks = await downloadsService.getCollectionTracks(
-        album,
-        playable: true,
-        onlyFavorites: onlyFavorites,
-      );
-      // Now we remove every track where the artist is NOT an performing artist...
-      final filteredPerformingArtistTracks = performingArtistAlbumTracks.where((track) {
-        return track.artistItems?.any((credit) => credit.id == artist.id) ?? false;
-      });
-      // and add the tracks to the list
-      performingArtistTracks.addAll(filteredPerformingArtistTracks);
-    }
-    return performingArtistTracks;
+    final List<BaseItemDto> performingArtistTracks = (await downloadsService.getAllTracks(
+      relatedTo: artist,
+      playable: true,
+      onlyFavorites: onlyFavorites,
+    )).map((x) => x.baseItem).nonNulls.toList();
+    // Now we remove every track where the artist is NOT an performing artist...
+    final filteredPerformingArtistTracks = performingArtistTracks.where((track) {
+      return track.artistItems?.any((credit) => credit.id == artist.id) ?? false;
+    });
+    return filteredPerformingArtistTracks.toList();
   } else {
     // In Online Mode:
     final List<BaseItemDto>? allPerformingArtistTracks = await jellyfinApiHelper.getItems(
