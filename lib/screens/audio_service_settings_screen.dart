@@ -41,6 +41,7 @@ class _AudioServiceSettingsScreenState extends State<AudioServiceSettingsScreen>
           if (Platform.isAndroid) const EnableDuckingOnInterruptionsToggle(),
           if (Platform.isAndroid) const ForceAudioOffloadingOnAndroidToggle(),
           const TrackShuffleItemCountEditor(),
+          const ShuffleAllFromAllLibrariesToggle(),
           const AudioFadeInDurationListTile(),
           const AudioFadeOutDurationListTile(),
           if (Platform.isAndroid) const BufferSizeListTile(),
@@ -58,6 +59,20 @@ class _AudioServiceSettingsScreenState extends State<AudioServiceSettingsScreen>
           const MaxQueueSizeListTile(),
         ],
       ),
+    );
+  }
+}
+
+class ShuffleAllFromAllLibrariesToggle extends ConsumerWidget {
+  const ShuffleAllFromAllLibrariesToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SwitchListTile.adaptive(
+      title: Text(AppLocalizations.of(context)!.shuffleAllFromAllLibrariesTitle),
+      subtitle: Text(AppLocalizations.of(context)!.shuffleAllFromAllLibrariesSubtitle),
+      value: ref.watch(finampSettingsProvider.shuffleAllFromAllLibraries),
+      onChanged: FinampSetters.setShuffleAllFromAllLibraries,
     );
   }
 }
