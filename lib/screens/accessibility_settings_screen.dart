@@ -1,5 +1,7 @@
+import 'package:finamp/components/SettingsScreen/finamp_settings_dropdown.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/l10n/app_localizations.dart';
+import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,7 +29,7 @@ class _AccessibilitySettingsScreenState extends State<AccessibilitySettingsScree
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 200.0),
-        children: const [UseHighContrastColorsToggle(), DisableGestureSelector(), DisableVibrationSelector()],
+        children: const [UseHighContrastColorsToggle(), AppFontSizeDropdownListTile(), DisableGestureSelector(), DisableVibrationSelector()],
       ),
     );
   }
@@ -71,6 +73,42 @@ class DisableVibrationSelector extends ConsumerWidget {
       subtitle: Text(AppLocalizations.of(context)!.enableVibrationSubtitle),
       value: ref.watch(finampSettingsProvider.enableVibration),
       onChanged: (value) => FinampSetters.setEnableVibration(value),
+    );
+  }
+}
+
+class AppFontSizeDropdownListTile extends ConsumerWidget {
+  const AppFontSizeDropdownListTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListTile(
+      title: Text(l10n.appFontSizeTitle),
+      subtitle: Column(
+        spacing: 4.0,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.appFontSizeSubtitle),
+          FinampSettingsDropdown<AppFontSize>(
+            dropdownItems: AppFontSize.values
+                .map(
+                  (e) => DropdownMenuEntry<AppFontSize>(
+                    value: e,
+                    label: switch (e) {
+                      AppFontSize.small => l10n.appFontSizeSmall,
+                      AppFontSize.medium => l10n.appFontSizeMedium,
+                      AppFontSize.large => l10n.appFontSizeLarge,
+                      AppFontSize.extraLarge => l10n.appFontSizeExtraLarge,
+                    },
+                  ),
+                )
+                .toList(),
+            selectedValue: ref.watch(finampSettingsProvider.appFontSize),
+            onSelected: FinampSetters.setAppFontSize.ifNonNull,
+          ),
+        ],
+      ),
     );
   }
 }

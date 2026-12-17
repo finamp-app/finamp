@@ -1024,6 +1024,7 @@ class FinampApp extends ConsumerWidget {
     final themeMode = ref.watch(finampSettingsProvider.themeMode);
     final amoledTheme = ref.watch(finampSettingsProvider.amoledTheme);
     final locale = ref.watch(finampSettingsProvider.locale);
+    final appFontSize = ref.watch(finampSettingsProvider.appFontSize);
     final transitionBuilder = MediaQuery.disableAnimationsOf(context)
         ? PageTransitionsTheme(
             // Disable page transitions on all platforms if [disableAnimations] is true, otherwise use default transitions
@@ -1079,7 +1080,10 @@ class FinampApp extends ConsumerWidget {
       },
       initialRoute: SplashScreen.routeName,
       navigatorObservers: [SplitScreenNavigatorObserver(), KeepScreenOnObserver()],
-      builder: buildPlayerSplitScreenScaffold,
+      builder: (context, widget) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(appFontSize.scale)),
+        child: buildPlayerSplitScreenScaffold(context, widget),
+      ),
       theme: ThemeData(
         brightness: Brightness.light,
         colorScheme: getColorScheme(accentColor, Brightness.light, amoledTheme),
