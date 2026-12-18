@@ -3811,5 +3811,94 @@
                 "example": "Rick Astley - Never Gonna Give You Up"
             }
         }
-    }
+    },
+    "playSomeButtonLabel": "Toista muutamia",
+    "addSomeToQueue": "Lisää muutama jonoon",
+    "playSomeNext": "Toista muutama seuraavaksi",
+    "addSomeToNextUp": "Lisää muutama Seuraavaksi-jonoon",
+    "syncItem": "Synkronoi",
+    "@syncItem": {
+        "description": "Menu entry on the downloads screen to sync a downloaded collection with its current contents on the server."
+    },
+    "redownloadItem": "Lataa uudelleen",
+    "@redownloadItem": {
+        "description": "Menu entry to replace the downloaded files and metadata of an already downloaded item with fresh copies from the server, without removing the download."
+    },
+    "redownloadQueued": "Uudelleenlataus aloitettu",
+    "@redownloadQueued": {
+        "description": "Snackbar confirmation shown after the user starts redownloading an already downloaded item."
+    },
+    "redownloadConfirmation": "Ladataanko {size} tiedostoja uudelleen?",
+    "@redownloadConfirmation": {
+        "description": "Confirmation prompt shown before redownloading a large item, replacing its downloaded files with fresh copies from the server. The size is the current size of the files on disk.",
+        "placeholders": {
+            "size": {
+                "type": "String",
+                "example": "1.2 GB"
+            }
+        }
+    },
+    "itemCollectionCardSemanticsLabel": "{itemName}, {itemSubtitle}",
+    "@itemCollectionCardSemanticsLabel": {
+        "placeholders": {
+            "itemName": {
+                "type": "String",
+                "example": "Abbey Road"
+            },
+            "itemSubtitle": {
+                "type": "String",
+                "example": "The Beatles"
+            }
+        },
+        "description": "Screen reader label for a music item card that combines the item name with its subtitle, such as an album and its artist"
+    },
+    "customHeaders": "Mukautetut HTTP-otsikot",
+    "httpHeaderNotAuth": "Nimi on jo sisäisessä käytössä.",
+    "@httpHeaderNotAuth": {
+        "description": "Error message when the user configures a custom authorization header that overlaps with one finamp already uses."
+    },
+    "httpHeaderConflict": "Otsikon nimi on jo käytössä.",
+    "@httpHeaderConflict": {
+        "description": "Error message when the user configures two custom authorization headers with duplicate names."
+    },
+    "customHeaderNameLabel": "Otsikon nimi",
+    "@customHeaderNameLabel": {
+        "description": "Label for custom HTTP header name entry field."
+    },
+    "customHeaderValueLabel": "Otsikon arvo",
+    "@customHeaderValueLabel": {
+        "description": "Label for custom HTTP header value entry field."
+    },
+    "followRedirectsTitle": "Ota uudelleenohjaukset käyttöön",
+    "@followRedirectsTitle": {
+        "description": "Title of setting that allows Finamp to follow redirects."
+    },
+    "followRedirectsSubtitle": "Sallii Finampin seurata HTTP-uudelleenohjauksia, myös eri verkkotunnuksiin kuin määritettyyn.  Saattaa olla yhteensopimaton mukautettujen HTTP-otsakkeiden kanssa.",
+    "advancedLoginOptionsWarning": "Kehittyneet todennusasetukset epätavallisia palvelinmäärityksiä varten.  Näitä tuetaan parhaan mukaan, eivätkä ne välttämättä toimi kaikilla alustoilla.",
+    "queueAutorestoreOversized": "Palautus keskeytetty – tallennettu jono on liian suuri.",
+    "oversizedQueueItemTruncated": "Ylisuuri kohde lyhennettiin {itemSize} kappaleesta {maxSize} kappaleeseen.",
+    "@oversizedQueueItemTruncated": {
+        "description": "Message displayed if an item is truncated while being added to queue",
+        "placeholders": {
+            "itemSize": {
+                "type": "int"
+            },
+            "maxSize": {
+                "type": "int"
+            }
+        }
+    },
+    "queueSizeLimitTitle": "Jonon kappaleraja",
+    "queueSizeLimitSubtitle": "Asettaa jonolle pehmeän rajan rajoittamalla yksittäisten lisättävien kohteiden kokoa.  Liian suuria jonoja voi silti syntyä lisäämällä useita kohteita samaan jonoon.  Laitteelle liian suuren jonon toistaminen voi aiheuttaa sovelluksen kaatumisen.",
+    "oversizedQueueContinue": "Yritä ladata silti",
+    "oversizedQueueTruncate": "Lyhennä jono enintään {maxSize} kappaleeseen",
+    "@oversizedQueueTruncate": {
+        "description": "Button to truncate oversized queues while restoring",
+        "placeholders": {
+            "maxSize": {
+                "type": "int"
+            }
+        }
+    },
+    "queueRestoreCancel": "Peruuta palautus"
 }
