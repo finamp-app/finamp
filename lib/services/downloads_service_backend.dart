@@ -8,6 +8,7 @@ import 'package:chopper/chopper.dart';
 import 'package:collection/collection.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/services/downloads_service.dart';
+import 'package:finamp/services/flatpak_system_certificates.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get_it/get_it.dart';
 import 'package:isar/isar.dart';
@@ -30,6 +31,17 @@ part 'downloads_service_backend.g.dart';
 const finampBaseDownloadDirectory = "songs";
 
 const finampBaseImagesDirectory = "images";
+
+/// Installs Flatpak host CA anchors in the security context of a desktop
+/// download isolate before the isolate starts its network request.
+@pragma('vm:entry-point')
+Future<TaskStatusUpdate?> _trustFlatpakSystemCertificatesBeforeDownload(Task _) async {
+  await trustFlatpakSystemCertificates();
+  return null;
+}
+
+/// Options required on every Finamp download task.
+TaskOptions finampDownloadTaskOptions() => TaskOptions(beforeTaskStart: _trustFlatpakSystemCertificatesBeforeDownload);
 
 class IsarPersistentStorage implements PersistentStorage {
   final _isar = GetIt.instance<Isar>();
@@ -361,6 +373,7 @@ class IsarTaskQueue implements TaskQueue {
                 directory: path_helper.dirname(task.path!),
                 headers: _finampUserHelper.authorizationHeaders,
                 filename: path_helper.basename(task.path!),
+                options: Platform.isLinux ? finampDownloadTaskOptions() : null,
               );
               return Future.sync(() async {
                 //bool success = await FileDownloader().resume(downloadTask);
