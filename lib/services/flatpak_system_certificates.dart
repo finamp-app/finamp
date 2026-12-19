@@ -4,7 +4,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
-import 'package:meta/meta.dart';
 import 'package:path/path.dart' as path;
 
 final _logger = Logger('FlatpakSystemCertificates');
@@ -29,7 +28,7 @@ Future<bool> trustFlatpakSystemCertificates({
   }
 
   try {
-    final certificates = await extractFlatpakSystemCertificates(
+    final certificates = await _extractFlatpakSystemCertificates(
       flatpakInfoPath: flatpakInfoPath,
       trustExecutable: trustExecutable,
     );
@@ -46,8 +45,7 @@ Future<bool> trustFlatpakSystemCertificates({
   }
 }
 
-@visibleForTesting
-Future<Uint8List?> extractFlatpakSystemCertificates({
+Future<Uint8List?> _extractFlatpakSystemCertificates({
   String flatpakInfoPath = _defaultFlatpakInfoPath,
   String trustExecutable = _defaultTrustExecutable,
 }) async {
