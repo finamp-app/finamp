@@ -126,6 +126,10 @@ class PlayerVolumeController {
 /// This provider handles the currently playing music so that multiple widgets
 /// can control music.
 class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, QueueHandler {
+  // The native just_audio backend on iOS and macOS does not implement setPitch.
+  static bool get supportsPitchControl =>
+      defaultTargetPlatform != TargetPlatform.iOS && defaultTargetPlatform != TargetPlatform.macOS;
+
   final _androidAutoHelper = GetIt.instance<AndroidAutoHelper>();
 
   AppLocalizations? _appLocalizations;
