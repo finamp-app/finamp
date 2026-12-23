@@ -11,7 +11,6 @@ import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/finamp_section_header.dart';
 import 'package:finamp/components/padded_custom_scrollview.dart';
 import 'package:finamp/extensions/localizations.dart';
-import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/menus/album_menu.dart';
 import 'package:finamp/menus/components/icon_button_with_semantics.dart';
 import 'package:finamp/menus/components/overflow_menu_button.dart';
@@ -42,6 +41,8 @@ class AlbumScreenContent extends ConsumerStatefulWidget {
 }
 
 class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
+  final _discAnchors = <BaseItemId, GlobalKey>{};
+
   SortAndFilterController sortAndFilterController = SortAndFilterController.trackSettings(
     ContentType.inPlaylistOrAlbum,
   );
@@ -65,6 +66,32 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
   void dispose() {
     super.dispose();
     _listener?.cancel();
+  }
+
+  String _discLabel(BuildContext context, int? number) =>
+      number == null ? context.l10n.discUnknown : context.l10n.discNumber(number);
+
+  Future<void> _jumpToDisc(List<List<BaseItemDto>> discs) async {
+    final selected = await showDialog<BaseItemId>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(context.l10n.jumpToDisc),
+        children: [
+          for (final disc in discs)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, disc.first.id),
+              child: Text(_discLabel(context, disc.first.parentIndexNumber)),
+            ),
+        ],
+      ),
+    );
+    final target = _discAnchors[selected]?.currentContext;
+    if (target == null || !target.mounted) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: MediaQuery.disableAnimationsOf(target) ? Duration.zero : const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
@@ -165,11 +192,14 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
             displayChildren.length > 1 &&
             childrenPerDisc.length > 1) // show headers only for multi disc albums
           for (var childrenOfThisDisc in childrenPerDisc) ...[
+            // Anchor outside the sticky header so Flutter can reveal the section even if it is pinned.
+            SliverToBoxAdapter(
+              child: SizedBox.shrink(key: _discAnchors.putIfAbsent(childrenOfThisDisc.first.id, GlobalKey.new)),
+            ),
             FinampSectionHeader(
               key: Key("${childrenOfThisDisc[0].id}-${childrenOfThisDisc[0].parentIndexNumber}"),
-              title: childrenOfThisDisc[0].parentIndexNumber != null
-                  ? context.l10n.discNumber(childrenOfThisDisc[0].parentIndexNumber!)
-                  : context.l10n.discUnknown,
+              title: _discLabel(context, childrenOfThisDisc.first.parentIndexNumber),
+              titleTrailingIcon: TablerIcons.chevron_down,
               actions: [
                 IconButtonWithSemantics(
                   onPressed: () async => await GetIt.instance<QueueService>().startPlayback(
@@ -197,10 +227,7 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
                   label: context.l10n.moreActionsOnAlbumDisc,
                 ),
               ],
-              onTap: () => showModalAlbumMenu(
-                context: context,
-                album: AlbumDisc(widget.parent, tracks: childrenOfThisDisc),
-              ),
+              onTap: () => _jumpToDisc(childrenPerDisc),
               onDismiss: (followUpAction) => onConfirmPlayableDismiss(
                 followUpAction: followUpAction,
                 item: AlbumDisc(widget.parent, tracks: childrenOfThisDisc),
