@@ -203,7 +203,7 @@ Future<bool> removeFromPlaylist(
   return false;
 }
 
-Future<bool> addItemsToPlaylist(BuildContext context, List<BaseItemDto> items, BaseItemDto parent) async {
+Future<bool> addItemsToPlaylist(List<BaseItemDto> items, BaseItemDto parent) async {
   // Albums and playlists do not seem to add in the correct order, so manually fetch and add all children instead of
   // relying on server to do that.
   if (items.length == 1 &&
@@ -232,7 +232,7 @@ Future<bool> addItemsToPlaylist(BuildContext context, List<BaseItemDto> items, B
     ),
   );
 
-  GlobalSnackbar.message((scaffold) => AppLocalizations.of(context)!.confirmAddedToPlaylist, isConfirmation: true);
+  GlobalSnackbar.message((scaffold) => AppLocalizations.of(scaffold)!.confirmAddedToPlaylist, isConfirmation: true);
   return true;
 }
 

@@ -54,6 +54,7 @@ class _AddToPlaylistListState extends State<AddToPlaylistList> {
               }
               final (playlist, isLoading, playListItemId) = snapshot.data![index];
               return AddToPlaylistTile(
+                key: isLoading ? null : ValueKey(playlist.id),
                 playlist: playlist,
                 itemsToBeAdded: widget.itemsToAdd,
                 playlistItemId: playListItemId,
@@ -177,9 +178,15 @@ class AddToPlaylistTile extends ConsumerStatefulWidget {
 }
 
 class _AddToPlaylistTileState extends ConsumerState<AddToPlaylistTile> {
-  String? playlistItemId;
+  List<String?> _matchingEntryIds = [];
   int? childCount;
   bool? itemIsIncluded;
+  bool isCheckingMembership = false;
+  int _membershipRequest = 0;
+
+  bool get _isSingleTrack =>
+      widget.itemsToBeAdded.length == 1 &&
+      BaseItemDtoType.fromItem(widget.itemsToBeAdded.single) == BaseItemDtoType.track;
 
   @override
   void initState() {
@@ -190,37 +197,79 @@ class _AddToPlaylistTileState extends ConsumerState<AddToPlaylistTile> {
   @override
   void didUpdateWidget(AddToPlaylistTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _updateState();
+    if (oldWidget.playlist.id != widget.playlist.id ||
+        oldWidget.playlistItemId != widget.playlistItemId ||
+        oldWidget.isLoading != widget.isLoading ||
+        oldWidget.itemsToBeAdded.length != widget.itemsToBeAdded.length ||
+        oldWidget.itemsToBeAdded.first.id != widget.itemsToBeAdded.first.id) {
+      _updateState();
+    }
   }
 
   void _updateState() {
-    if (!widget.isLoading) {
-      playlistItemId = widget.playlistItemId;
-      childCount = widget.playlist.childCount;
-      if (widget.playlistItemId != null) {
-        itemIsIncluded = true;
-      } else {
-        final downloadsService = GetIt.instance<DownloadsService>();
-        if (widget.itemsToBeAdded.length > 1) {
-          itemIsIncluded = false;
-        } else {
-          itemIsIncluded = downloadsService.checkIfInCollection(widget.playlist, widget.itemsToBeAdded.first);
-        }
+    _membershipRequest++;
+    isCheckingMembership = false;
+    final entryId = widget.playlistItemId;
+    _matchingEntryIds = [?entryId];
+    childCount = widget.playlist.childCount;
+    itemIsIncluded = null;
+    if (widget.isLoading) return;
+
+    if (entryId != null) {
+      itemIsIncluded = true;
+    } else if (_isSingleTrack) {
+      if (!ref.read(finampSettingsProvider.isOffline)) {
+        // Download metadata can lag behind edits made on the server or on another client.
+        isCheckingMembership = true;
+        unawaited(_refreshTrackMembership(_membershipRequest));
       }
+    } else if (widget.itemsToBeAdded.length == 1) {
+      final downloadsService = GetIt.instance<DownloadsService>();
+      itemIsIncluded = downloadsService.checkIfInCollection(widget.playlist, widget.itemsToBeAdded.single);
+    } else {
+      itemIsIncluded = false;
     }
+  }
+
+  Future<void> _refreshTrackMembership(int request) async {
+    List<BaseItemDto>? entries;
+    try {
+      entries = await _fetchPlaylistEntries();
+    } catch (_) {
+      // A tap on the unknown icon will retry before making any edit.
+    }
+    if (!mounted || request != _membershipRequest) return;
+    setState(() {
+      if (entries != null) _applyTrackMembership(entries);
+      isCheckingMembership = false;
+    });
+  }
+
+  Future<List<BaseItemDto>> _fetchPlaylistEntries() async {
+    final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
+    final entries = await jellyfinApiHelper.getItems(parentItem: widget.playlist, fields: "");
+    return entries ?? (throw StateError('Jellyfin did not return the playlist entries'));
+  }
+
+  void _applyTrackMembership(List<BaseItemDto> entries) {
+    final trackId = widget.itemsToBeAdded.single.id;
+    _matchingEntryIds = [
+      for (final entry in entries)
+        if (entry.id == trackId) entry.playlistItemId,
+    ];
+    itemIsIncluded = _matchingEntryIds.isNotEmpty;
+    childCount = entries.length;
   }
 
   @override
   Widget build(BuildContext context) {
     final isOffline = ref.watch(finampSettingsProvider.isOffline);
-    bool willAddMultipleTracks =
-        widget.itemsToBeAdded.length > 1 ||
-        BaseItemDtoType.fromItem(widget.itemsToBeAdded.first) != BaseItemDtoType.track;
+    final willAddMultipleTracks = !_isSingleTrack;
     bool isMultipleTracks =
         widget.itemsToBeAdded.length > 1 &&
         BaseItemDtoType.fromItem(widget.itemsToBeAdded.first) == BaseItemDtoType.track;
     return PlaylistActionsPlaylistListTile(
-      forceLoading: widget.isLoading,
+      forceLoading: widget.isLoading || isCheckingMembership,
       title: widget.playlist.name ?? AppLocalizations.of(context)!.unknownName,
       subtitle: AppLocalizations.of(context)!.trackCount(childCount ?? 0),
       leading: AlbumImage(item: widget.playlist),
@@ -231,44 +280,41 @@ class _AddToPlaylistTileState extends ConsumerState<AddToPlaylistTile> {
           : TablerIcons.circle_plus,
       initialState: itemIsIncluded ?? false,
       onToggle: (bool alreadyInPlaylist) async {
+        if (_isSingleTrack && !alreadyInPlaylist) {
+          // A track could have been added from another client while the picker was open.
+          final entries = await _fetchPlaylistEntries();
+          if (!context.mounted) return false;
+          setState(() => _applyTrackMembership(entries));
+          if (itemIsIncluded ?? false) return true;
+        }
         if (alreadyInPlaylist) {
           // Only single tracks can be removed from playlists
           if (willAddMultipleTracks) {
             return true;
           }
-          // If playlistItemId is null, we need to fetch from the server before we can remove
-          if (playlistItemId == null) {
-            final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
-            var newItems = await jellyfinApiHelper.getItems(parentItem: widget.playlist, fields: "");
-
-            playlistItemId = newItems?.firstWhereOrNull((x) => x.id == widget.itemsToBeAdded.first.id)?.playlistItemId;
-            if (playlistItemId == null) {
-              // We were already not part of the playlist,. so removal is complete
-              setState(() {
-                childCount = newItems?.length ?? 0;
-                itemIsIncluded = false;
-              });
-              return false;
-            }
-            if (!context.mounted) {
-              return true;
-            }
+          var entryId = _matchingEntryIds.nonNulls.firstOrNull;
+          if (entryId == null) {
+            final entries = await _fetchPlaylistEntries();
+            if (!context.mounted) return true;
+            setState(() => _applyTrackMembership(entries));
+            entryId = _matchingEntryIds.nonNulls.firstOrNull;
+            if (entryId == null) return itemIsIncluded ?? false;
           }
           // part of playlist, remove
           bool removed = await removeFromPlaylist(
             context,
             widget.itemsToBeAdded.first,
             widget.playlist,
-            playlistItemId!,
+            entryId,
             confirm: false,
           );
-          if (removed) {
-            setState(() {
-              childCount = childCount == null ? null : childCount! - 1;
-              itemIsIncluded = false;
-            });
-          }
-          return !removed;
+          if (!removed || !mounted) return !removed;
+          setState(() {
+            _matchingEntryIds.remove(entryId);
+            childCount = childCount == null ? null : childCount! - 1;
+            itemIsIncluded = _matchingEntryIds.isNotEmpty;
+          });
+          return itemIsIncluded ?? false;
         } else {
           // add item collection or multiple tracks to playlist
           if (willAddMultipleTracks) {
@@ -300,20 +346,20 @@ class _AddToPlaylistTileState extends ConsumerState<AddToPlaylistTile> {
             );
             if (!confirmed || !context.mounted) return false;
           }
-          bool added = await addItemsToPlaylist(context, widget.itemsToBeAdded, widget.playlist);
-          if (added) {
-            final jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
-            var newItems = await jellyfinApiHelper.getItems(parentItem: widget.playlist, fields: "");
-            setState(() {
-              childCount = newItems?.length ?? 0;
-              playlistItemId = newItems
-                  ?.firstWhereOrNull((x) => x.id == widget.itemsToBeAdded.first.id)
-                  ?.playlistItemId;
+          bool added = await addItemsToPlaylist(widget.itemsToBeAdded, widget.playlist);
+          if (!added || !mounted) return added;
+          if (_isSingleTrack) setState(() => itemIsIncluded = null);
+          final entries = await _fetchPlaylistEntries();
+          if (!mounted) return true;
+          setState(() {
+            if (_isSingleTrack) {
+              _applyTrackMembership(entries);
+            } else {
+              childCount = entries.length;
               itemIsIncluded = true;
-            });
-            return true; // this is called before the state is updated
-          }
-          return false;
+            }
+          });
+          return itemIsIncluded ?? false;
         }
       },
       enabled: !isOffline,
