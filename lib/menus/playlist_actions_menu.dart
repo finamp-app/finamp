@@ -169,7 +169,11 @@ class PlaylistActionsPlaylistListTile extends ConsumerStatefulWidget {
   ConsumerState<PlaylistActionsPlaylistListTile> createState() => _PlaylistActionsPlaylistListTileState();
 }
 
-class _PlaylistActionsPlaylistListTileState extends ConsumerState<PlaylistActionsPlaylistListTile> {
+class _PlaylistActionsPlaylistListTileState extends ConsumerState<PlaylistActionsPlaylistListTile>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => isLoading;
+
   bool isLoading = false;
   bool currentState = false;
 
@@ -182,36 +186,36 @@ class _PlaylistActionsPlaylistListTileState extends ConsumerState<PlaylistAction
   @override
   void didUpdateWidget(PlaylistActionsPlaylistListTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.forceLoading) {
+    if (widget.initialState != oldWidget.initialState || oldWidget.forceLoading) {
       currentState = widget.initialState;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return ToggleableListTile(
       leading: widget.leading,
       title: widget.title,
       subtitle: widget.subtitle,
       state: currentState,
       onToggle: (bool newState) async {
-        setState(() {
-          isLoading = true;
-        });
+        if (isLoading || widget.forceLoading) return;
+        setState(() => isLoading = true);
+        updateKeepAlive();
         try {
           final confirmedState = await widget.onToggle(newState);
-          setState(() {
-            isLoading = false;
-            currentState = confirmedState;
-          });
+          if (mounted) setState(() => currentState = confirmedState);
         } catch (e) {
-          setState(() {
-            isLoading = false;
-          });
           GlobalSnackbar.error(e);
+        } finally {
+          if (mounted) {
+            setState(() => isLoading = false);
+            updateKeepAlive();
+          }
         }
       },
-      isLoading: isLoading,
+      isLoading: isLoading || widget.forceLoading,
       icon: currentState ? widget.positiveIcon : widget.negativeIcon,
       enabled: widget.enabled,
       confirmationFeedback: widget.tapFeedback,
