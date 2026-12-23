@@ -1177,6 +1177,16 @@ class ErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var errorMessage = error.toString();
+    if (defaultTargetPlatform == TargetPlatform.linux &&
+        errorMessage.startsWith("Exception: Cannot find libmpv at the usual places.")) {
+      // media_kit loads the versioned runtime libraries directly.
+      errorMessage = errorMessage.replaceFirst(
+        "apt install libmpv-dev",
+        "apt install libmpv2 (or apt install libmpv1 on older releases)",
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -1193,7 +1203,7 @@ class ErrorScreen extends StatelessWidget {
                   style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.w500),
                   children: [
                     TextSpan(
-                      text: "\n\n${error.toString()}",
+                      text: "\n\n$errorMessage",
                       style: const TextStyle(
                         fontSize: 14.0,
                         fontWeight: FontWeight.bold,
