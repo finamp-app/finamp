@@ -82,7 +82,8 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
     final (allTracks, playableTracks) = tracksAsync.valueOrNull ?? (null, null);
     final isLoading = allTracks == null;
 
-    final displayChildren = allTracks ?? [];
+    final displayChildren =
+        (parentIsPlaylist ? allTracks?.where((item) => item.isAudioTrack).toList() : allTracks) ?? [];
     final queueChildren = playableTracks ?? [];
 
     void onDelete(BaseItemDto item) {
@@ -92,7 +93,7 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
       // it to return an index
       setState(() {
         queueChildren.removeWhere((element) => element.id == item.id);
-        displayChildren.removeWhere((element) => element.id == item.id);
+        allTracks?.removeWhere((element) => element.id == item.id);
       });
     }
 
