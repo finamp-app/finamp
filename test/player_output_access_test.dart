@@ -138,13 +138,14 @@ class FixtureAudioHelper extends Fake implements AudioServiceHelper {}
 class FixtureApi extends Fake implements JellyfinApiHelper {}
 
 class FixtureMetadata extends Fake implements MetadataProvider {
-  FixtureMetadata({this.hasLyrics = true});
+  FixtureMetadata({this.hasLyrics = true, this.lines});
   @override
   final bool hasLyrics;
+  final List<LyricLine>? lines;
   @override
   BaseItemDto get item => song;
   @override
-  LyricDto get lyrics => LyricDto(lyrics: [LyricLine(text: 'Fixture lyric')]);
+  LyricDto get lyrics => LyricDto(lyrics: lines ?? [LyricLine(text: 'Fixture lyric')]);
   @override
   bool get qualifiesForPlaybackSpeedControl => false;
 }
@@ -449,6 +450,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LyricsScreen), findsOneWidget);
     expect(log.routes.length, 3);
+  }, variant: nativeTarget);
+  testWidgets('lyrics can be selected with their line breaks and without timestamps', (tester) async {
+    await mount(
+      tester,
+      metadata: AsyncValue.data(
+        FixtureMetadata(
+          lines: [
+            LyricLine(text: 'First line', start: 0),
+            LyricLine(text: '', start: 10000000),
+            LyricLine(text: 'Second line', start: 20000000),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(menuTile('Lyrics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Select lyrics'));
+    await tester.pumpAndSettle();
+
+    final text = tester.widget<SelectableText>(find.byType(SelectableText));
+    expect(text.data, 'First line\n\nSecond line');
+
+    await tester.tap(find.widgetWithText(TextButton, 'Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LyricsScreen), findsOneWidget);
+    expect(find.byType(SelectableText), findsNothing);
+  }, variant: nativeTarget);
+
+  testWidgets('lyrics selection is hidden for blank lyrics', (tester) async {
+    await mount(
+      tester,
+      metadata: AsyncValue.data(FixtureMetadata(lines: [LyricLine(text: '  ')])),
+    );
+    await tester.tap(menuTile('Lyrics'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LyricsScreen), findsOneWidget);
+    expect(find.byTooltip('Select lyrics'), findsNothing);
   }, variant: nativeTarget);
   if (const String.fromEnvironment('EVIDENCE_DIR').isNotEmpty) {
     for (final hidden in [false, true]) {

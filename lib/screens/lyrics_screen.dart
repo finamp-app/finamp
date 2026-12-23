@@ -58,6 +58,7 @@ class _LyricsScreenContentState extends ConsumerState<_LyricsScreenContent> {
     int maxLines = 2;
 
     var controller = PlayerHideableController();
+    final lyrics = ref.watch(currentTrackMetadataProvider).unwrapPrevious().valueOrNull?.lyrics?.lyrics;
 
     return SimpleGestureDetector(
       onVerticalSwipe: (direction) {
@@ -85,6 +86,25 @@ class _LyricsScreenContentState extends ConsumerState<_LyricsScreenContent> {
           title: PlayerScreenAppBarTitle(maxLines: maxLines),
           leading: FinampAppBarBackButton(dismissDirection: AxisDirection.left),
           actions: [
+            if (lyrics != null && lyrics.any((line) => !line.text.isNullOrBlank))
+              IconButton(
+                icon: const Icon(TablerIcons.select_all),
+                tooltip: AppLocalizations.of(context)!.selectLyrics,
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: Text(AppLocalizations.of(context)!.lyricsScreenButtonTitle),
+                    content: SelectableText(lyrics.map((line) => line.text ?? '').join('\n')),
+                    scrollable: true,
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             if (Platform.isIOS || Platform.isMacOS)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),

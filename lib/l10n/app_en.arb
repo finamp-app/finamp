@@ -1886,6 +1886,10 @@
     "@lyricsScreenButtonTitle": {
         "description": "Label for the button for opening the lyrics screen"
     },
+    "selectLyrics": "Select lyrics",
+    "@selectLyrics": {
+        "description": "Tooltip for the button that opens the lyrics in a dialog so text can be selected and copied"
+    },
     "lyricsScreen": "Lyrics View",
     "@lyricsScreen": {
         "description": "Name for the view/screen that shows lyrics for the currently playing track"
