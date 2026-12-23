@@ -470,38 +470,7 @@ class AndroidAutoHelper {
           await audioServiceHelper.startInstantMixForArtists([selectedResult]).then((value) => 1);
         }
       } else {
-        if (FinampSettingsHelper.finampSettings.isOffline) {
-          List<DownloadStub> offlineItems;
-          // If we're on the tracks tab, just get all of the downloaded items
-          offlineItems = await _downloadsService.getAllTracks(
-            // nameFilter: widget.searchTerm,
-            viewFilter: finampUserHelper.currentUser?.currentView?.id,
-            nullableViewFilters: FinampSettingsHelper.finampSettings.showDownloadsWithUnknownLibrary,
-          );
-
-          var items = offlineItems.map((e) => e.baseItem).nonNulls.toList();
-
-          items = sortItems(
-            items,
-            FinampSettingsHelper.finampSettings.tabSortBy[ContentType.tracks]!,
-            FinampSettingsHelper.finampSettings.tabSortOrder[ContentType.tracks]!,
-          );
-
-          final indexOfSelected = items.indexWhere((element) => element.id == selectedResult.id);
-
-          return await queueService.startPlayback(
-            items: items,
-            startingIndex: indexOfSelected,
-            source: QueueItemSource(
-              name: const QueueItemSourceName(type: QueueItemSourceNameType.mix),
-              type: QueueItemSourceType.allTracks,
-              id: selectedResult.id,
-              item: selectedResult,
-            ),
-          );
-        } else {
-          await audioServiceHelper.startInstantMixForItem(selectedResult).then((value) => 1);
-        }
+        await _playTrack(selectedResult);
       }
     } catch (err) {
       _androidAutoHelperLogger.severe("Error while playing from search query: $err");
@@ -594,14 +563,26 @@ class AndroidAutoHelper {
       }
     }
 
-    if (itemId.parentType != MediaItemParentType.collection || itemId.itemId == null) {
+    final selectedId = itemId.itemId;
+    if (itemId.parentType != MediaItemParentType.collection || selectedId == null) {
       _androidAutoHelperLogger.warning(
         "Tried to play from media id with invalid parent type '${itemId.parentType.name}' or null id",
       );
       return;
     }
+
+    if (itemId.contentType == ContentType.tracks) {
+      final track = FinampSettingsHelper.finampSettings.isOffline
+          ? _downloadsService.getTrackDownload(id: selectedId)?.baseItem
+          : await _jellyfinApiHelper.getItemById(selectedId);
+      if (track != null) {
+        await _playTrack(track);
+      }
+      return;
+    }
+
     // get all tracks of current parent
-    final parentItem = await getParentFromId(itemId.itemId!);
+    final parentItem = await getParentFromId(selectedId);
 
     // start instant mix for artists
     if (itemId.contentType.isArtist) {
@@ -635,6 +616,9 @@ class AndroidAutoHelper {
       ),
     );
   }
+
+  Future<void> _playTrack(BaseItemDto track) =>
+      GetIt.instance<QueueService>().startPlayback(items: [track], source: QueueItemSource.fromBaseItem(track));
 
   Future<List<BaseItemDto>> _searchTracks(AndroidAutoSearchQuery searchQuery, {int limit = 20}) async {
     List<BaseItemDto>? searchResult;
