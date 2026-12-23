@@ -121,6 +121,9 @@ static void finamp_application_class_init(FinampApplicationClass* klass) {
 static void finamp_application_init(FinampApplication* self) {}
 
 FinampApplication* finamp_application_new() {
+  // GTK 3 uses the program name as the Wayland window's application ID.
+  g_set_prgname(APPLICATION_ID);
+
   return FINAMP_APPLICATION(g_object_new(finamp_application_get_type(),
                                      "application-id", APPLICATION_ID,
                                      "flags", G_APPLICATION_HANDLES_COMMAND_LINE | G_APPLICATION_HANDLES_OPEN,
