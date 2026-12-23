@@ -55,6 +55,7 @@
 		<key>NSBonjourServices</key>
 		<array>
 			<string>_dartobservatory._tcp</string>
+			<string>_googlecast._tcp</string>
 		</array>
 		<key>NSLocalNetworkUsageDescription</key>
 		<string>Required for debugging</string>

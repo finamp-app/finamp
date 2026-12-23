@@ -3956,5 +3956,56 @@
             }
         }
     },
-    "queueRestoreCancel": "Cancel Restore"
+    "queueRestoreCancel": "Cancel Restore",
+    "cast": "Cast",
+    "@cast": {
+        "description": "Tooltip for the cast button on the player screen"
+    },
+    "castDevices": "Cast devices",
+    "@castDevices": {
+        "description": "Title of the Chromecast device picker sheet"
+    },
+    "castingTo": "Casting to {device}",
+    "@castingTo": {
+        "description": "Header shown while casting; {device} is the receiver's name",
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "stopCasting": "Stop casting",
+    "@stopCasting": {
+        "description": "Action that ends the cast session"
+    },
+    "scanningForCastDevices": "Scanning for Chromecast devices…",
+    "@scanningForCastDevices": {
+        "description": "Shown in the device picker while no devices have been discovered yet"
+    },
+    "noCastDevicesFound": "No devices found. Make sure your speakers are on and on the same network.",
+    "@noCastDevicesFound": {
+        "description": "Shown in the device picker when scanning found nothing"
+    },
+    "castConnectingTo": "Connecting to {device}…",
+    "@castConnectingTo": {
+        "description": "Snackbar shown when a cast device is tapped",
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "castNothingToCast": "Nothing to cast — play something first.",
+    "@castNothingToCast": {
+        "description": "Error shown when casting is started with an empty player queue"
+    },
+    "castConnectFailed": "Could not connect to {device}.",
+    "@castConnectFailed": {
+        "description": "Error shown when the cast connection never reaches the connected state",
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    }
 }

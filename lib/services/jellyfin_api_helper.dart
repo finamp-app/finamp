@@ -1245,6 +1245,10 @@ class JellyfinApiHelper {
     int? quality = 90,
     String? format = "jpg",
     bool forcePublicAddress = false,
+    // Chromecast receivers fetch artwork themselves and can't send auth
+    // headers, so cast metadata URLs must carry the token in the query
+    // string.
+    bool includeApiKey = false,
   }) {
     if (item.imageId == null) {
       return null;
@@ -1261,6 +1265,7 @@ class JellyfinApiHelper {
       if (quality != null) "quality": quality.toString(),
       if (maxWidth != null) "MaxWidth": maxWidth.toString(),
       if (maxHeight != null) "MaxHeight": maxHeight.toString(),
+      if (includeApiKey) "ApiKey": _finampUserHelper.currentUser!.accessToken,
     };
     return Uri(
       host: parsedBaseUrl.host,

@@ -16,7 +16,11 @@ subprojects {
         if (project.plugins.hasPlugin("com.android.application") ||
                 project.plugins.hasPlugin("com.android.library")) {
             project.android {
-                compileSdkVersion flutter.compileSdkVersion
+                // Pinned to 37 (was flutter.compileSdkVersion): permission_handler_android
+                // 14.2.1 (pulled in by flutter_chrome_cast -> permission_handler 13.x)
+                // references Manifest.permission.ACCESS_LOCAL_NETWORK, which only exists
+                // in API 37.
+                compileSdkVersion 37
                 buildToolsVersion "36.0.0"
             }
         }

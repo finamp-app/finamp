@@ -15,6 +15,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.mediarouter.app.SystemOutputSwitcherDialogController
 import androidx.mediarouter.media.MediaRouter
+import com.google.android.gms.cast.framework.CastContext
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -42,6 +43,9 @@ class MainActivity : AudioServiceActivity() {
 
         private const val SET_NATIVE_THEME_CHANNEL = "com.unicornsonlsd.finamp/set_native_theme"
         private const val SET_NATIVE_THEME_CHANNEL_LOG_TAG = "setNativeThemeChannel"
+
+        private const val CAST_VOLUME_CHANNEL = "com.unicornsonlsd.finamp/cast_volume"
+        private const val CAST_VOLUME_CHANNEL_LOG_TAG = "CastVolumeChannel"
     }
 
     private lateinit var mediaRouter: MediaRouter
@@ -249,6 +253,35 @@ class MainActivity : AudioServiceActivity() {
                 }
                 else -> {
                     Log.e(OUTPUT_SWITCHER_CHANNEL_LOG_TAG, "Method not found: '${call.method}'")
+                    result.notImplemented()
+                }
+            }
+        }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            CAST_VOLUME_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getCastDeviceVolume" -> {
+                    // The connected Cast speaker's REAL device volume
+                    // (0.0-1.0), or null when no session is connected. Read
+                    // through CastSession deliberately: the media-status
+                    // "volume" field is a different number (the stream/fade
+                    // volume, 1.0 by default), and treating it as the device
+                    // volume would send the speaker to 100%.
+                    // getVolume() throws IllegalStateException on a
+                    // disconnected session — the catch turns that into null.
+                    val volume: Double? = try {
+                        CastContext.getSharedInstance(this)?.sessionManager?.currentCastSession?.volume
+                    } catch (e: Exception) {
+                        Log.w(CAST_VOLUME_CHANNEL_LOG_TAG, "getCastDeviceVolume failed", e)
+                        null
+                    }
+                    Log.d(CAST_VOLUME_CHANNEL_LOG_TAG, "getCastDeviceVolume -> $volume")
+                    result.success(volume)
+                }
+                else -> {
+                    Log.e(CAST_VOLUME_CHANNEL_LOG_TAG, "Method not found: '${call.method}'")
                     result.notImplemented()
                 }
             }
