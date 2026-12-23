@@ -4,6 +4,7 @@ import 'package:finamp/components/AlbumScreen/album_screen_content_flexible_spac
 import 'package:finamp/components/AlbumScreen/download_button.dart';
 import 'package:finamp/components/AlbumScreen/playlist_edit_button.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
+import 'package:finamp/components/CastScreen/cast_button.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/MusicScreen/music_screen_tab_view.dart';
 import 'package:finamp/components/favorite_button.dart';
@@ -129,6 +130,10 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
                   ref.watch(canEditPlaylistProvider(widget.parent)))
                 PlaylistEditButton(playlist: widget.parent),
               FavoriteButton(item: widget.parent, visualDensity: VisualDensity.standard),
+              // Cast entry point for playlists only: opens the device picker,
+              // which builds the queue from this playlist. Hidden on desktop
+              // and offline (CastButton.isVisible).
+              if (CastButton.isVisible && parentIsPlaylist) const CastButton(),
               if (maxActions >= 8 && !isLoading)
                 DownloadButton(
                   item: downloadStub,

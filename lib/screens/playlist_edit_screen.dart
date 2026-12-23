@@ -21,6 +21,7 @@ import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/permission_providers.dart';
 import 'package:finamp/services/theme_provider.dart';
+import 'package:finamp/components/CastScreen/cast_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -250,6 +251,7 @@ class _PlaylistEditScreenState extends ConsumerState<PlaylistEditScreen> {
               title: Text(AppLocalizations.of(context)!.editItemTitle(BaseItemDtoType.fromItem(playlist).name)),
               leading: FinampAppBarBackButton(),
               actions: [
+                if (CastButton.isVisible) const CastButton(),
                 if (_isDirty)
                   IconButtonWithSemantics(
                     label: AppLocalizations.of(context)!.updatePlaylistButtonLabel,
