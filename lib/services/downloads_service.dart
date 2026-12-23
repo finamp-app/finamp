@@ -1464,7 +1464,7 @@ class DownloadsService {
   /// is false, only return user downloaded items, otherwise also include all items
   /// with files in the location.
   List<DownloadStub> getDownloadsForLocation(String downloadLocationId, bool checkFiles) {
-    return _isar.downloadItems
+    final downloads = _isar.downloadItems
         .filter()
         .userTranscodingProfile((q) => q.downloadLocationIdEqualTo(downloadLocationId))
         .optional(
@@ -1477,6 +1477,17 @@ class DownloadsService {
           ),
         )
         .findAllSync();
+    if (!checkFiles || downloads.isEmpty) return downloads;
+
+    final location = FinampSettingsHelper.finampSettings.downloadLocationsMap[downloadLocationId];
+    if (location == null || !Directory(location.currentPath).existsSync()) return downloads;
+
+    // Failed attempts can retain the intended file location after their request is removed.
+    return downloads.where((item) {
+      return item.state != DownloadItemState.failed ||
+          item.userTranscodingProfile?.downloadLocationId == downloadLocationId ||
+          (item.file?.existsSync() ?? false);
+    }).toList();
   }
 
   /// Get all downloaded collections.  Used for non-tracks tabs on music screen and
