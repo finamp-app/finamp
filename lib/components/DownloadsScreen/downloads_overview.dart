@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../models/finamp_models.dart';
+import '../../screens/active_downloads_screen.dart';
 import '../../services/downloads_service.dart';
 import '../global_snackbar.dart';
 
@@ -39,6 +40,10 @@ class DownloadsOverview extends StatelessWidget {
           initialData: downloadsService.downloadStatuses,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
+              final failedCount =
+                  (snapshot.data?[DownloadItemState.syncFailed] ?? 0) + (snapshot.data?[DownloadItemState.failed] ?? 0);
+              final failedLabel = AppLocalizations.of(context)!.dlFailed(failedCount);
+              final errorColor = Theme.of(context).colorScheme.error;
               final downloadCount =
                   (snapshot.data?[DownloadItemState.complete] ?? 0) +
                   (snapshot.data?[DownloadItemState.needsRedownloadComplete] ?? 0) +
@@ -93,13 +98,14 @@ class DownloadsOverview extends StatelessWidget {
                                 ),
                                 style: const TextStyle(color: Colors.blue),
                               ),
-                              Text(
-                                AppLocalizations.of(context)!.dlFailed(
-                                  (snapshot.data?[DownloadItemState.syncFailed] ?? 0) +
-                                      (snapshot.data?[DownloadItemState.failed] ?? -1),
-                                ),
-                                style: const TextStyle(color: Colors.red),
-                              ),
+                              if (failedCount > 0)
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).pushNamed(ActiveDownloadsScreen.routeName),
+                                  style: TextButton.styleFrom(foregroundColor: errorColor),
+                                  child: Text(failedLabel),
+                                )
+                              else
+                                Text(failedLabel, style: TextStyle(color: errorColor)),
                               Text(
                                 AppLocalizations.of(
                                   context,
