@@ -2147,6 +2147,9 @@ class BaseItemDto with RunTimeTickDuration {
   /// Whether or not the item is an artist
   bool get isArtist => type == "MusicArtist";
 
+  /// Whether the item is a Jellyfin audio track.
+  bool get isAudioTrack => type == "Audio";
+
   /// The first primary blurhash of this item.
   String? get blurHash => imageBlurHashes?.primary?.values.first;
 

@@ -395,7 +395,16 @@ class JellyfinApiHelper {
           recursive: recursive,
           fields: fields,
         );
-        //FIXME this check will break for mixed item types
+        final result = QueryResult_BaseItemDto.fromJson(response as Map<String, dynamic>);
+        final entries = result.items;
+        // The playlist endpoint returns every entry even when IncludeItemTypes is supplied.
+        if (includeItemTypes != null && includeItemTypes.isNotEmpty && entries != null) {
+          final requestedTypes = includeItemTypes.split(",").toSet();
+          final matchingItems = entries.where((item) => requestedTypes.contains(item.type)).toList();
+          result.items = matchingItems;
+          result.totalRecordCount = matchingItems.length;
+        }
+        return result;
       } else if (includeItemTypes == "MusicArtist") {
         // For artists, we need to use different endpoints
         if (artistType == ArtistType.albumArtist) {
