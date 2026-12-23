@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:background_downloader/background_downloader.dart';
@@ -1505,7 +1506,11 @@ class DownloadsService {
     BaseItemDtoType? infoForType,
     ArtistType? artistType,
     BaseItemId? genreFilter,
-  }) {
+  }) async {
+    final albumArtistId = artistType == ArtistType.albumArtist ? relatedTo?.id : null;
+    final albumArtistHash = albumArtistId == null
+        ? null
+        : DownloadStub.getHash(albumArtistId.raw, DownloadItemType.collection);
     List<int> favoriteIds = [];
     List<int> libraryFilteredIds = [];
     if (onlyFavorites && !includeItemTypes.contains(BaseItemDtoType.genre)) {
@@ -1532,7 +1537,7 @@ class DownloadsService {
           .toList();
     }
 
-    return _isar.downloadItems
+    final collections = await _isar.downloadItems
         .where()
         .typeEqualTo(DownloadItemType.collection)
         .filter()
@@ -1549,8 +1554,11 @@ class DownloadsService {
           (q) => q.info((q) => q.typeEqualTo(DownloadItemType.track).requiredByIsNotEmpty()),
         )
         .optional(
-          artistType == ArtistType.albumArtist && relatedTo != null,
-          (q) => q.info((q) => q.isarIdEqualTo(DownloadStub.getHash(relatedTo!.id.raw, DownloadItemType.collection))),
+          albumArtistId != null,
+          (q) => q.group(
+            (q) =>
+                q.info((q) => q.isarIdEqualTo(albumArtistHash!)).or().jsonItemContains(jsonEncode(albumArtistId!.raw)),
+          ),
         )
         // Returns albums related to the performing artist or genre
         .optional(
@@ -1597,6 +1605,16 @@ class DownloadsService {
         )
         .optional(infoForType != null, (q) => q.infoFor((q) => q.baseItemTypeEqualTo(infoForType!)))
         .findAll();
+
+    if (albumArtistId == null) return collections;
+    // Stored album credits still identify the artist when the download's info link is missing.
+    return collections.where((album) {
+      final credits = album.baseItem?.albumArtists;
+      if (credits == null || credits.isEmpty) {
+        return album.info.filter().isarIdEqualTo(albumArtistHash!).isNotEmptySync();
+      }
+      return credits.any((credit) => credit.id == albumArtistId);
+    }).toList();
   }
 
   /// Get information about a downloaded track by BaseItemDto or id.
