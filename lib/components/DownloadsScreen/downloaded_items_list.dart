@@ -61,9 +61,7 @@ class _DownloadedItemTypeListState extends ConsumerState<DownloadedItemsList> {
               DownloadStub stub = items.elementAt(index);
               return ExpansionTile(
                 key: PageStorageKey(stub.id),
-                leading: (stub.type == DownloadItemType.finampCollection)
-                    ? AlbumImage(item: stub.finampCollection?.item)
-                    : AlbumImage(item: stub.baseItem),
+                leading: _DownloadedItemArtwork(stub: stub),
                 title: Text(stub.baseItem?.name ?? stub.name),
                 subtitle: buildDownloadedItemSubtitle(context, stub),
                 trailing: _DownloadedItemActionsMenu(
@@ -142,7 +140,7 @@ class _DownloadedChildrenListState extends ConsumerState<DownloadedChildrenList>
           for (final stub in items)
             ListTile(
               title: Text(stub.baseItem?.name ?? stub.name),
-              leading: AlbumImage(item: stub.baseItem),
+              leading: _DownloadedItemArtwork(stub: stub),
               subtitle: ItemFileSize(stub: stub),
               trailing: _buildChildActions(stub),
             ),
@@ -163,6 +161,33 @@ class _DownloadedChildrenListState extends ConsumerState<DownloadedChildrenList>
       canRedownload: canRedownload,
       canDelete: status.isRequired,
     );
+  }
+}
+
+final _downloadedAlbumArtworkProvider = FutureProvider.autoDispose.family<BaseItemDto?, BaseItemId>((
+  ref,
+  albumId,
+) async {
+  final isOffline = ref.watch(finampSettingsProvider.isOffline);
+  final downloads = GetIt.instance<DownloadsService>();
+  final album = (await downloads.getCollectionInfo(id: albumId))?.baseItem;
+  if (album == null || album.imageId == null) return null;
+  if (isOffline && downloads.getImageDownload(item: album) == null) return null;
+  return album;
+});
+
+class _DownloadedItemArtwork extends ConsumerWidget {
+  const _DownloadedItemArtwork({required this.stub});
+
+  final DownloadStub stub;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final item = stub.type == DownloadItemType.finampCollection ? stub.finampCollection?.item : stub.baseItem;
+    // Honor the image Jellyfin resolved for the track before trying the saved album.
+    final albumId = stub.type == DownloadItemType.track && item?.imageId == null ? item?.albumId : null;
+    final album = albumId == null ? null : ref.watch(_downloadedAlbumArtworkProvider(albumId)).valueOrNull;
+    return AlbumImage(item: album ?? item);
   }
 }
 
