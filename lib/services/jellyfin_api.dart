@@ -624,6 +624,7 @@ abstract class JellyfinApi extends ChopperService {
       interceptors: [
         /// Gets baseUrl from SharedPreferences.
         JellyfinInterceptor(inForeground),
+        if (followRedirects) RedirectInterceptor(),
         HttpAggregateLoggingInterceptor(level: chopperHttpLogLevel),
       ],
       authenticator: followRedirects ? FullRedirector() : null,
@@ -631,10 +632,62 @@ abstract class JellyfinApi extends ChopperService {
   }
 }
 
+/// Handles redirects that must preserve the original method and body. Chopper's
+/// [Authenticator] can only retry a request once, so bounded redirect chains
+/// are implemented here where downstream requests can be repeated.
+class RedirectInterceptor implements Interceptor {
+  static const maxRedirects = 5;
+
+  @override
+  FutureOr<Response<BodyType>> intercept<BodyType>(Chain<BodyType> chain) async {
+    var request = chain.request;
+    var redirectCount = 0;
+
+    while (true) {
+      final response = await chain.proceed(request);
+      if (!const [307, 308].contains(response.statusCode)) {
+        return response;
+      }
+
+      final location = response.headers.entries
+          .where((entry) => entry.key.toLowerCase() == "location")
+          .map((entry) => entry.value)
+          .firstOrNull;
+      if (location == null || redirectCount >= maxRedirects) {
+        return response;
+      }
+
+      final Uri resolvedTarget;
+      try {
+        resolvedTarget = request.url.resolve(location);
+      } catch (e) {
+        chopperLogger.warning("Ignoring invalid redirect location $location: $e");
+        return response;
+      }
+      final target = resolvedTarget.path.isEmpty || resolvedTarget.path == "/"
+          ? resolvedTarget.replace(path: request.url.path)
+          : resolvedTarget;
+      if (!target.isScheme("http") && !target.isScheme("https")) {
+        chopperLogger.warning("Ignoring redirect to unsupported scheme $target");
+        return response;
+      }
+
+      chopperLogger.fine("Following ${response.statusCode} redirect to $target");
+      // Redirect gateways often provide only the replacement origin, so the
+      // original path (handled above) and query parameters must be retained.
+      // Parameters explicitly encoded in Location take precedence on duplicates.
+      request = request.copyWith(uri: target, parameters: {...request.parameters, ...target.queryParametersAll});
+      request.followRedirects = false;
+      redirectCount++;
+    }
+  }
+}
+
+/// Legacy one-hop handling for 301/302 retained for compatibility.
 class FullRedirector extends Authenticator {
   @override
   FutureOr<Request?> authenticate(Request request, Response<dynamic> response, [Request? originalRequest]) {
-    if (const [301, 302, 307, 308].contains(response.statusCode)) {
+    if (const [301, 302].contains(response.statusCode)) {
       final target = response.headers["location"];
       if (target == null) return null;
       chopperLogger.fine("Following ${response.statusCode} redirect to $target");
