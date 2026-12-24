@@ -27,15 +27,24 @@ final _playlist = DownloadStub.fromItem(
   item: BaseItemDto(id: const BaseItemId('playlist'), name: 'Playlist', type: 'Playlist'),
 );
 
-DownloadStub _track(String name, BaseItemId? albumId, {Map<String, String>? tags}) => DownloadStub.fromItem(
-  type: DownloadItemType.track,
-  item: BaseItemDto(id: BaseItemId(name), name: name, type: 'Audio', albumId: albumId, imageTags: tags),
-);
+DownloadStub _track(String name, BaseItemId? albumId, {Map<String, String>? tags, String? parentImageId}) =>
+    DownloadStub.fromItem(
+      type: DownloadItemType.track,
+      item: BaseItemDto(
+        id: BaseItemId(name),
+        name: name,
+        type: 'Audio',
+        albumId: albumId,
+        imageTags: tags,
+        parentPrimaryImageItemId: parentImageId,
+      ),
+    );
 
 final _coverless = _track('Coverless track', _album.id);
-final _embedded = _track('Track with embedded art', _album.id, tags: {'Primary': 'embedded'});
-final _missing = _track('Track with unavailable album art', _missingAlbum.id, tags: {'Primary': 'embedded'});
-final _single = _track('Track without an album', null, tags: {'Primary': 'single'});
+final _anotherCoverless = _track('Another coverless track', _album.id);
+final _primary = _track('Track with primary artwork', _album.id, tags: {'Primary': 'track-art'});
+final _inherited = _track('Track with inherited artwork', _album.id, parentImageId: 'jellyfin-parent');
+final _missing = _track('Track with unavailable album art', _missingAlbum.id);
 
 class _Downloads extends Fake implements DownloadsService {
   final requestedAlbums = <BaseItemId>[];
@@ -43,7 +52,7 @@ class _Downloads extends Fake implements DownloadsService {
   @override
   late final userDownloadedItemsProvider = Provider.family.autoDispose<List<DownloadStub>, DownloadsScreenCategory>(
     (ref, category) => switch (category) {
-      DownloadsScreenCategory.tracks => [_coverless, _embedded, _missing, _single],
+      DownloadsScreenCategory.tracks => [_coverless, _anotherCoverless, _primary, _inherited, _missing],
       DownloadsScreenCategory.playlists => [_playlist],
       _ => [],
     },
@@ -60,7 +69,7 @@ class _Downloads extends Fake implements DownloadsService {
   );
 
   @override
-  List<DownloadStub> getVisibleChildren(DownloadStub stub) => [_coverless];
+  List<DownloadStub> getVisibleChildren(DownloadStub stub) => [_coverless, _primary];
 
   @override
   Future<DownloadStub?> getCollectionInfo({BaseItemDto? item, BaseItemId? id}) async {
@@ -123,15 +132,14 @@ void main() {
   });
   tearDown(() => GetIt.instance.reset());
 
-  testWidgets('downloaded tracks prefer the saved Jellyfin album cover and fall back to their own cover', (
-    tester,
-  ) async {
+  testWidgets('downloaded tracks use the album only when Jellyfin supplies no image ID', (tester) async {
     await _pumpDownloads(tester, DownloadsScreenCategory.tracks);
 
     expect(_artworkFor(tester, _coverless.name), _album.id.raw);
-    expect(_artworkFor(tester, _embedded.name), _album.id.raw);
-    expect(_artworkFor(tester, _missing.name), _missing.id);
-    expect(_artworkFor(tester, _single.name), _single.id);
+    expect(_artworkFor(tester, _anotherCoverless.name), _album.id.raw);
+    expect(_artworkFor(tester, _primary.name), _primary.id);
+    expect(_artworkFor(tester, _inherited.name), 'jellyfin-parent');
+    expect(_artworkFor(tester, _missing.name), isNull);
     expect(downloads.requestedAlbums, unorderedEquals([_album.id, _missingAlbum.id]));
   });
 
@@ -141,5 +149,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_artworkFor(tester, _coverless.name), _album.id.raw);
+    expect(_artworkFor(tester, _primary.name), _primary.id);
   });
 }

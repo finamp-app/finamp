@@ -184,7 +184,8 @@ class _DownloadedItemArtwork extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = stub.type == DownloadItemType.finampCollection ? stub.finampCollection?.item : stub.baseItem;
-    final albumId = stub.type == DownloadItemType.track ? item?.albumId : null;
+    // Honor the image Jellyfin resolved for the track before trying the saved album.
+    final albumId = stub.type == DownloadItemType.track && item?.imageId == null ? item?.albumId : null;
     final album = albumId == null ? null : ref.watch(_downloadedAlbumArtworkProvider(albumId)).valueOrNull;
     return AlbumImage(item: album ?? item);
   }
