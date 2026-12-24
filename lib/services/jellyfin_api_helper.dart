@@ -8,6 +8,7 @@ import 'package:collection/collection.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/services/client_certificate_installer.dart';
 import 'package:finamp/services/finamp_logs_helper.dart';
+import 'package:finamp/services/flatpak_system_certificates.dart';
 import 'package:finamp/services/http_aggregate_logging_interceptor.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -120,6 +121,9 @@ class JellyfinApiHelper {
       // Extend the default security context to trust Android user certificates.
       // This is a workaround for <https://github.com/dart-lang/sdk/issues/50435>.
       await FlutterUserCertificatesAndroid().trustAndroidUserCertificates(SecurityContext.defaultContext);
+    }
+    if (Platform.isLinux) {
+      await trustFlatpakSystemCertificates();
     }
 
     // Configure SecurityContext to use client certificate, if provided.
