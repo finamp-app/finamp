@@ -101,6 +101,11 @@ class FixtureQueue extends Fake implements QueueService {
 }
 
 class FixtureAudio extends Fake implements MusicPlayerBackgroundTask {
+  final seeks = <Duration>[];
+
+  @override
+  Future<void> seek(Duration position) async => seeks.add(position);
+
   @override
   double get speed => 1;
   @override
@@ -324,7 +329,12 @@ void main() {
     await positionSubscription.cancel();
     VisibilityDetectorController.instance.updateInterval = const Duration(milliseconds: 500);
   });
-  final nativeTarget = TargetPlatformVariant.only(Platform.isMacOS ? TargetPlatform.macOS : TargetPlatform.android);
+  final nativeTarget = TargetPlatformVariant.only(switch (Platform.operatingSystem) {
+    'linux' => TargetPlatform.linux,
+    'macos' => TargetPlatform.macOS,
+    'windows' => TargetPlatform.windows,
+    _ => TargetPlatform.android,
+  });
   late Directory directory;
   setUp(() async {
     if (Platform.isMacOS) {
@@ -451,31 +461,47 @@ void main() {
     expect(find.byType(LyricsScreen), findsOneWidget);
     expect(log.routes.length, 3);
   }, variant: nativeTarget);
-  testWidgets('lyrics can be selected with their line breaks and without timestamps', (tester) async {
-    await mount(
+  testWidgets('lyrics selection copies all lines inline and restores tap-to-seek on exit', (tester) async {
+    final lines = [
+      LyricLine(text: 'First line', start: 0),
+      LyricLine(text: '', start: 10000000),
+      for (var index = 1; index <= 80; index++) LyricLine(text: 'Verse $index', start: (index + 1) * 10000000),
+    ];
+    final routeLog = await mount(
       tester,
-      metadata: AsyncValue.data(
-        FixtureMetadata(
-          lines: [
-            LyricLine(text: 'First line', start: 0),
-            LyricLine(text: '', start: 10000000),
-            LyricLine(text: 'Second line', start: 20000000),
-          ],
-        ),
-      ),
+      disableGestures: false,
+      metadata: AsyncValue.data(FixtureMetadata(lines: lines)),
     );
     await tester.tap(menuTile('Lyrics'));
     await tester.pumpAndSettle();
+    final route = routeLog.routes.last;
+    final audio = GetIt.instance<MusicPlayerBackgroundTask>() as FixtureAudio;
     await tester.tap(find.byTooltip('Select lyrics'));
     await tester.pumpAndSettle();
 
-    final text = tester.widget<SelectableText>(find.byType(SelectableText));
-    expect(text.data, 'First line\n\nSecond line');
-
-    await tester.tap(find.widgetWithText(TextButton, 'Close'));
+    expect(routeLog.routes.last, same(route));
+    final region = tester.state<SelectableRegionState>(find.byType(SelectableRegion));
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    String? copiedText;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copiedText = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    region.selectAll(SelectionChangedCause.keyboard);
+    region.copySelection(SelectionChangedCause.keyboard);
     await tester.pumpAndSettle();
-    expect(find.byType(LyricsScreen), findsOneWidget);
-    expect(find.byType(SelectableText), findsNothing);
+    expect(copiedText, lines.map((line) => line.text).join('\n'));
+    expect(copiedText, startsWith('First line\n\nVerse 1\n'));
+    expect(audio.seeks, isEmpty);
+
+    await tester.tap(find.byTooltip('Done selecting lyrics'));
+    await tester.pumpAndSettle();
+    expect(routeLog.routes.last, same(route));
+    expect(find.byType(SelectableRegion), findsNothing);
+    await tester.tap(find.text('First line', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(audio.seeks, [const Duration(milliseconds: 1)]);
   }, variant: nativeTarget);
 
   testWidgets('lyrics selection is hidden for blank lyrics', (tester) async {

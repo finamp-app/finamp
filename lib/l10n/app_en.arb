@@ -1888,7 +1888,11 @@
     },
     "selectLyrics": "Select lyrics",
     "@selectLyrics": {
-        "description": "Tooltip for the button that opens the lyrics in a dialog so text can be selected and copied"
+        "description": "Tooltip for the button that enables text selection in the lyrics view"
+    },
+    "doneSelectingLyrics": "Done selecting lyrics",
+    "@doneSelectingLyrics": {
+        "description": "Tooltip for the button that returns from text selection to normal playback lyrics"
     },
     "lyricsScreen": "Lyrics View",
     "@lyricsScreen": {

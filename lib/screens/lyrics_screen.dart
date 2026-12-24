@@ -52,29 +52,60 @@ class _LyricsScreenContent extends ConsumerStatefulWidget {
 }
 
 class _LyricsScreenContentState extends ConsumerState<_LyricsScreenContent> {
+  BaseItemId? _selectingTrackId;
+
   @override
   Widget build(BuildContext context) {
     double toolbarHeight = 53;
     int maxLines = 2;
 
     var controller = PlayerHideableController();
-    final lyrics = ref.watch(currentTrackMetadataProvider).unwrapPrevious().valueOrNull?.lyrics?.lyrics;
+    ref.listen(currentTrackMetadataProvider.select((value) => value.valueOrNull?.item.id), (_, _) {
+      if (_selectingTrackId != null) setState(() => _selectingTrackId = null);
+    });
+    final metadata = ref.watch(currentTrackMetadataProvider).unwrapPrevious().valueOrNull;
+    final lyrics = metadata?.lyrics?.lyrics;
+    final trackId = metadata?.item.id;
+    final canSelectLyrics = lyrics?.any((line) => !line.text.isNullOrBlank) ?? false;
+    final selectingLyrics = canSelectLyrics && trackId != null && _selectingTrackId == trackId;
+    final l10n = AppLocalizations.of(context)!;
+    final Widget lyricsView = selectingLyrics
+        ? SelectionArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: SizedBox(
+                width: double.infinity,
+                child: Text(
+                  lyrics!.map((line) => line.text ?? '').join('\n'),
+                  textAlign: lyricsAlignmentToTextAlign(ref.watch(finampSettingsProvider.lyricsAlignment)),
+                  style: TextStyle(
+                    fontSize: lyricsFontSizeToSize(ref.watch(finampSettingsProvider.lyricsFontSize)).toDouble(),
+                  ),
+                ),
+              ),
+            ),
+          )
+        : const LyricsView();
 
     return SimpleGestureDetector(
-      onVerticalSwipe: (direction) {
-        if (direction == SwipeDirection.up) {
-          if (!FinampSettingsHelper.finampSettings.disableGesture) {
-            showQueueBottomSheet(context, ref);
-          }
-        }
-      },
-      onHorizontalSwipe: (direction) {
-        if (direction == SwipeDirection.right) {
-          if (!FinampSettingsHelper.finampSettings.disableGesture) {
-            Navigator.of(context).pop();
-          }
-        }
-      },
+      onVerticalSwipe: selectingLyrics
+          ? null
+          : (direction) {
+              if (direction == SwipeDirection.up) {
+                if (!FinampSettingsHelper.finampSettings.disableGesture) {
+                  showQueueBottomSheet(context, ref);
+                }
+              }
+            },
+      onHorizontalSwipe: selectingLyrics
+          ? null
+          : (direction) {
+              if (direction == SwipeDirection.right) {
+                if (!FinampSettingsHelper.finampSettings.disableGesture) {
+                  Navigator.of(context).pop();
+                }
+              }
+            },
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.transparent,
@@ -86,24 +117,13 @@ class _LyricsScreenContentState extends ConsumerState<_LyricsScreenContent> {
           title: PlayerScreenAppBarTitle(maxLines: maxLines),
           leading: FinampAppBarBackButton(dismissDirection: AxisDirection.left),
           actions: [
-            if (lyrics != null && lyrics.any((line) => !line.text.isNullOrBlank))
+            if (canSelectLyrics)
               IconButton(
                 icon: const Icon(TablerIcons.select_all),
-                tooltip: AppLocalizations.of(context)!.selectLyrics,
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(AppLocalizations.of(context)!.lyricsScreenButtonTitle),
-                    content: SelectableText(lyrics.map((line) => line.text ?? '').join('\n')),
-                    scrollable: true,
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(MaterialLocalizations.of(context).closeButtonLabel),
-                      ),
-                    ],
-                  ),
-                ),
+                selectedIcon: const Icon(TablerIcons.check),
+                isSelected: selectingLyrics,
+                tooltip: selectingLyrics ? l10n.doneSelectingLyrics : l10n.selectLyrics,
+                onPressed: () => setState(() => _selectingTrackId = selectingLyrics ? null : trackId),
               ),
             if (Platform.isIOS || Platform.isMacOS)
               Padding(
@@ -132,12 +152,12 @@ class _LyricsScreenContentState extends ConsumerState<_LyricsScreenContent> {
                     ref,
                   );
                   if (controller.useLandscape) {
-                    return const LyricsView();
+                    return lyricsView;
                   } else {
                     return Column(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        const Expanded(child: LyricsView()),
+                        Expanded(child: lyricsView),
                         SimpleGestureDetector(
                           onVerticalSwipe: (direction) {
                             if (direction == SwipeDirection.up) {
