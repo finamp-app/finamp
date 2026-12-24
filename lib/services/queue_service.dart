@@ -1476,6 +1476,8 @@ class QueueService {
   double get playbackSpeed => _playbackSpeed;
 
   set playbackPitch(double pitch) {
+    if (!MusicPlayerBackgroundTask.supportsPitchControl) return;
+
     _playbackPitch = pitch;
     _playbackPitchStream.add(pitch);
     _audioHandler.setPitch(pitch);
