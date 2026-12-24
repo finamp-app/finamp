@@ -1178,8 +1178,7 @@ class ErrorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var errorMessage = error.toString();
-    if (defaultTargetPlatform == TargetPlatform.linux &&
-        errorMessage.startsWith("Exception: Cannot find libmpv at the usual places.")) {
+    if (Platform.isLinux && errorMessage.startsWith("Exception: Cannot find libmpv at the usual places.")) {
       // media_kit loads the versioned runtime libraries directly.
       errorMessage = errorMessage.replaceFirst(
         "apt install libmpv-dev",
