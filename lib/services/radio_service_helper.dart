@@ -467,10 +467,12 @@ Future<List<BaseItemDto>> generateRadioTracks(
 
     if (source != null) {
       if (source.type != QueueItemSourceType.radio || isGenre) {
+        // A Shuffle All started with shuffleAllFromAllLibraries has no library and refills from all of them.
+        final allLibraries = source.id == "shuffleAll" && source.library == null;
         final library = GetIt.instance<FinampUserHelper>().currentUser?.views.values.firstWhereOrNull(
           (x) => x.id == source!.library,
         );
-        if (library != null) {
+        if (library != null || allLibraries) {
           final record = await GetIt.instance<AudioServiceHelper>().getShuffleAllTracks(
             onlyShowFavorites: source.type == QueueItemSourceType.favorites,
             library: library,
