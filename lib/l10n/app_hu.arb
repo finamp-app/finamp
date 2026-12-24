@@ -2544,5 +2544,9 @@
             }
         }
     },
-  "loginFlowLocalNetworkServersNoResults": "Még nem találtunk szervert; lehet, hogy kézzel kell megadnod a szerver címét."
+  "loginFlowLocalNetworkServersNoResults": "Még nem találtunk szervert; lehet, hogy kézzel kell megadnod a szerver címét.",
+    "searchAll": "Összes",
+    "searchEverythingHint": "Keresés albumok, előadók, számok, lejátszási listák és műfajok között",
+    "searchMore": "További találatok",
+    "searchGroupError": "Ebben a kategóriában nem sikerült a keresés."
 }
