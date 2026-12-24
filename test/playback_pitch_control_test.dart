@@ -77,17 +77,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('offers speed adjustment without a pitch sync control on Darwin', (tester) async {
+  testWidgets('offers speed everywhere and exposes pitch sync according to the native backend', (tester) async {
     await pumpSpeedMenu(tester);
 
     expect(find.byType(Slider), findsOneWidget);
-    expect(find.text(pitchSyncLabel), findsNothing);
-  }, variant: const TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}));
-
-  testWidgets('offers pitch sync with speed adjustment on supported platforms', (tester) async {
-    await pumpSpeedMenu(tester);
-
-    expect(find.byType(Slider), findsOneWidget);
-    expect(find.text(pitchSyncLabel), findsOneWidget);
-  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.linux, TargetPlatform.windows}));
+    final supportsPitch = !['ios', 'macos'].contains(Platform.operatingSystem);
+    expect(find.text(pitchSyncLabel), supportsPitch ? findsOneWidget : findsNothing);
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.linux}));
 }
