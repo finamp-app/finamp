@@ -394,6 +394,8 @@ class JellyfinApiHelper {
           includeItemTypes: includeItemTypes,
           recursive: recursive,
           fields: fields,
+          startIndex: startIndex,
+          limit: limit,
         );
         //FIXME this check will break for mixed item types
       } else if (includeItemTypes == "MusicArtist") {

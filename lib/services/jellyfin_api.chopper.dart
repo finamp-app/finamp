@@ -567,6 +567,8 @@ final class _$JellyfinApi extends JellyfinApi {
     BaseItemId? parentId,
     bool? recursive,
     String? fields = defaultFields,
+    int? startIndex,
+    int? limit,
   }) async {
     final Uri $url = Uri.parse('/Playlists/${playlistId}/Items');
     final Map<String, dynamic> $params = <String, dynamic>{
@@ -575,6 +577,8 @@ final class _$JellyfinApi extends JellyfinApi {
       'ParentId': parentId,
       'Recursive': recursive,
       'Fields': fields,
+      'StartIndex': startIndex,
+      'Limit': limit,
     };
     final Request $request = Request(
       'GET',
