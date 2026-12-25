@@ -1,0 +1,11 @@
+This is a hotfix for version 1.1.0.
+
+Here's what's new:
+
+<ul>
+<li>Fix app starting hidden on macOS.</li>
+<li>Update translations.</li>
+<li>Add more accessibility labels.</li>
+</ul>
+
+Danke, dass du Finamp nutzt!

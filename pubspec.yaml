@@ -15,8 +15,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.1.0+204
-
+version: 1.1.1+205
 environment:
   sdk: ^3.9.0
 
@@ -301,7 +300,7 @@ msix_config:
   # and then append the beta version
   # because packages can only be updated to higher versions
   # and we want to reserve the .0 revision as the stable version
-  msix_version: 1.0.3.1
+  msix_version: 1.1.1.0
   logo_path: ./images/finamp_cropped.png
   trim_logo: false # don't force logo to be square, it will be stretched
   # backgroundMediaPlayback prevents apps from getting muted or killed when being in the background (won't build if included at the moment)

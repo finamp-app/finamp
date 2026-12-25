@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>com.unicornsonlsd.finamp</id>
   <name>Finamp</name>
@@ -15,57 +15,53 @@
     <display_length side="longest" compare="ge">400</display_length>
   </requires>
   <developer id="com.unicornsonlsd">
-    <name>
-      jmshrv
-    </name>
+    <name>jmshrv</name>
   </developer>
   <url type="homepage">https://github.com/jmshrv/finamp</url>
   <url type="vcs-browser">https://github.com/jmshrv/finamp/tree/redesign</url>
   <url type="translate">https://hosted.weblate.org/engage/finamp/</url>
   <url type="bugtracker">https://github.com/jmshrv/finamp/issues</url>
-  <url
-    type="contribute"
-  >https://github.com/jmshrv/finamp/blob/redesign/CONTRIBUTING.md</url>
+  <url type="contribute">https://github.com/jmshrv/finamp/blob/redesign/CONTRIBUTING.md</url>
   <description>
-    <p
-    >Finamp is an open source, cross-platform Jellyfin music player that supports streaming playback and offline downloads, playlists, favorites and shuffle. Linux support is currently in Beta.</p>
+    <p>Finamp is an open source, cross-platform Jellyfin music player that supports streaming playback and offline downloads, playlists, favorites and shuffle. Linux support is currently in Beta.</p>
   </description>
   <screenshots>
     <screenshot type="default">
-      <image
-        type="source"
-      >https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_playing_view.png</image>
+      <image type="source">https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_playing_view.png</image>
       <caption>Individual album view with a track playing on desktop</caption>
     </screenshot>
     <screenshot type="default">
-      <image
-        type="source"
-      >https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_list_view.png</image>
+      <image type="source">https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_list_view.png</image>
       <caption>List of albums on desktop</caption>
     </screenshot>
     <screenshot type="default">
-      <image
-        type="source"
-      >https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_playing_view_dark.png</image>
+      <image type="source">https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_playing_view_dark.png</image>
       <caption>List of albums on desktop in dark mode</caption>
     </screenshot>
     <screenshot type="default">
-      <image
-        type="source"
-      >https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_playing_view_mobile.png</image>
+      <image type="source">https://raw.githubusercontent.com/jmshrv/finamp/e9a274e599abca628aec014a07f7f4fa6b47bbf8/images/screenshots/linux/album_playing_view_mobile.png</image>
       <caption>Album view on mobile</caption>
     </screenshot>
   </screenshots>
   <launchable type="desktop-id">com.unicornsonlsd.finamp.desktop</launchable>
   <releases>
-    <release version="1.1.0" type="development" date="2026-11-22">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/1.1.0</url>
+    <release version="1.1.1" date="2026-12-24">
+      <url type="details">https://github.com/finamp-app/finamp/releases/1.1.1</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>This is a hotfix for version 1.1.0.</p>
+        <p>Here's what's new:</p>
+        <ul>
+          <li>Fix app starting hidden on macOS.</li>
+          <li>Update translations.</li>
+          <li>Add more accessibility labels.</li>
+        </ul>
+        <p>Thank you for using Finamp!</p>
+      </description>
+    </release>
+    <release version="1.1.0" type="development" date="2026-11-22">
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/1.1.0</url>
+      <description>
+        <p>New Features</p>
         <ul>
           <li>Improved Carplay home screen and player</li>
           <li>Finamp can now live in your system tray on desktop</li>
@@ -74,9 +70,7 @@
           <li>Finamp can now auto-discover Jellyfin-enabled Navidrome servers, and helps you connect to them</li>
           <li>And more</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Automatic network switching now works again, and so do the related automatic offline modes (e.g. "Disconnected")</li>
           <li>Fixed the media notification not working on Android 17</li>
@@ -90,9 +84,7 @@
     <release version="1.0.3" date="2026-11-06">
       <description>
         <p>This is a hotfix for version 1.0.1.</p>
-        <p>
-          Here's what's new:
-        </p>
+        <p>Here's what's new:</p>
         <ul>
           <li>Fix startup error "Could not initialize IsarCore" when downloading from F-Droid.</li>
         </ul>
@@ -102,14 +94,10 @@
       </description>
     </release>
     <release version="1.0.2" date="2026-10-18">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/1.0.2</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/1.0.2</url>
       <description>
         <p>This is a hotfix for version 1.0.1.</p>
-        <p>
-          Here's what's new:
-        </p>
+        <p>Here's what's new:</p>
         <ul>
           <li>Fix contrast issues on quick settings banner when a custom accent color is configured</li>
           <li>Fix startup error when upgrading from inconsistent legacy downloads (mobile only)</li>
@@ -120,14 +108,10 @@
       </description>
     </release>
     <release version="1.0.1" date="2026-10-11">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/1.0.1</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/1.0.1</url>
       <description>
         <p>Finamp's redesign is now finally stable and has been released to F-Droid!</p>
-        <p>
-          Here's what's new:
-        </p>
+        <p>Here's what's new:</p>
         <ul>
           <li>Customizable Home Tab</li>
           <li>Many redesigned screens and menus</li>
@@ -138,7 +122,11 @@
           <li>New playback options</li>
           <li>Vastly improved download system</li>
           <li>Automatic offline mode</li>
-          <li>Android Auto and CarPlay (<em>only if installed via Play Store or enabled in Android Auto Developer Settings!</em>)</li>
+          <li>
+            Android Auto and CarPlay (
+            <em>only if installed via Play Store or enabled in Android Auto Developer Settings!</em>
+            )
+          </li>
           <li>Support for custom certs and mTLS</li>
           <li>Desktop and Tablet Support</li>
           <li>Tons of bug fixes</li>
@@ -151,21 +139,15 @@
       </description>
     </release>
     <release version="1.0.1~beta1" type="development" date="2026-09-02">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/1.0.1-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/1.0.1-beta</url>
       <description>
         <p>This release was updated to 1.0.1-beta early on due to some issues with 1.0.0-beta. 1.0.0-beta was never published on Flathub.</p>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Quick Settings</li>
           <li>Choose between list and grid mode for each tab</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed slow load times on Jellyfin 12 when browsing tracks and playlists</li>
           <li>Fixed filters applying to albums and playlists instead of only to tabs</li>
@@ -178,13 +160,9 @@
       </description>
     </release>
     <release version="0.9.25~beta1" type="development" date="2026-08-01">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.25-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.25-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Full Jellyfin 12.0 compatibility</li>
           <li>Customize extra info on player screen</li>
@@ -192,9 +170,7 @@
           <li>mTLS support</li>
           <li>Improved artist screen sections</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed genres tab being empty (on Jellyfin 10.11) or excluding favotes (on Jellyfin 10.10 and 12.0)</li>
           <li>Several bug fixes for CarPlay</li>
@@ -208,13 +184,9 @@
       </description>
     </release>
     <release version="0.9.24~beta1" type="development" date="2026-06-15">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.24-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.24-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>New customizable "Home" tab for quick access to your music</li>
           <li>CarPlay support (iOS only)</li>
@@ -222,9 +194,7 @@
           <li>AMOLED theme</li>
           <li>Officially mark linux mobile devices to be supported</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed skipping tracks and play/pause on Pixel Buds and others</li>
           <li>Fixed broken playback on some devices</li>
@@ -238,25 +208,17 @@
       </description>
     </release>
     <release version="0.9.23~beta1" type="development" date="2026-03-18">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.23-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.23-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Multi-channel bitrate controls for transcoding</li>
           <li>Desktop keyboard shortcuts</li>
-          <li
-          >Linux on ARM support (will become available on Flathub soon after the initial release)</li>
+          <li>Linux on ARM support (will become available on Flathub soon after the initial release)</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
-          <li
-          >Fixed duplicate tracks being generated in the "Continuous" radio mode</li>
+          <li>Fixed duplicate tracks being generated in the "Continuous" radio mode</li>
           <li>Fixed UI glitches for some languages</li>
           <li>Avoid restoring queues after something else started playing</li>
         </ul>
@@ -266,27 +228,18 @@
       </description>
     </release>
     <release version="0.9.22~beta1" type="development" date="2025-12-22">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.22-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.22-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
-          <li
-          >Improved layout in settings, especially for non-English languages</li>
+          <li>Improved layout in settings, especially for non-English languages</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed playback not stopping on interruptions of disconnects</li>
           <li>Hide more network errors</li>
-          <li
-          >Use device name when reporting playback activity to the server on Android, instead of device model</li>
-          <li
-          >Use correct color theme for server sharing and authorize Quick Connect menus</li>
+          <li>Use device name when reporting playback activity to the server on Android, instead of device model</li>
+          <li>Use correct color theme for server sharing and authorize Quick Connect menus</li>
         </ul>
         <p>
           <em>Thank you for using Finamp!</em>
@@ -294,31 +247,23 @@
       </description>
     </release>
     <release version="0.9.21~beta1" type="development" date="2025-12-15">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.21-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.21-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Radio (endless playback)</li>
           <li>Dynamic System Color Scheme</li>
-          <li
-          >Reorder when shuffled, fix loop, shuffle, and Next Up on Desktop</li>
+          <li>Reorder when shuffled, fix loop, shuffle, and Next Up on Desktop</li>
           <li>Move tracks within the queue without duplicating</li>
           <li>Dismiss all error messages at once by long-pressing</li>
           <li>"Start Instant Mix" for all media types</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed "mdbx" startup errors</li>
           <li>Improved startup performance</li>
           <li>Fixed "Authorize Quick Connect" not working</li>
-          <li
-          >Previously played tracks can now be removed from the queue again</li>
+          <li>Previously played tracks can now be removed from the queue again</li>
           <li>Fixed issues with looping and shuffle on Desktop</li>
           <li>Fixed "Saved Queue" being shown for restored tracks</li>
           <li>Fixed issues when playing many tracks in offline mode</li>
@@ -330,21 +275,15 @@
       </description>
     </release>
     <release version="0.9.20~beta1" type="development" date="2025-10-18">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.20-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.20-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Edit playlists, including reordering tracks</li>
           <li>Redesigned playback options</li>
           <li>Custom accent colors</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed automatic offline mode not resuming in some scenarios</li>
           <li>Fixed playing wrong track when sorting randomly while offline</li>
@@ -358,13 +297,9 @@
       </description>
     </release>
     <release version="0.9.19~beta1" type="development" date="2025-07-28">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.19-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.19-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>"Unreachable" mode for auto-offline</li>
           <li>Share server address within local network</li>
@@ -372,16 +307,12 @@
           <li>Discord Rich Presence support</li>
           <li>Many other improvements!</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed crashes during large downloads</li>
           <li>Fix playback pausing when cancelling a sleep timer</li>
-          <li
-          >Fixed issues with stopping (app staying active, notification being still shown)</li>
-          <li
-          >Fixed lyrics not scrolling automatically when animations are disabled</li>
+          <li>Fixed issues with stopping (app staying active, notification being still shown)</li>
+          <li>Fixed lyrics not scrolling automatically when animations are disabled</li>
         </ul>
         <p>
           <em>Thank you for using Finamp!</em>
@@ -389,13 +320,9 @@
       </description>
     </release>
     <release version="0.9.18~beta1" type="development" date="2025-06-14">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.18-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.18-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Configure local server address</li>
           <li>Redesigned genre screen with more features</li>
@@ -405,14 +332,11 @@
           <li>Redesigned menus</li>
           <li>...</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fix volume normalization using the wrong gain when shuffled</li>
           <li>Tab visibility can now be properly toggled again</li>
-          <li
-          >Fixed visual glitch when opening menus on the artist/genre screen</li>
+          <li>Fixed visual glitch when opening menus on the artist/genre screen</li>
         </ul>
         <p>
           <em>Thank you for using Finamp!</em>
@@ -420,16 +344,10 @@
       </description>
     </release>
     <release version="0.9.16~beta1" type="development" date="2025-04-17">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.16-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.16-beta</url>
       <description>
-        <p>
-          "Finamplify" Hackathon Update! Lots of improvements!
-        </p>
-        <p>
-          New Features
-        </p>
+        <p>"Finamplify" Hackathon Update! Lots of improvements!</p>
+        <p>New Features</p>
         <ul>
           <li>Choose between artists and album artists</li>
           <li>Automatic offline mode</li>
@@ -440,9 +358,7 @@
           <li>Fade in/out on play/pause</li>
           <li>...</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fix hang on startup/resume</li>
           <li>Add libraries to downloads screen</li>
@@ -454,30 +370,20 @@
       </description>
     </release>
     <release version="0.9.15~beta1" type="development" date="2025-03-29">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.15-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.15-beta</url>
       <description>
-        <p>
-          🚀 Join Finamp's first Hackathon, happening now until April 6th!
-          More infos on GitHub, Discord, or the project page: https://github.com/users/jmshrv/projects/5/views/1?pane=info
-        </p>
-        <p>
-          New Features
-        </p>
+        <p>🚀 Join Finamp's first Hackathon, happening now until April 6th! More infos on GitHub, Discord, or the project page: https://github.com/users/jmshrv/projects/5/views/1?pane=info</p>
+        <p>New Features</p>
         <ul>
           <li>Improved grouping and sorting on the Downloads screen</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>(Hopefully!) Fixed Finamp Flatpak not launching</li>
           <li>Fixed invisible back and cast buttons on the player screen</li>
           <li>Fixed duplicate download/delete buttons</li>
           <li>Fixed migrating from the stable version to the beta version</li>
-          <li
-          >Fixed not being able to download after upgrading to the beta version</li>
+          <li>Fixed not being able to download after upgrading to the beta version</li>
         </ul>
         <p>
           <em>Thank you for using Finamp!</em>
@@ -485,22 +391,16 @@
       </description>
     </release>
     <release version="0.9.14~beta1" type="development" date="2025-02-27">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.14-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.14-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Add albums, artist, generes, and other playlists to playlists</li>
           <li>Added ability to delete media from the server</li>
           <li>Added scrolling text for long titles</li>
           <li>Improved buffer management</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fix visual glitches on some devices</li>
           <li>Fixed favorite status in notification not updating sometimes</li>
@@ -512,26 +412,17 @@
       </description>
     </release>
     <release version="0.9.13~beta1" type="development" date="2025-01-08">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.13-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.13-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
-          <li
-          >Added a button for opening the media output switched on the player screen (Android only, iOS already had the AirPlay button)</li>
+          <li>Added a button for opening the media output switched on the player screen (Android only, iOS already had the AirPlay button)</li>
           <li>Added reset buttons for all settings pages</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
-          <li
-          >Fixed "Finamp has crashed" warning when closing the app on iOS</li>
-          <li
-          >Fixed reported playback not properly stopping (or reappearing later) on the server</li>
+          <li>Fixed "Finamp has crashed" warning when closing the app on iOS</li>
+          <li>Fixed reported playback not properly stopping (or reappearing later) on the server</li>
           <li>Fixed some offline plays not being logged correctly</li>
           <li>Fixed weirdly formatted track numbers on the album screen</li>
         </ul>
@@ -541,22 +432,16 @@
       </description>
     </release>
     <release version="0.9.12~beta1" type="development" date="2024-11-12">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.12-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.12-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>New look for tracks</li>
           <li>Improved transcoding</li>
           <li>More accessibility improvements</li>
           <li>Hide advanced track info on the player screen</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Fixed shuffling and source names in offline mode</li>
           <li>Properly show durations longer than 1h</li>
@@ -569,17 +454,12 @@
       </description>
     </release>
     <release version="0.9.11~beta1" type="development" date="2024-09-17">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.11-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.11-beta</url>
       <description>
         <p>This is a hotfix for a bug introduced with 0.9.10</p>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
-          <li
-          >Fix white overlay preventing further interaction when using the fast scroller / alphabet list</li>
+          <li>Fix white overlay preventing further interaction when using the fast scroller / alphabet list</li>
         </ul>
         <p>
           <em>Thank you for using Finamp!</em>
@@ -587,21 +467,15 @@
       </description>
     </release>
     <release version="0.9.10~beta1" type="development" date="2024-09-15">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.10-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.10-beta</url>
       <description>
-        <p>
-          New Features
-        </p>
+        <p>New Features</p>
         <ul>
           <li>Added setting to keep the screen on</li>
           <li>Accessibility improvements</li>
           <li>More lyrics screen customizations</li>
         </ul>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Improved handling of non-square album covers</li>
           <li>Improve fast scroller</li>
@@ -613,41 +487,29 @@
       </description>
     </release>
     <release version="0.9.9~beta1" type="development" date="2024-07-21">
-      <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.9-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.9-beta</url>
       <description>
-        <p>
-          Bug Fixes
-        </p>
+        <p>Bug Fixes</p>
         <ul>
           <li>Improve Android Auto search logic</li>
           <li>Fix refresh on music screen</li>
           <li>Fix artist top song settings item not showing</li>
           <li>Fix Chinese font rendering on Windows</li>
           <li>Fix invisible text in about dialog</li>
-          <li
-          >Fix graphical glitches on some Android phones (disable Impeller)</li>
+          <li>Fix graphical glitches on some Android phones (disable Impeller)</li>
           <li>Fix Android Auto album art when the server uses a custom port</li>
         </ul>
       </description>
     </release>
     <release version="0.9.8~beta1" type="development" date="2024-06-13">
-    <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.8-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.8-beta</url>
       <description>
-        <p>
-          Bug Fixes:
-        </p>
+        <p>Bug Fixes:</p>
         <ul>
-          <li
-          >Fixed download issues introduced with 0.9.7. You might have to run a download repair.</li>
+          <li>Fixed download issues introduced with 0.9.7. You might have to run a download repair.</li>
           <li>Fixed playlist download for mixed-media playlists</li>
         </ul>
-        <p>
-          New Features:
-        </p>
+        <p>New Features:</p>
         <ul>
           <li>Android Auto support!</li>
           <li>Like button in media notification (on Android)</li>
@@ -659,23 +521,16 @@
       </description>
     </release>
     <release version="0.9.7~beta1" type="development" date="2024-05-23">
-    <url
-        type="details"
-      >https://github.com/jmshrv/finamp/releases/tag/0.9.7-beta</url>
+      <url type="details">https://github.com/jmshrv/finamp/releases/tag/0.9.7-beta</url>
       <description>
-        <p>
-          New Features:
-        </p>
+        <p>New Features:</p>
         <ul>
-          <li
-          >Favorite button now opens a menu that allows adding a track to playlists. Long press to like.</li>
-          <li
-          >Faster image loading and caching options for your music library</li>
+          <li>Favorite button now opens a menu that allows adding a track to playlists. Long press to like.</li>
+          <li>Faster image loading and caching options for your music library</li>
           <li>Favorites-only filter in offline mode</li>
           <li>Lyrics indicator in track lists</li>
           <li>"Song" renamed to "Track" throughout the app</li>
-          <li
-          >Download a library now includes tracks that don't belong to any album</li>
+          <li>Download a library now includes tracks that don't belong to any album</li>
         </ul>
         <p>
           <em>Thank you for using Finamp!</em>
@@ -683,7 +538,7 @@
       </description>
     </release>
   </releases>
-  <content_rating type="oars-1.1" />
+  <content_rating type="oars-1.1"/>
   <update_contact>nne66vse2@mozmail.com</update_contact>
   <branding>
     <color type="primary" scheme_preference="light">#ccf2ff</color>
