@@ -52,6 +52,6 @@ void main() {
 
     expect(images, hasLength(8));
     expect(images!.first.image.width, 1);
-    expect(server.connections, lessThanOrEqualTo(3));
+    expect(server.connections, lessThanOrEqualTo(2));
   });
 }

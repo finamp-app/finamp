@@ -20,7 +20,7 @@ import '../models/jellyfin_models.dart';
 import 'downloads_service.dart';
 import 'finamp_settings_helper.dart';
 import 'jellyfin_api_helper.dart';
-import 'server_http_client.dart';
+import 'server_image.dart';
 
 final albumImageProviderLogger = Logger("AlbumImageProvider");
 
@@ -70,9 +70,8 @@ final Map<String?, AlbumImageRequest> albumRequestsCache = {};
 // the cached file actually exists when transitioning between non-precached items with identical images.
 final Map<String?, FileInfo?> _playerImageCache = {};
 
-/// Downloads full-size player covers. It downloads at most two at a time, so other
-/// requests can still get a connection while covers are being prefetched.
-FileService coverFileService() => HttpFileService(httpClient: ServerHttpClient.instance)..concurrentFetches = 2;
+/// Downloads full-size player covers.
+FileService coverFileService() => HttpFileService(httpClient: ServerImageClient.instance);
 
 final _imageCache = CacheManager(Config(DefaultCacheManager.key, fileService: coverFileService()));
 
@@ -213,7 +212,7 @@ albumImageProvider = Provider.autoDispose.family<AlbumImageInfo, AlbumImageReque
 /// Loads a thumbnail from the server and stores it in the image cache under [cacheKey].
 /// A scale of 0.25 lets it be drawn up to four times larger than its actual size.
 CachedImage thumbnailImage(Uri url, String cacheKey, {Map<String, String>? headers}) =>
-    CachedImage(HttpImageProvider(url, scale: 0.25, headers: headers, client: ServerHttpClient.instance), cacheKey);
+    CachedImage(HttpImageProvider(url, scale: 0.25, headers: headers, client: ServerImageClient.instance), cacheKey);
 
 class CachedImage extends ImageProvider<CachedImage> {
   CachedImage(ImageProvider base, this.cacheKey) : _base = base;

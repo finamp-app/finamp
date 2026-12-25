@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:finamp/services/album_image_provider.dart';
+import 'package:finamp/services/server_http_client.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,7 +56,19 @@ void main() {
 
     expect(images, hasLength(12));
     expect(images!.first.image.width, 1);
-    expect(server.connections, lessThanOrEqualTo(3));
+    expect(server.connections, lessThanOrEqualTo(2));
+  });
+
+  testWidgets('an API request does not wait for queued thumbnails', (tester) async {
+    await tester.runAsync(() async {
+      final thumbnails = [
+        for (var i = 0; i < 12; i++) _load(thumbnailImage(server.uri('/Items/$i/Images/Primary'), 'queued-$i')),
+      ];
+      await ServerHttpClient.instance.get(server.uri('/Items'));
+
+      expect(server.requests, lessThan(12));
+      await Future.wait(thumbnails);
+    });
   });
 
   testWidgets('a thumbnail that failed to load is fetched again when it is next shown', (tester) async {
