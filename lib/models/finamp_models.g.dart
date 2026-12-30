@@ -259,6 +259,9 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
         showSeekControlsOnMediaNotification: fields[69] == null
             ? true
             : fields[69] as bool,
+        mediaNotificationSkipMode: fields[167] == null
+            ? MediaNotificationSkipMode.tracks
+            : fields[167] as MediaNotificationSkipMode,
         keepScreenOnOption: fields[72] == null
             ? KeepScreenOnOption.whileLyrics
             : fields[72] as KeepScreenOnOption,
@@ -494,7 +497,7 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
   @override
   void write(BinaryWriter writer, FinampSettings obj) {
     writer
-      ..writeByte(155)
+      ..writeByte(156)
       ..writeByte(0)
       ..write(obj.isOffline)
       ..writeByte(1)
@@ -804,7 +807,9 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
       ..writeByte(165)
       ..write(obj.followRedirects)
       ..writeByte(166)
-      ..write(obj.playerQueueLimit);
+      ..write(obj.playerQueueLimit)
+      ..writeByte(167)
+      ..write(obj.mediaNotificationSkipMode);
   }
 
   @override

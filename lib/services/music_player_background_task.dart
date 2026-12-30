@@ -1147,7 +1147,29 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
           await _volume.setInternalVolume(volume);
         }
         return;
+      case CustomPlaybackActions.skipBackward:
+        final target = _player.position - Duration(seconds: _mediaNotificationSkipSeconds());
+        await seek(target < Duration.zero ? Duration.zero : target);
+        return refreshPlaybackStateAndMediaNotification();
+      case CustomPlaybackActions.skipForward:
+        var target = _player.position + Duration(seconds: _mediaNotificationSkipSeconds());
+        final duration = _player.duration;
+        if (duration != null && target > duration) {
+          target = duration;
+        }
+        await seek(target);
+        return refreshPlaybackStateAndMediaNotification();
     }
+  }
+
+  /// Number of seconds the skip backward/forward buttons on the media notification jump,
+  /// based on the current [MediaNotificationSkipMode] setting.
+  int _mediaNotificationSkipSeconds() {
+    return switch (FinampSettingsHelper.finampSettings.mediaNotificationSkipMode) {
+      MediaNotificationSkipMode.skip15 => 15,
+      MediaNotificationSkipMode.skip30 => 30,
+      MediaNotificationSkipMode.tracks => 15,
+    };
   }
 
   Future<void> toggleFavoriteStatusOfCurrentTrack() async {
@@ -1278,9 +1300,23 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
 
     return PlaybackState(
       controls: [
-        MediaControl.skipToPrevious,
+        if (FinampSettingsHelper.finampSettings.mediaNotificationSkipMode == MediaNotificationSkipMode.tracks)
+          MediaControl.skipToPrevious
+        else
+          MediaControl.custom(
+            name: CustomPlaybackActions.skipBackward.name,
+            androidIcon: "drawable/baseline_replay_24",
+            label: GlobalSnackbar.requireL10n.mediaNotificationSkipBackwardLabel(_mediaNotificationSkipSeconds()),
+          ),
         if (_player.playing) MediaControl.pause else MediaControl.play,
-        MediaControl.skipToNext,
+        if (FinampSettingsHelper.finampSettings.mediaNotificationSkipMode == MediaNotificationSkipMode.tracks)
+          MediaControl.skipToNext
+        else
+          MediaControl.custom(
+            name: CustomPlaybackActions.skipForward.name,
+            androidIcon: "drawable/baseline_fast_forward_24",
+            label: GlobalSnackbar.requireL10n.mediaNotificationSkipForwardLabel(_mediaNotificationSkipSeconds()),
+          ),
         if (FinampSettingsHelper.finampSettings.showFavoriteButtonOnMediaNotification &&
             !FinampSettingsHelper.finampSettings.isOffline)
           MediaControl.custom(

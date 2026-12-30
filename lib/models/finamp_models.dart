@@ -213,6 +213,7 @@ class DefaultSettings {
   static const showShuffleButtonOnMediaNotification = true;
   static const showFavoriteButtonOnMediaNotification = true;
   static const showSeekControlsOnMediaNotification = true;
+  static const mediaNotificationSkipMode = MediaNotificationSkipMode.tracks;
   static const keepScreenOnOption = KeepScreenOnOption.whileLyrics;
   static const keepScreenOnWhilePluggedIn = false;
   static const hasDownloadedPlaylistInfo = false;
@@ -421,6 +422,7 @@ class FinampSettings {
     this.showShuffleButtonOnMediaNotification = DefaultSettings.showShuffleButtonOnMediaNotification,
     this.showFavoriteButtonOnMediaNotification = DefaultSettings.showFavoriteButtonOnMediaNotification,
     this.showSeekControlsOnMediaNotification = DefaultSettings.showSeekControlsOnMediaNotification,
+    this.mediaNotificationSkipMode = DefaultSettings.mediaNotificationSkipMode,
     this.keepScreenOnOption = DefaultSettings.keepScreenOnOption,
     this.keepScreenOnWhilePluggedIn = DefaultSettings.keepScreenOnWhilePluggedIn,
     this.featureChipsConfiguration = DefaultSettings.featureChipsConfiguration,
@@ -1019,6 +1021,9 @@ class FinampSettings {
   /// when adding to queue and we will cancel auto-restore for queues over this size.
   int? playerQueueLimit;
 
+  @HiveField(167, defaultValue: DefaultSettings.mediaNotificationSkipMode)
+  MediaNotificationSkipMode mediaNotificationSkipMode;
+
   static Future<FinampSettings> create() async {
     final downloadLocation = await DownloadLocation.create(
       name: DownloadLocation.internalStorageName,
@@ -1060,7 +1065,19 @@ class FinampSettings {
   }
 }
 
-enum CustomPlaybackActions { shuffle, toggleFavorite, radio, dbusVolume }
+enum CustomPlaybackActions { shuffle, toggleFavorite, radio, dbusVolume, skipBackward, skipForward }
+
+/// Controls what the previous/next buttons on the media notification do.
+enum MediaNotificationSkipMode {
+  /// Buttons skip to the previous/next track (default).
+  tracks,
+
+  /// Buttons skip backward/forward by 15 seconds (useful for podcasts).
+  skip15,
+
+  /// Buttons skip backward/forward by 30 seconds (useful for podcasts).
+  skip30,
+}
 
 /// Custom storage locations for storing music/images.
 @HiveType(typeId: 31)

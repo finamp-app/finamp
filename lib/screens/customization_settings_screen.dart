@@ -46,6 +46,7 @@ class _CustomizationSettingsScreenState extends State<CustomizationSettingsScree
           if (!Platform.isIOS) const ShowShuffleButtonOnMediaNotificationToggle(),
           if (!Platform.isIOS) const ShowFavoriteButtonOnMediaNotificationToggle(),
           const ShowSeekControlsOnMediaNotificationToggle(),
+          if (!Platform.isIOS) const MediaNotificationSkipModeDropdownListTile(),
           const OneLineMarqueeTextSwitch(),
           const ReleaseDateFormatDropdownListTile(),
           const TileAdditionalInfoTypeTitleListTile(),
@@ -150,6 +151,44 @@ class ShowAlbumReleaseDateOnPlayerScreenToggle extends ConsumerWidget {
       subtitle: Text(AppLocalizations.of(context)!.showAlbumReleaseDateOnPlayerScreenSubtitle),
       value: ref.watch(finampSettingsProvider.showAlbumReleaseDateOnPlayerScreen),
       onChanged: FinampSetters.setShowAlbumReleaseDateOnPlayerScreen,
+    );
+  }
+}
+
+class MediaNotificationSkipModeDropdownListTile extends ConsumerWidget {
+  const MediaNotificationSkipModeDropdownListTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListTile(
+      title: Text(l10n.mediaNotificationSkipModeTitle),
+      subtitle: Column(
+        spacing: 4.0,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.mediaNotificationSkipModeSubtitle),
+          FinampSettingsDropdown<MediaNotificationSkipMode>(
+            dropdownItems: MediaNotificationSkipMode.values
+                .map(
+                  (e) => DropdownMenuEntry<MediaNotificationSkipMode>(
+                    value: e,
+                    label: switch (e) {
+                      MediaNotificationSkipMode.tracks => l10n.mediaNotificationSkipModeTracks,
+                      MediaNotificationSkipMode.skip15 => l10n.mediaNotificationSkipModeSkip15,
+                      MediaNotificationSkipMode.skip30 => l10n.mediaNotificationSkipModeSkip30,
+                    },
+                  ),
+                )
+                .toList(),
+            selectedValue: ref.watch(finampSettingsProvider.mediaNotificationSkipMode),
+            onSelected: (value) {
+              FinampSetters.setMediaNotificationSkipMode.ifNonNull(value);
+              GetIt.instance<MusicPlayerBackgroundTask>().refreshPlaybackStateAndMediaNotification();
+            },
+          ),
+        ],
+      ),
     );
   }
 }

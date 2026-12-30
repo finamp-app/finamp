@@ -1930,6 +1930,44 @@
     "@showSeekControlsOnMediaNotificationSubtitle": {
         "description": "Subtitle for the setting that controls if the media notification has a seekable progress bar."
     },
+    "mediaNotificationSkipModeTitle": "Media Notification Skip Buttons",
+    "@mediaNotificationSkipModeTitle": {
+        "description": "Title for the setting that controls what the previous/next buttons on the media notification do."
+    },
+    "mediaNotificationSkipModeSubtitle": "Choose if the side buttons on the media notification skip to the previous/next track, or jump backward/forward within the current track (useful for podcasts).",
+    "@mediaNotificationSkipModeSubtitle": {
+        "description": "Subtitle for the setting that controls what the previous/next buttons on the media notification do."
+    },
+    "mediaNotificationSkipModeTracks": "Skip to previous/next track",
+    "@mediaNotificationSkipModeTracks": {
+        "description": "Option for the media notification skip buttons setting: buttons skip to the previous/next track."
+    },
+    "mediaNotificationSkipModeSkip15": "Jump 15 seconds",
+    "@mediaNotificationSkipModeSkip15": {
+        "description": "Option for the media notification skip buttons setting: buttons jump backward/forward by 15 seconds."
+    },
+    "mediaNotificationSkipModeSkip30": "Jump 30 seconds",
+    "@mediaNotificationSkipModeSkip30": {
+        "description": "Option for the media notification skip buttons setting: buttons jump backward/forward by 30 seconds."
+    },
+    "mediaNotificationSkipBackwardLabel": "Back {seconds} seconds",
+    "@mediaNotificationSkipBackwardLabel": {
+        "description": "Label for the backward skip button on the media notification.",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "mediaNotificationSkipForwardLabel": "Forward {seconds} seconds",
+    "@mediaNotificationSkipForwardLabel": {
+        "description": "Label for the forward skip button on the media notification.",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
     "lyricsEmptyStateLoading": "Loading lyrics…",
     "@lyricsEmptyStateLoading": {
         "description": "Message shown while lyrics are being loaded"
