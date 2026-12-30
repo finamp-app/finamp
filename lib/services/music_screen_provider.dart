@@ -97,18 +97,29 @@ class PagedContent extends _$PagedContent {
         musicRequest = request;
     }
 
+    final randomOrder = musicRequest.sortConfig.sortBy == SortBy.random;
+    final seenIds = <BaseItemId>{};
     int offset = 0;
     for (int i = 0; i < _pageSizes.length; i++) {
-      final provider = loadHomeSectionItemsProvider(request: musicRequest, startIndex: offset, limit: _pageSizes[i]);
+      final pageSize = _pageSizes[i];
+      // A fresh random query can overlap previous pages regardless of its offset.
+      // Request a sample large enough to fill this page after excluding earlier items.
+      final provider = loadHomeSectionItemsProvider(
+        request: musicRequest,
+        startIndex: randomOrder ? 0 : offset,
+        limit: randomOrder ? offset + pageSize : pageSize,
+      );
       providers.add(provider);
 
       final page = ref.watch(provider).unwrapPrevious();
 
       if (page is AsyncData) {
         if (page.value != null) {
-          pages.add(page.value!.map((x) => FinampPlayableDto.fromItem(x)).toList());
+          final items = randomOrder ? page.value!.where((item) => seenIds.add(item.id)).take(pageSize) : page.value!;
+          final displayItems = items.map(FinampPlayableDto.fromItem).toList();
+          pages.add(displayItems);
           keys.add(offset);
-          if (page.value!.length < _pageSizes[i]) {
+          if (displayItems.length < pageSize) {
             hasNextPage = false;
           }
         }
@@ -124,7 +135,7 @@ class PagedContent extends _$PagedContent {
       } else if (page is AsyncError) {
         error = page.error;
       }
-      offset += _pageSizes[i];
+      offset += pageSize;
     }
 
     _dependencies = providers;
