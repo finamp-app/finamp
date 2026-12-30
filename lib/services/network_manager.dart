@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/l10n/app_localizations.dart';
-import 'package:finamp/services/downloads_service.dart';
 import 'package:finamp/services/data_source_service.dart';
+import 'package:finamp/services/downloads_service.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/playon_service.dart';
@@ -173,7 +173,7 @@ bool? setOfflineMode(Ref ref) {
 
 @riverpod
 bool? setLocalUrl(Ref ref) {
-  final user = ref.watch(FinampUserHelper.finampCurrentUserProvider);
+  final user = ref.watch(FinampUserHelper.currentUserProvider);
   if (user == null) return null;
   if (!user.preferLocalNetwork) return false;
   return ref.watch(serverReachabilityProvider(ServerPingType.local)).value;

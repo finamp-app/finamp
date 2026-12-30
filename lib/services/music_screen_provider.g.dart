@@ -491,7 +491,7 @@ class _GetJellyfinCollectionProviderElement
       (origin as GetJellyfinCollectionProvider).sortConfig;
 }
 
-String _$pagedContentHash() => r'6fb1873e047811355b5b1cec19017405d0d94a9c';
+String _$pagedContentHash() => r'c580b18c3d9c5ed2cfa3329bd3cf5555d7f39735';
 
 abstract class _$PagedContent
     extends

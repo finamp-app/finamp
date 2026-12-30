@@ -3929,8 +3929,6 @@
     },
     "followRedirectsSubtitle": "Allows Finamp to follow HTTP redirects, including ones to different domains than the one configured.  Potentially incompatible with custom HTTP headers.",
     "advancedLoginOptionsWarning": "Advanced authentication options for unusual server setups.  These are provided on a best-effort basis and may not function correctly on all platforms.",
-  "loginFlowLocalNetworkServersNoResults": "No servers detected yet - you may need to manually enter the server address.",
-    "quickSettingsNetworkLink": "Configure the local address for your server",
     "queueAutorestoreOversized": "Restore aborted - Saved queue is excessively large.",
     "oversizedQueueItemTruncated": "Oversized item truncated from {itemSize} to {maxSize} tracks.",
     "@oversizedQueueItemTruncated": {
@@ -3956,5 +3954,6 @@
             }
         }
     },
-    "queueRestoreCancel": "Cancel Restore"
+    "queueRestoreCancel": "Cancel Restore",
+    "cacheNeedsLibrary": "Caching library images is unavailable while browsing 'All libraries'"
 }

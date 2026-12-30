@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../components/confirmation_prompt_dialog.dart';
+import '../../../services/finamp_user_helper.dart';
 
 class DownloadMenuEntry extends DownloadActionMenuEntry {
   final String? warningMessage;
@@ -24,6 +25,7 @@ class DownloadMenuEntry extends DownloadActionMenuEntry {
       icon: TablerIcons.download,
       title: AppLocalizations.of(context)!.downloadItem,
       onTap: () async {
+        final library = ref.watch(FinampUserHelper.currentLibraryProvider)!;
         if (warningMessage != null) {
           final confirmed = await showDialog<bool?>(
             context: context,
@@ -33,10 +35,10 @@ class DownloadMenuEntry extends DownloadActionMenuEntry {
             ),
           );
           if ((confirmed ?? false) && context.mounted) {
-            await DownloadDialog.show(context, downloadStub, null);
+            await DownloadDialog.show(context, downloadStub, library);
           }
         } else {
-          await DownloadDialog.show(context, downloadStub, null);
+          await DownloadDialog.show(context, downloadStub, library);
         }
         if (context.mounted) {
           Navigator.pop(context);
