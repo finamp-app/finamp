@@ -19,10 +19,11 @@ class MetadataProvider {
   static const speedControlGenres = ["audiobook", "podcast", "speech"];
   static const speedControlLongTrackDuration = Duration(minutes: 15);
   static const speedControlLongAlbumDuration = Duration(hours: 3);
+  static final _leadingLrcTimestamps = RegExp(r'^[\uFEFF \t]*(?:\[\d+:[0-5]\d(?:[.:]\d{1,3})?\][ \t]*)+');
 
   final PlaybackInfoResponse playbackInfo;
   final BaseItemDto item;
-  LyricDto? lyrics;
+  LyricDto? _lyrics;
   bool isDownloaded;
   bool qualifiesForPlaybackSpeedControl;
   double? albumNormalizationGain;
@@ -31,12 +32,31 @@ class MetadataProvider {
   MetadataProvider({
     required this.item,
     required this.playbackInfo,
-    this.lyrics,
+    LyricDto? lyrics,
     this.isDownloaded = false,
     this.qualifiesForPlaybackSpeedControl = false,
     this.albumNormalizationGain,
     this.people,
-  });
+  }) {
+    this.lyrics = lyrics;
+  }
+
+  LyricDto? get lyrics => _lyrics;
+
+  set lyrics(LyricDto? value) {
+    _lyrics = value;
+    final lines = value?.lyrics;
+    // Jellyfin's plain-text fallback can return raw LRC tags without timing data.
+    if (lines == null || lines.any((line) => line.start != null || (line.cues?.isNotEmpty ?? false))) return;
+
+    final cleaned = lines.map((line) {
+      final text = line.text?.replaceFirst(_leadingLrcTimestamps, '');
+      return text == line.text ? line : LyricLine(text: text);
+    }).toList();
+    if (!const ListEquality<LyricLine>().equals(lines, cleaned)) {
+      _lyrics = LyricDto(metadata: value?.metadata, lyrics: cleaned);
+    }
+  }
 
   MediaSourceInfo get mediaSourceInfo => playbackInfo.mediaSources!.first;
 
