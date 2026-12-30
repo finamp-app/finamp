@@ -2875,6 +2875,10 @@
             }
         }
     },
+    "jumpToDisc": "Jump to disc",
+    "@jumpToDisc": {
+        "description": "Title for the dialog that scrolls the album track list to the selected disc"
+    },
     "moreActionsOnAlbumDisc": "More actions on album disc",
     "@moreActionsOnAlbumDisc": {
         "description": "Label for the disc header menu button."
