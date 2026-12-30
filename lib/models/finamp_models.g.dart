@@ -100,6 +100,9 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
         trackShuffleItemCount: fields[9] == null
             ? 250
             : (fields[9] as num).toInt(),
+        shuffleAllFromAllLibraries: fields[167] == null
+            ? false
+            : fields[167] as bool,
         volumeNormalizationActive: fields[29] == null
             ? true
             : fields[29] as bool,
@@ -494,7 +497,7 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
   @override
   void write(BinaryWriter writer, FinampSettings obj) {
     writer
-      ..writeByte(155)
+      ..writeByte(156)
       ..writeByte(0)
       ..write(obj.isOffline)
       ..writeByte(1)
@@ -804,7 +807,9 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
       ..writeByte(165)
       ..write(obj.followRedirects)
       ..writeByte(166)
-      ..write(obj.playerQueueLimit);
+      ..write(obj.playerQueueLimit)
+      ..writeByte(167)
+      ..write(obj.shuffleAllFromAllLibraries);
   }
 
   @override

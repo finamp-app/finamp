@@ -82,6 +82,17 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
+  static void setShuffleAllFromAllLibraries(
+    bool newShuffleAllFromAllLibraries,
+  ) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.shuffleAllFromAllLibraries =
+        newShuffleAllFromAllLibraries;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
   static void setShowTextOnGridView(bool newShowTextOnGridView) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     finampSettingsTemp.showTextOnGridView = newShowTextOnGridView;
@@ -1402,6 +1413,10 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
       .select((value) => value.requireValue.onlyShowFavorites);
   ProviderListenable<int> get trackShuffleItemCount => finampSettingsProvider
       .select((value) => value.requireValue.trackShuffleItemCount);
+  ProviderListenable<bool> get shuffleAllFromAllLibraries =>
+      finampSettingsProvider.select(
+        (value) => value.requireValue.shuffleAllFromAllLibraries,
+      );
   ProviderListenable<bool> get showTextOnGridView => finampSettingsProvider
       .select((value) => value.requireValue.showTextOnGridView);
   ProviderListenable<bool> get useCoverAsBackground => finampSettingsProvider
