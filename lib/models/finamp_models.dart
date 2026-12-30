@@ -213,6 +213,7 @@ class DefaultSettings {
   static const showShuffleButtonOnMediaNotification = true;
   static const showFavoriteButtonOnMediaNotification = true;
   static const showSeekControlsOnMediaNotification = true;
+  static const appFontSize = AppFontSize.medium;
   static const keepScreenOnOption = KeepScreenOnOption.whileLyrics;
   static const keepScreenOnWhilePluggedIn = false;
   static const hasDownloadedPlaylistInfo = false;
@@ -421,6 +422,7 @@ class FinampSettings {
     this.showShuffleButtonOnMediaNotification = DefaultSettings.showShuffleButtonOnMediaNotification,
     this.showFavoriteButtonOnMediaNotification = DefaultSettings.showFavoriteButtonOnMediaNotification,
     this.showSeekControlsOnMediaNotification = DefaultSettings.showSeekControlsOnMediaNotification,
+    this.appFontSize = DefaultSettings.appFontSize,
     this.keepScreenOnOption = DefaultSettings.keepScreenOnOption,
     this.keepScreenOnWhilePluggedIn = DefaultSettings.keepScreenOnWhilePluggedIn,
     this.featureChipsConfiguration = DefaultSettings.featureChipsConfiguration,
@@ -1019,6 +1021,9 @@ class FinampSettings {
   /// when adding to queue and we will cancel auto-restore for queues over this size.
   int? playerQueueLimit;
 
+  @HiveField(167, defaultValue: DefaultSettings.appFontSize)
+  AppFontSize appFontSize;
+
   static Future<FinampSettings> create() async {
     final downloadLocation = await DownloadLocation.create(
       name: DownloadLocation.internalStorageName,
@@ -1061,6 +1066,22 @@ class FinampSettings {
 }
 
 enum CustomPlaybackActions { shuffle, toggleFavorite, radio, dbusVolume }
+
+/// Global text scale applied to the whole app (accessibility).
+enum AppFontSize {
+  small,
+  medium,
+  large,
+  extraLarge;
+
+  /// Multiplicative factor applied to the default text scale.
+  double get scale => switch (this) {
+    AppFontSize.small => 0.85,
+    AppFontSize.medium => 1.0,
+    AppFontSize.large => 1.15,
+    AppFontSize.extraLarge => 1.3,
+  };
+}
 
 /// Custom storage locations for storing music/images.
 @HiveType(typeId: 31)

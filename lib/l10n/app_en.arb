@@ -1752,6 +1752,30 @@
     "allowSplitScreenSubtitle": "The player will be displayed alongside other views on wider displays.",
     "enableVibration": "Enable vibration",
     "enableVibrationSubtitle": "Whether to enable vibration.",
+    "appFontSizeTitle": "Text Size",
+    "@appFontSizeTitle": {
+        "description": "Title for the setting that controls the global text size of the app."
+    },
+    "appFontSizeSubtitle": "Change the size of all text in the app. Useful for better readability.",
+    "@appFontSizeSubtitle": {
+        "description": "Subtitle for the setting that controls the global text size of the app."
+    },
+    "appFontSizeSmall": "Small",
+    "@appFontSizeSmall": {
+        "description": "Option for the global text size setting: small text."
+    },
+    "appFontSizeMedium": "Default",
+    "@appFontSizeMedium": {
+        "description": "Option for the global text size setting: default text size."
+    },
+    "appFontSizeLarge": "Large",
+    "@appFontSizeLarge": {
+        "description": "Option for the global text size setting: large text."
+    },
+    "appFontSizeExtraLarge": "Extra large",
+    "@appFontSizeExtraLarge": {
+        "description": "Option for the global text size setting: extra large text."
+    },
     "oneLineMarqueeTextButton": "Auto-scroll Long Titles",
     "oneLineMarqueeTextButtonSubtitle": "Automatically scroll track titles that are too long to display in two lines",
     "hidePlayerBottomActions": "Hide bottom actions",
