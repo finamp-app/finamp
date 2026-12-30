@@ -222,6 +222,7 @@ class _GenreScreenContentState extends ConsumerState<GenreScreenContent> {
               ),
             IconButton(
               icon: const Icon(Icons.more_vert),
+              tooltip: context.l10n.menuButtonLabel,
               onPressed: () {
                 openItemMenu(context: context, item: widget.parent);
               },

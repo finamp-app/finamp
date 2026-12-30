@@ -3956,5 +3956,9 @@
             }
         }
     },
-    "queueRestoreCancel": "Cancel Restore"
+    "queueRestoreCancel": "Cancel Restore",
+    "openItemPageButtonLabel": "Open page",
+    "@openItemPageButtonLabel": {
+        "description": "Accessibility label and tooltip for the button in the top right corner of an item menu header (album, artist, playlist, etc.) that opens the item's page"
+    }
 }

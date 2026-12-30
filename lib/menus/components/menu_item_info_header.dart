@@ -708,6 +708,7 @@ Widget _getGenericMenuInfo(
                   right: 0,
                   child: IconButton(
                     icon: const Icon(TablerIcons.external_link, size: 20),
+                    tooltip: context.l10n.openItemPageButtonLabel,
                     padding: const EdgeInsets.all(0.0),
                     visualDensity: VisualDensity(horizontal: -2.0, vertical: -3.0),
                     onPressed: onOpen,

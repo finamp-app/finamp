@@ -138,6 +138,7 @@ class _AlbumScreenContentState extends ConsumerState<AlbumScreenContent> {
                 ),
               IconButton(
                 icon: const Icon(Icons.more_vert),
+                tooltip: context.l10n.menuButtonLabel,
                 onPressed: () {
                   openItemMenu(context: context, item: widget.parent);
                 },
