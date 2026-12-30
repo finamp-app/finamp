@@ -1715,5 +1715,17 @@
             }
         }
     },
-    "autoSwitchItemCurationTypeTitle": "Automaticamente trocar tipo de cura de item"
+    "autoSwitchItemCurationTypeTitle": "Automaticamente trocar tipo de cura de item",
+    "home": "Área inicial",
+    "@home": {
+        "description": "Label for the home tab in the main navigation bar"
+    },
+    "homeScreenSettingsTitle": "Tela inicial",
+    "@homeScreenSettingsTitle": {
+        "description": "Title for the home screen settings"
+    },
+    "homeScreenImageSizeSubtitle": "Selecione o tamanho dos itens na tela inicial",
+    "@homeScreenImageSizeSubtitle": {
+        "description": "Subtitle of home screen tile image size setting"
+    }
 }

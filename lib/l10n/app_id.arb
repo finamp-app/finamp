@@ -3785,7 +3785,7 @@
     "@downloadDialogTranscodedIntoSemanticLabel": {
         "description": "Screen reader label for the arrow icon in the download dialog's transcode summary. It sits between the original value and the transcoded value, e.g. 'FLAC, transcoded into, OPUS'."
     },
-    "noMusicLibrariesLogsCTA": "Jika anda yakin ini sebuah error, tolong bantu kami dengan membagikan log tersebut kepada kami:",
+    "noMusicLibrariesLogsCTA": "Jika anda yakin ini merupakan error, tolong bantu kami dengan membagikan log tersebut kepada kami:",
     "@noMusicLibrariesLogsCTA": {
         "description": "Message shown above the 'Share Logs' button when no music libraries have been detected after logging into the server."
     },
@@ -3859,7 +3859,7 @@
             }
         }
     },
-    "noMusicLibrariesLogout": "Anda dapat keluar dan mencoba kembali.",
+    "noMusicLibrariesLogout": "Anda dapat keluar (dari akun) dan mencoba kembali.",
     "@noMusicLibrariesLogout": {
         "description": "Message above the logout button when no music libraries have been detected after logging into the server. 'Also' as in 'another thing you can try'"
     },
@@ -3887,13 +3887,13 @@
     "@followRedirectsTitle": {
         "description": "Title of setting that allows Finamp to follow redirects."
     },
-    "advancedLoginOptionsWarning": "Pilihan otentikasi lanjutan untuk pengaturan server yang tidak umum. Pengaturan berikut diberikan sebisa mungkin dan mungkin tidak berfungsi semestinya di semua platform.",
+    "advancedLoginOptionsWarning": "Pilihan otentikasi lanjutan untuk pengaturan server yang tidak umum. Pengaturan berikut disediakan sebisanya dan mungkin tidak berfungsi semestinya di semua platform.",
     "customHeaders": "Header HTTP Kustom",
     "followRedirectsSubtitle": "Biarkan Finamp untuk mengikuti redirect HTTP, termasuk yang mengarah ke domain selain yang diatur.  Mungkin tidak cocok dengan header HTTP kustom.",
-    "playSomeButtonLabel": "Mainkan beberapa",
-    "addSomeToQueue": "Tambahkan beberapa dalam antrian",
-    "playSomeNext": "Tambahkan beberapa berikutnya",
-    "addSomeToNextUp": "Tambahkan beberapa dalam Next Up",
+    "playSomeButtonLabel": "Putar sebagian",
+    "addSomeToQueue": "Tambahkan sebagian ke antrian",
+    "playSomeNext": "Putar sebagian berikutnya",
+    "addSomeToNextUp": "Tambahkan sebagian dalam Next Up",
     "oversizedQueueItemTruncated": "Item terlalu besar dipotong dari {itemSize} menjadi {maxSize} trek.",
     "@oversizedQueueItemTruncated": {
         "description": "Message displayed if an item is truncated while being added to queue",
@@ -3917,5 +3917,43 @@
             }
         }
     },
-    "queueRestoreCancel": "Batalkan pengembalian"
+    "queueRestoreCancel": "Batalkan Pemulihan",
+    "syncItem": "Sinkron",
+    "@syncItem": {
+        "description": "Menu entry on the downloads screen to sync a downloaded collection with its current contents on the server."
+    },
+    "redownloadItem": "Unduh ulang",
+    "@redownloadItem": {
+        "description": "Menu entry to replace the downloaded files and metadata of an already downloaded item with fresh copies from the server, without removing the download."
+    },
+    "redownloadQueued": "Unduh ulang dimulai",
+    "@redownloadQueued": {
+        "description": "Snackbar confirmation shown after the user starts redownloading an already downloaded item."
+    },
+    "redownloadConfirmation": "Timpa {size} file yang pernah diunduh?",
+    "@redownloadConfirmation": {
+        "description": "Confirmation prompt shown before redownloading a large item, replacing its downloaded files with fresh copies from the server. The size is the current size of the files on disk.",
+        "placeholders": {
+            "size": {
+                "type": "String",
+                "example": "1.2 GB"
+            }
+        }
+    },
+    "itemCollectionCardSemanticsLabel": "{itemName}, {itemSubtitle}",
+    "@itemCollectionCardSemanticsLabel": {
+        "placeholders": {
+            "itemName": {
+                "type": "String",
+                "example": "Abbey Road"
+            },
+            "itemSubtitle": {
+                "type": "String",
+                "example": "The Beatles"
+            }
+        },
+        "description": "Screen reader label for a music item card that combines the item name with its subtitle, such as an album and its artist"
+    },
+    "queueAutorestoreOversized": "Pemulihan dibatalkan - Antrian tersimpan terlalu besar.",
+    "queueSizeLimitSubtitle": "Terapkan batas untuk antrian dengan membatasi ukuran tiap item yang ditambahkan. Antrian yang terlalu besar mungkin tetap dibuat melalui penambahan beberapa item dalam satu antrian. Percobaan untuk memutar antrian yang terlalu besar untuk perangkat dapat menyebabkan crash aplikasi."
 }
