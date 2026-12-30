@@ -6,6 +6,7 @@ import 'package:finamp/components/AlbumScreen/preset_chip.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/services/feedback_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
+import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/queue_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -267,42 +268,43 @@ class _SpeedMenuState extends State<SpeedMenu> {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 16.0, right: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Center(
-                      child: GestureDetector(
-                        onTap: () {
-                          updatePitchSyncing(!FinampSettingsHelper.finampSettings.syncPlaybackSpeedAndPitch);
-                        },
-                        child: IntrinsicWidth(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  AppLocalizations.of(context)!.syncPlaybackSpeedAndPitchLabel,
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                  overflow: TextOverflow.visible,
+              if (MusicPlayerBackgroundTask.supportsPitchControl)
+                Padding(
+                  padding: const EdgeInsets.only(left: 16.0, right: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Center(
+                        child: GestureDetector(
+                          onTap: () {
+                            updatePitchSyncing(!FinampSettingsHelper.finampSettings.syncPlaybackSpeedAndPitch);
+                          },
+                          child: IntrinsicWidth(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    AppLocalizations.of(context)!.syncPlaybackSpeedAndPitchLabel,
+                                    style: Theme.of(context).textTheme.bodyMedium,
+                                    overflow: TextOverflow.visible,
+                                  ),
                                 ),
-                              ),
-                              Checkbox.adaptive(
-                                value: ref.watch(finampSettingsProvider.syncPlaybackSpeedAndPitch),
-                                onChanged: (val) {
-                                  updatePitchSyncing(val ?? false);
-                                },
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            ],
+                                Checkbox.adaptive(
+                                  value: ref.watch(finampSettingsProvider.syncPlaybackSpeedAndPitch),
+                                  onChanged: (val) {
+                                    updatePitchSyncing(val ?? false);
+                                  },
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           );
         },
