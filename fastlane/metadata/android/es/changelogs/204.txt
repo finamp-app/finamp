@@ -1,15 +1,15 @@
-Here's what's new:
+Aquí está lo nuevo:
 
 <ul>
-  <li>Improved Carplay home screen and player</li>
-  <li>Finamp can now live in your system tray on desktop</li>
-  <li>You can now define custom HTTP headers during the login flow</li>
-  <li>The AirPlay button is now shown on macOS too</li>
-  <li>Finamp can now auto-discover Jellyfin-enabled Navidrome servers, and helps you connect to them</li>
-  <li>And more</li>
-  <li>Automatic network switching now works again, and so do the related automatic offline modes (e.g. "Disconnected")</li>
-  <li>Fixed the media notification not working on Android 17</li>
-  <li>And more</li>
+  <li>Mejoras en la pantalla principal y de reproducción de Carplay</li>
+  <li>Ahora Finamp puede aparecer en la bandeja del sistema en escritorio</li>
+  <li>Ahora puedes definir cabeceras personalizadas de HTTP cuando estés iniciando sesión</li>
+  <li>Ahora el botón de AirPlay también se muestra en macOS</li>
+  <li>Ahora Finamp puede descubrir de forma automática los servidores de Navidrome con la API de Jellyfin habilitada y te ayuda a conectarte a ellos</li>
+  <li>Y más</li>
+  <li>El cambio automático de red vuelve a funcionar, y también el modo sin conexión automático (p. ej. "Desconectado")</li>
+  <li>>Se ha arreglado la notificación de multimedia para que funcione en Android 17</li>
+  <li>Y más</li>
 </ul>
 
 ¡Gracias por usar Finamp!
