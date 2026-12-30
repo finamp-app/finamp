@@ -23,6 +23,7 @@ import 'package:finamp/services/media_item_art_uri_helper.dart';
 import 'package:finamp/services/music_player_background_task.dart';
 import 'package:finamp/services/playback_history_service.dart';
 import 'package:finamp/services/radio_service_helper.dart';
+import 'package:finamp/utils/queue_ranges.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
@@ -1271,23 +1272,12 @@ class QueueService {
       if (radioIndices.isEmpty) {
         return;
       }
-      List<int> adjustedIndicesToRemove = [];
-      for (final index in radioIndices) {
-        int adjustedQueueIndex = getActualIndexByLinearIndex(_currentQueueIndex + _queueNextUp.length + index + 1);
-        adjustedIndicesToRemove.add(adjustedQueueIndex);
-      }
-      int currentRangeEnd = adjustedIndicesToRemove.last;
-      int currentRangeStart = currentRangeEnd;
-      // remove from the back to avoid index shifting
-      for (final adjustedIndex in adjustedIndicesToRemove.reversed.skip(1)) {
-        if (adjustedIndex == currentRangeStart - 1 && adjustedIndex != adjustedIndicesToRemove.first) {
-          currentRangeStart = adjustedIndex;
-        } else {
-          // remove in batches to improve performance
-          await _audioHandler.removeFinampQueueItemRange(adjustedIndex, currentRangeEnd + 1);
-          currentRangeStart = adjustedIndex;
-          currentRangeEnd = adjustedIndex;
-        }
+      final adjustedIndicesToRemove = radioIndices.map(
+        (index) => getActualIndexByLinearIndex(_currentQueueIndex + _queueNextUp.length + index + 1),
+      );
+      // remove in batches to improve performance
+      for (final range in contiguousRangesFromBack(adjustedIndicesToRemove)) {
+        await _audioHandler.removeFinampQueueItemRange(range.start, range.end);
       }
       _buildQueueFromNativePlayerQueue();
     });
@@ -1310,23 +1300,10 @@ class QueueService {
     final adjustedIndicesToRemove = List.generate(
       upcomingCount,
       (index) => getActualIndexByLinearIndex(_currentQueueIndex + index + 1),
-    )..sort();
-
-    if (upcomingCount > 0) {
-      int currentRangeEnd = adjustedIndicesToRemove.last;
-      int currentRangeStart = currentRangeEnd;
-      // remove from the back to avoid index shifting
-      for (final adjustedIndex in adjustedIndicesToRemove.reversed.skip(1)) {
-        if (adjustedIndex == currentRangeStart - 1) {
-          currentRangeStart = adjustedIndex;
-        } else {
-          // remove in batches to improve performance
-          await _audioHandler.removeFinampQueueItemRange(currentRangeStart, currentRangeEnd + 1);
-          currentRangeStart = adjustedIndex;
-          currentRangeEnd = adjustedIndex;
-        }
-      }
-      await _audioHandler.removeFinampQueueItemRange(currentRangeStart, currentRangeEnd + 1);
+    );
+    // remove in batches to improve performance
+    for (final range in contiguousRangesFromBack(adjustedIndicesToRemove)) {
+      await _audioHandler.removeFinampQueueItemRange(range.start, range.end);
     }
 
     _buildQueueFromNativePlayerQueue();
