@@ -1418,6 +1418,7 @@ class DownloadsService {
   /// + relatedTo - only return tracks which have relatedTo as their artist, album, or genre.
   /// + viewFilter - only return tracks in the given library.
   /// + genreFiter - only return tracks that have the provided genreID assigned
+  /// + playable - only songs which are fully downloaded are returned
   Future<List<DownloadStub>> getAllTracks({
     String? nameFilter,
     BaseItemDto? relatedTo,
@@ -1425,6 +1426,7 @@ class DownloadsService {
     bool nullableViewFilters = true,
     bool onlyFavorites = false,
     BaseItemId? genreFilter,
+    bool playable = false,
   }) {
     List<int> favoriteIds = [];
     if (onlyFavorites) {
@@ -1455,6 +1457,13 @@ class DownloadsService {
             (q) => q
                 .isarViewIdEqualTo(viewFilter?.raw)
                 .optional(nullableViewFilters, (q) => q.or().isarViewIdEqualTo(null)),
+          ),
+        )
+        .optional(
+          playable,
+          (q) => q.group(
+            (q) =>
+                q.stateEqualTo(DownloadItemState.complete).or().stateEqualTo(DownloadItemState.needsRedownloadComplete),
           ),
         )
         .findAll();
