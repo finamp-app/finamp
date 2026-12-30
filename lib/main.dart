@@ -61,6 +61,7 @@ import 'package:finamp/services/theme_provider.dart';
 import 'package:finamp/services/tray_service.dart';
 import 'package:finamp/services/ui_overlay_setter_observer.dart';
 import 'package:finamp/services/widget_bindings_observer_provider.dart';
+import 'package:finamp/services/windows_taskbar_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -174,6 +175,8 @@ Future<void> main(List<String> args, {bool integrationTesting = false, bool logi
     _mainLog.info("Setup KeepScreenOnHelper");
     _setupTrayService(args);
     _mainLog.info("Setup tray service");
+    _setupWindowsTaskbarService();
+    _mainLog.info("Setup Windows taskbar service");
     await _setupDiscordRpc();
     _mainLog.info("Setup Discord RPC");
   } catch (error, trace) {
@@ -319,6 +322,13 @@ void _setupTrayService(List<String> commandLineArgs) {
   final trayService = TrayService(startedHidden: TrayService.shouldStartHidden(commandLineArgs));
   GetIt.instance.registerSingleton(trayService);
   trayService.init();
+}
+
+void _setupWindowsTaskbarService() {
+  if (!WindowsTaskbarService.isSupported) return;
+  final taskbarService = WindowsTaskbarService();
+  GetIt.instance.registerSingleton(taskbarService);
+  taskbarService.init();
 }
 
 Future<void> setupHive() async {
