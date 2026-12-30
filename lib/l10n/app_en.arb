@@ -3956,5 +3956,41 @@
             }
         }
     },
-    "queueRestoreCancel": "Cancel Restore"
+    "queueRestoreCancel": "Cancel Restore",
+    "upcomingReleases": "Upcoming",
+    "@upcomingReleases": {
+        "description": "Title of the artist screen section listing announced releases that are not out yet."
+    },
+    "upcomingReleaseCountdown": "{days, plural, =0{Today} =1{Tomorrow} other{in {days} days}}",
+    "@upcomingReleaseCountdown": {
+        "description": "Countdown until an upcoming release, shown next to it on the artist screen.",
+        "placeholders": {
+            "days": {
+                "type": "int",
+                "example": "12"
+            }
+        }
+    },
+    "upcomingCountdownDays": "{count, plural, =1{Day} other{Days}}",
+    "@upcomingCountdownDays": {
+        "description": "Unit label below the number of days in the countdown to an upcoming release.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "example": "8"
+            }
+        }
+    },
+    "upcomingCountdownHours": "Hours",
+    "@upcomingCountdownHours": {
+        "description": "Unit label below the number of hours in the countdown to an upcoming release. Keep it short."
+    },
+    "upcomingCountdownMinutes": "Min",
+    "@upcomingCountdownMinutes": {
+        "description": "Unit label below the number of minutes in the countdown to an upcoming release. Keep it short."
+    },
+    "upcomingCountdownSeconds": "Sec",
+    "@upcomingCountdownSeconds": {
+        "description": "Unit label below the number of seconds in the countdown to an upcoming release. Keep it short."
+    }
 }
