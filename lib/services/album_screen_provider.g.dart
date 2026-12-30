@@ -12,7 +12,7 @@ part of 'album_screen_provider.dart';
 // **************************************************************************
 
 String _$getAlbumOrPlaylistTracksHash() =>
-    r'5ae61c7e578f82d573fbc56877575353d479f524';
+    r'5131f88aa1bc463aec856fdce834b0e3ca9dc167';
 
 /// Copied from Dart SDK
 class _SystemHash {

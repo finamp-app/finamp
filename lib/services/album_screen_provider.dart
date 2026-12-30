@@ -19,6 +19,7 @@ part 'album_screen_provider.g.dart';
 Future<(List<BaseItemDto>, List<BaseItemDto>)> getAlbumOrPlaylistTracks(Ref ref, BaseItemDto parent) async {
   JellyfinApiHelper jellyfinApiHelper = GetIt.instance<JellyfinApiHelper>();
   final bool isOffline = ref.watch(finampSettingsProvider.isOffline);
+  final isPlaylist = parent.type == "Playlist";
   List<BaseItemDto> allTracks;
   List<BaseItemDto> playableTracks;
 
@@ -27,14 +28,19 @@ Future<(List<BaseItemDto>, List<BaseItemDto>)> getAlbumOrPlaylistTracks(Ref ref,
     allTracks = await downloadsService.getCollectionTracks(parent, playable: false);
     playableTracks = await downloadsService.getCollectionTracks(parent, playable: true);
   } else {
+    // The playlist editor needs all entries because saving replaces the server's item list.
     allTracks =
         await jellyfinApiHelper.getItems(
           parentItem: parent,
           sortBy: SortBy.inAlbumOrPlaylist.jellyfinName(ContentType.tracks),
-          includeItemTypes: "Audio",
+          includeItemTypes: isPlaylist ? null : "Audio",
         ) ??
         [];
     playableTracks = allTracks;
+  }
+
+  if (isPlaylist) {
+    playableTracks = playableTracks.where((item) => item.isAudioTrack).toList();
   }
 
   return (allTracks, playableTracks);
