@@ -665,7 +665,7 @@
     "playlistCreated": "Playlist created.",
     "playlistActionsMenuButtonTooltip": "Tap to add to playlist. Long press to toggle favorite.",
     "@playlistActionsMenuButtonTooltip": {
-        "description": "Tooltip for the (currently heart) button that opens the playlist actions menu / playlist picker by default and can toggle the favorite status on long press"
+        "description": "Tooltip for the playlist button (which turns into a heart when the item is a favorite) that opens the playlist actions menu / playlist picker by default and can toggle the favorite status on long press" 
     },
     "browsePlaylists": "Browse Playlists",
     "@browsePlaylists": {
