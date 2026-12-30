@@ -164,6 +164,175 @@ class _GetAlbumOrPlaylistTracksProviderElement
   BaseItemDto get parent => (origin as GetAlbumOrPlaylistTracksProvider).parent;
 }
 
+String _$playlistTrackCountHash() =>
+    r'67fd7b9fe3cbd4bb487cabd5ea2e9a6dde2f0618';
+
+/// The actual number of tracks in a playlist. Unlike [BaseItemDto.childCount],
+/// this excludes tracks that were deleted from the server without being removed
+/// from the playlist (see issue #1356): the server only returns existing items,
+/// so fetching a single item and reading [QueryResult_BaseItemDto.totalRecordCount]
+/// gives the real count without downloading the whole track list.
+/// In offline mode, falls back to [BaseItemDto.childCount], which is refreshed
+/// from the server when syncing downloads.
+///
+/// Copied from [playlistTrackCount].
+@ProviderFor(playlistTrackCount)
+const playlistTrackCountProvider = PlaylistTrackCountFamily();
+
+/// The actual number of tracks in a playlist. Unlike [BaseItemDto.childCount],
+/// this excludes tracks that were deleted from the server without being removed
+/// from the playlist (see issue #1356): the server only returns existing items,
+/// so fetching a single item and reading [QueryResult_BaseItemDto.totalRecordCount]
+/// gives the real count without downloading the whole track list.
+/// In offline mode, falls back to [BaseItemDto.childCount], which is refreshed
+/// from the server when syncing downloads.
+///
+/// Copied from [playlistTrackCount].
+class PlaylistTrackCountFamily extends Family<AsyncValue<int>> {
+  /// The actual number of tracks in a playlist. Unlike [BaseItemDto.childCount],
+  /// this excludes tracks that were deleted from the server without being removed
+  /// from the playlist (see issue #1356): the server only returns existing items,
+  /// so fetching a single item and reading [QueryResult_BaseItemDto.totalRecordCount]
+  /// gives the real count without downloading the whole track list.
+  /// In offline mode, falls back to [BaseItemDto.childCount], which is refreshed
+  /// from the server when syncing downloads.
+  ///
+  /// Copied from [playlistTrackCount].
+  const PlaylistTrackCountFamily();
+
+  /// The actual number of tracks in a playlist. Unlike [BaseItemDto.childCount],
+  /// this excludes tracks that were deleted from the server without being removed
+  /// from the playlist (see issue #1356): the server only returns existing items,
+  /// so fetching a single item and reading [QueryResult_BaseItemDto.totalRecordCount]
+  /// gives the real count without downloading the whole track list.
+  /// In offline mode, falls back to [BaseItemDto.childCount], which is refreshed
+  /// from the server when syncing downloads.
+  ///
+  /// Copied from [playlistTrackCount].
+  PlaylistTrackCountProvider call(BaseItemDto playlist) {
+    return PlaylistTrackCountProvider(playlist);
+  }
+
+  @override
+  PlaylistTrackCountProvider getProviderOverride(
+    covariant PlaylistTrackCountProvider provider,
+  ) {
+    return call(provider.playlist);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'playlistTrackCountProvider';
+}
+
+/// The actual number of tracks in a playlist. Unlike [BaseItemDto.childCount],
+/// this excludes tracks that were deleted from the server without being removed
+/// from the playlist (see issue #1356): the server only returns existing items,
+/// so fetching a single item and reading [QueryResult_BaseItemDto.totalRecordCount]
+/// gives the real count without downloading the whole track list.
+/// In offline mode, falls back to [BaseItemDto.childCount], which is refreshed
+/// from the server when syncing downloads.
+///
+/// Copied from [playlistTrackCount].
+class PlaylistTrackCountProvider extends AutoDisposeFutureProvider<int> {
+  /// The actual number of tracks in a playlist. Unlike [BaseItemDto.childCount],
+  /// this excludes tracks that were deleted from the server without being removed
+  /// from the playlist (see issue #1356): the server only returns existing items,
+  /// so fetching a single item and reading [QueryResult_BaseItemDto.totalRecordCount]
+  /// gives the real count without downloading the whole track list.
+  /// In offline mode, falls back to [BaseItemDto.childCount], which is refreshed
+  /// from the server when syncing downloads.
+  ///
+  /// Copied from [playlistTrackCount].
+  PlaylistTrackCountProvider(BaseItemDto playlist)
+    : this._internal(
+        (ref) => playlistTrackCount(ref as PlaylistTrackCountRef, playlist),
+        from: playlistTrackCountProvider,
+        name: r'playlistTrackCountProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$playlistTrackCountHash,
+        dependencies: PlaylistTrackCountFamily._dependencies,
+        allTransitiveDependencies:
+            PlaylistTrackCountFamily._allTransitiveDependencies,
+        playlist: playlist,
+      );
+
+  PlaylistTrackCountProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.playlist,
+  }) : super.internal();
+
+  final BaseItemDto playlist;
+
+  @override
+  Override overrideWith(
+    FutureOr<int> Function(PlaylistTrackCountRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: PlaylistTrackCountProvider._internal(
+        (ref) => create(ref as PlaylistTrackCountRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        playlist: playlist,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<int> createElement() {
+    return _PlaylistTrackCountProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PlaylistTrackCountProvider && other.playlist == playlist;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, playlist.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin PlaylistTrackCountRef on AutoDisposeFutureProviderRef<int> {
+  /// The parameter `playlist` of this provider.
+  BaseItemDto get playlist;
+}
+
+class _PlaylistTrackCountProviderElement
+    extends AutoDisposeFutureProviderElement<int>
+    with PlaylistTrackCountRef {
+  _PlaylistTrackCountProviderElement(super.provider);
+
+  @override
+  BaseItemDto get playlist => (origin as PlaylistTrackCountProvider).playlist;
+}
+
 String _$getDefaultSortedPlaylistTracksHash() =>
     r'38b604cd5f85a459804c174426a400065db8ce9e';
 

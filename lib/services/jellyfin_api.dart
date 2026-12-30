@@ -331,6 +331,8 @@ abstract class JellyfinApi extends ChopperService {
     @Query("ParentId") BaseItemId? parentId,
     @Query("Recursive") bool? recursive,
     @Query("Fields") String? fields = defaultFields,
+    @Query("StartIndex") int? startIndex,
+    @Query("Limit") int? limit,
   });
 
   /// Creates a new playlist.

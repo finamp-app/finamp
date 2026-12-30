@@ -8,6 +8,7 @@ import 'package:finamp/components/print_duration.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/models/jellyfin_models.dart';
+import 'package:finamp/services/album_screen_provider.dart';
 import 'package:finamp/services/current_album_image_provider.dart';
 import 'package:finamp/services/datetime_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
@@ -49,14 +50,25 @@ class ItemCollectionListTile extends ConsumerWidget {
     final library = finampUserHelper.currentUser?.currentView;
     final itemType = BaseItemDtoType.fromItem(item);
     final isOnDesktop = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
-    final subtitle = (itemType != BaseItemDtoType.album || !albumShowsYearAndDurationInstead)
-        ? generateSubtitle(
-            item: item,
-            parentType: parentType,
-            context: context,
-            artistType: ref.watch(finampSettingsProvider.defaultArtistType),
-          )
+    // Playlists show the actual track count instead of childCount, which can
+    // still include tracks deleted from the server (issue #1356). While loading,
+    // no subtitle is shown rather than the stale childCount.
+    final playlistTrackCount = itemType == BaseItemDtoType.playlist
+        ? ref.watch(playlistTrackCountProvider(item)).valueOrNull
         : null;
+    final subtitle = switch (itemType) {
+      BaseItemDtoType.playlist when playlistTrackCount != null => AppLocalizations.of(context)!.trackCount(
+        playlistTrackCount,
+      ),
+      BaseItemDtoType.playlist => null,
+      BaseItemDtoType.album when albumShowsYearAndDurationInstead => null,
+      _ => generateSubtitle(
+        item: item,
+        parentType: parentType,
+        context: context,
+        artistType: ref.watch(finampSettingsProvider.defaultArtistType),
+      ),
+    };
     final itemDownloadStub = switch (itemType) {
       BaseItemDtoType.artist || BaseItemDtoType.genre => DownloadStub.fromFinampCollection(
         FinampCollection(type: FinampCollectionType.collectionWithLibraryFilter, library: library, item: item),
