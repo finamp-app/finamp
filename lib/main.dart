@@ -47,6 +47,7 @@ import 'package:finamp/services/downloads_service_backend.dart';
 import 'package:finamp/services/finamp_logs_helper.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/finamp_user_helper.dart';
+import 'package:finamp/services/flatpak_system_certificates.dart';
 import 'package:finamp/services/ios_helpers.dart';
 import 'package:finamp/services/item_by_id_provider.dart';
 import 'package:finamp/services/item_helper.dart';
@@ -152,6 +153,7 @@ Future<void> main(List<String> args, {bool integrationTesting = false, bool logi
     await _migrateThemeModeLocale();
     _mainLog.info("Completed applicable migrations");
     await _trustAndroidUserCerts();
+    await trustFlatpakSystemCertificates();
     await ClientCertificateInstaller().installClientCertificate();
     _mainLog.info("Installed client certificate");
     await _setupFinampUserHelper();
