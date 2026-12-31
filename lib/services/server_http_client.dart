@@ -61,11 +61,14 @@ class ServerHttpClient extends http.BaseClient {
     final timer = _StallTimer(stallTimeout, () {
       if (!stalled.isCompleted) stalled.complete();
     });
+    final callerAbort = request is http.Abortable ? request.abortTrigger : null;
+    final abortTrigger = callerAbort == null ? stalled.future : Future.any([stalled.future, callerAbort]);
     final http.StreamedResponse response;
     try {
-      response = await _inner.send(_WatchedRequest(request, stalled.future, timer.restart));
+      response = await _inner.send(_WatchedRequest(request, abortTrigger, timer.restart));
     } on http.RequestAbortedException {
-      throw _stallError(request.url);
+      if (stalled.isCompleted) throw _stallError(request.url);
+      rethrow;
     } finally {
       timer.stop();
     }
@@ -91,7 +94,7 @@ class ServerHttpClient extends http.BaseClient {
     late final StreamController<List<int>> body;
     final timer = _StallTimer(stallTimeout, () {
       // Canceling an unfinished response closes its connection.
-      unawaited((subscription ?? source.listen(null)).cancel());
+      unawaited((subscription ?? source.listen(null, onError: (_, _) {})).cancel());
       body
         ..addError(_stallError(url))
         ..close();

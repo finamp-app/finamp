@@ -126,4 +126,18 @@ void main() {
 
     expect(response.body, 'multipart/form-data true');
   });
+
+  test('a caller abort trigger cancels the request and frees its connection', () async {
+    handler = (_) async {};
+    final client = ServerHttpClient(maxConnectionsPerHost: 1, stallTimeout: const Duration(seconds: 30));
+    final abort = Completer<void>();
+    final request = http.AbortableRequest('GET', uri('/abort'), abortTrigger: abort.future);
+
+    final pending = client.send(request).timeout(const Duration(seconds: 3));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    abort.complete();
+
+    await expectLater(pending, throwsA(isA<http.RequestAbortedException>()));
+    await expectPoolUsable(client);
+  });
 }
