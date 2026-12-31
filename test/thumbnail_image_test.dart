@@ -56,6 +56,9 @@ void main() {
 
     expect(images, hasLength(12));
     expect(images!.first.image.width, 1);
+    for (final image in images) {
+      image.dispose();
+    }
     expect(server.connections, lessThanOrEqualTo(2));
   });
 
@@ -67,7 +70,9 @@ void main() {
       await ServerHttpClient.instance.get(server.uri('/Items'));
 
       expect(server.requests, lessThan(12));
-      await Future.wait(thumbnails);
+      for (final image in await Future.wait(thumbnails)) {
+        image.dispose();
+      }
     });
   });
 
@@ -87,6 +92,23 @@ void main() {
 
     expect(first, isNotNull);
     expect(second, isA<ImageInfo>());
+    (second! as ImageInfo).dispose();
     expect(flaky.requests, 2);
+  });
+
+  testWidgets('evicting a loaded thumbnail leaves no leaked image handles', (tester) async {
+    final image = (await tester.runAsync(
+      () => _load(thumbnailImage(server.uri('/Items/1/Images/Primary'), 'dispose-thumb')),
+    ))!;
+    final handle = image.image;
+    final openBefore = handle.debugGetOpenHandleStackTraces();
+    image.dispose();
+    PaintingBinding.instance.imageCache.clear();
+    PaintingBinding.instance.imageCache.clearLiveImages();
+    tester.binding.scheduleFrame();
+    await tester.pump();
+
+    expect(openBefore, isNotNull);
+    expect(handle.debugGetOpenHandleStackTraces(), isEmpty);
   });
 }

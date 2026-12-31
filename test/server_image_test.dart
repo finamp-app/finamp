@@ -52,6 +52,9 @@ void main() {
 
     expect(images, hasLength(8));
     expect(images!.first.image.width, 1);
+    for (final image in images) {
+      image.dispose();
+    }
     expect(server.connections, lessThanOrEqualTo(2));
   });
 }

@@ -239,16 +239,10 @@ class CachedImage extends ImageProvider<CachedImage> {
   @override
   ImageStreamCompleter loadImage(CachedImage key, ImageDecoderCallback decode) {
     final completer = _base.loadImage(key._base, decode);
-    late final ImageStreamListener listener;
-    listener = ImageStreamListener(
-      (_, _) => completer.removeListener(listener),
-      onError: (_, _) {
-        completer.removeListener(listener);
-        // Wait until the image cache has stored the image before removing it.
-        scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
-      },
-    );
-    completer.addListener(listener);
+    completer.addEphemeralErrorListener((_, _) {
+      // Wait until the image cache has stored the image before removing it.
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
+    });
     return completer;
   }
 
