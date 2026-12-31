@@ -159,7 +159,7 @@ dependencies:
   progress_border: ^0.1.5
   visibility_detector: ^0.4.0+2
   gaimon: ^1.4.0
-  http: ^1.4.0
+  http: ^1.5.0
   app_links: ^6.4.0
   flutter_discord_rpc: ^1.0.0
   shared_preferences: ^2.5.3
@@ -181,6 +181,7 @@ dependencies:
       ref: c1bd562a83791c12b681d2161ce77d8af58b34de
   diacritic: ^0.1.6
   mini_music_visualizer: ^1.1.4
+  http_image_provider: ^1.1.0
 
 dev_dependencies:
   flutter_test:

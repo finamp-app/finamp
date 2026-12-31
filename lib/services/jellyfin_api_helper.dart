@@ -28,6 +28,7 @@ import 'downloads_service_backend.dart';
 import 'finamp_settings_helper.dart';
 import 'finamp_user_helper.dart';
 import 'jellyfin_api.dart' as jellyfin_api;
+import 'server_http_client.dart';
 
 class JellyfinApiHelper {
   JellyfinApiHelper()
@@ -116,6 +117,8 @@ class JellyfinApiHelper {
       }
     });
 
+    ServerHttpClient.useWorkerPool();
+
     if (Platform.isAndroid) {
       // Extend the default security context to trust Android user certificates.
       // This is a workaround for <https://github.com/dart-lang/sdk/issues/50435>.
@@ -170,10 +173,10 @@ class JellyfinApiHelper {
       verboseLogging: verboseLogging,
       followRedirects: followRedirects,
     );
-    // Chopper deliberately does not close a custom IOClient. Closing it here
-    // terminates stale keep-alive sockets and any request on the old route.
     oldClient.dispose();
-    oldClient.httpClient.close();
+    // The new Chopper client uses the same ServerHttpClient. Resetting it terminates
+    // stale keep-alive sockets and any request on the old route.
+    ServerHttpClient.instance.reset();
   }
 
   /// Replaces only the Chopper transport after a network change. The same
@@ -644,14 +647,16 @@ class JellyfinApiHelper {
 
   /// Fetch the public server info from a given URL.
   /// Can be used to check if the server is online / the URL is correct.
-  /// Since we're potentially looking multiple servers, while the user is entering another base URL, we use a custom http client for this request.
   Future<PublicSystemInfoResult?> loadCustomServerPublicInfo(Uri customServerUrl) async {
     assert(_verifyCallable());
-    final requestUrl = customServerUrl.replace(
-      pathSegments: customServerUrl.pathSegments.followedBy(["System", "Info", "Public"]),
-    );
-    final httpClient = ChopperClient().httpClient; // http? where we're going, we don't need http
-    final response = await httpClient.get(requestUrl);
+    return fetchPublicServerInfo(customServerUrl);
+  }
+
+  /// Fetch the public server info from [serverUrl]. This works for any server, not only
+  /// the one the user is logged in to.
+  static Future<PublicSystemInfoResult?> fetchPublicServerInfo(Uri serverUrl) async {
+    final requestUrl = serverUrl.replace(pathSegments: serverUrl.pathSegments.followedBy(["System", "Info", "Public"]));
+    final response = await ServerHttpClient.instance.get(requestUrl);
     final responseJson = jsonDecode(response.body) as Map<String, dynamic>;
 
     if (response.statusCode == 200) {

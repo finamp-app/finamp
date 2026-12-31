@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http_image_provider/http_image_provider.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as path_helper;
 import 'package:path_provider/path_provider.dart';
@@ -19,6 +20,7 @@ import '../models/jellyfin_models.dart';
 import 'downloads_service.dart';
 import 'finamp_settings_helper.dart';
 import 'jellyfin_api_helper.dart';
+import 'server_image.dart';
 
 final albumImageProviderLogger = Logger("AlbumImageProvider");
 
@@ -68,7 +70,23 @@ final Map<String?, AlbumImageRequest> albumRequestsCache = {};
 // the cached file actually exists when transitioning between non-precached items with identical images.
 final Map<String?, FileInfo?> _playerImageCache = {};
 
-final _imageCache = DefaultCacheManager();
+/// Downloads full-size player covers.
+FileService coverFileService() => HttpFileService(httpClient: ServerImageClient.instance);
+
+final _imageCache = CacheManager(Config(DefaultCacheManager.key, fileService: coverFileService()));
+
+/// Downloads a player cover. If the download fails, for example because the network
+/// changed, it tries once more.
+Future<FileInfo> downloadCover(CacheManager cache, String url, {String? key, Map<String, String>? headers}) async {
+  try {
+    return await cache.downloadFile(url, key: key, authHeaders: headers);
+  } catch (error) {
+    albumImageProviderLogger.info("Retrying cover download after: $error");
+    // Right after a failure, the cache manager still remembers the failed download and
+    // would return the same error again. Passing force makes it download the file again.
+    return cache.downloadFile(url, key: key, authHeaders: headers, force: true);
+  }
+}
 
 const _infiniteHeight = 999999;
 
@@ -148,7 +166,7 @@ albumImageProvider = Provider.autoDispose.family<AlbumImageInfo, AlbumImageReque
       // If we want full quality player images, retrieve them via the image cache instead of linking directly.
       // In most cases, the initial null value will only be seen by the precache logic.
       Future.sync(() async {
-        FileInfo imageFile = await _imageCache.downloadFile(imageUrl.toString(), key: key, authHeaders: headers);
+        FileInfo imageFile = await downloadCover(_imageCache, imageUrl.toString(), key: key, headers: headers);
         if (blurhashKey) {
           // The default validTill length is 7 days.  Images fetched by blurhash cannot change, as that would change the
           // blurhash, so update vaildTill to one year.
@@ -163,13 +181,14 @@ albumImageProvider = Provider.autoDispose.family<AlbumImageInfo, AlbumImageReque
           Uri.file(imageFile.file.path),
           fullQuality: true,
         );
+      }).catchError((Object error, StackTrace stack) {
+        albumImageProviderLogger.warning("Could not load player cover", error, stack);
       });
       // Temporary result for the frame or so the cache loads
       return AlbumImageInfo(null, request, null, fullQuality: true);
     } else {
-      // Allow drawing albums up to 4X intrinsic size by setting scale
       return AlbumImageInfo(
-        CachedImage(NetworkImage(imageUrl.toString(), scale: 0.25, headers: headers), key),
+        thumbnailImage(imageUrl, key, headers: headers),
         request,
         imageUrl,
         fullQuality: request.fullQuality,
@@ -190,6 +209,11 @@ albumImageProvider = Provider.autoDispose.family<AlbumImageInfo, AlbumImageReque
   return AlbumImageInfo(out, request, Uri.file(downloadedImage.path), fullQuality: request.fullQuality);
 });
 
+/// Loads a thumbnail from the server and stores it in the image cache under [cacheKey].
+/// A scale of 0.25 lets it be drawn up to four times larger than its actual size.
+CachedImage thumbnailImage(Uri url, String cacheKey, {Map<String, String>? headers}) =>
+    CachedImage(HttpImageProvider(url, scale: 0.25, headers: headers, client: ServerImageClient.instance), cacheKey);
+
 class CachedImage extends ImageProvider<CachedImage> {
   CachedImage(ImageProvider base, this.cacheKey) : _base = base;
 
@@ -198,19 +222,29 @@ class CachedImage extends ImageProvider<CachedImage> {
   final String? cacheKey;
 
   double get scale => switch (_base) {
-    NetworkImage() => _base.scale,
+    HttpImageProvider() => _base.scale,
     FileImage() => _base.scale,
     _ => throw UnsupportedError("Unsupported base image provider $_base"),
   };
 
   String get location => switch (_base) {
-    NetworkImage() => _base.url,
+    HttpImageProvider() => _base.url.toString(),
     FileImage() => _base.file.path,
     _ => throw UnsupportedError("Unsupported base image provider $_base"),
   };
 
+  /// If the image fails to load, remove it from the image cache so that it is downloaded
+  /// again the next time it is shown. Otherwise the error would stay until the app
+  /// restarts. The wrapped provider only removes its own cache entry, not this one.
   @override
-  ImageStreamCompleter loadImage(CachedImage key, ImageDecoderCallback decode) => _base.loadImage(key._base, decode);
+  ImageStreamCompleter loadImage(CachedImage key, ImageDecoderCallback decode) {
+    final completer = _base.loadImage(key._base, decode);
+    completer.addEphemeralErrorListener((_, _) {
+      // Wait until the image cache has stored the image before removing it.
+      scheduleMicrotask(() => PaintingBinding.instance.imageCache.evict(key));
+    });
+    return completer;
+  }
 
   @override
   Future<CachedImage> obtainKey(ImageConfiguration configuration) => SynchronousFuture<CachedImage>(this);

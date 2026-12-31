@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 
 import 'finamp_settings_helper.dart';
 import 'jellyfin_api_helper.dart';
+import 'server_http_client.dart';
 
 class ClientCertificateInstaller {
   static final isSupported = Platform.isAndroid;
@@ -114,7 +115,8 @@ class ClientCertificateInstaller {
     }
   }
 
-  /// Installs the given [cert] into [context].
+  /// Installs the given [cert] into [context]. Also closes this isolate's server
+  /// connections, because the ones that are already open do not use the certificate.
   void installCertificateInSecurityContext(ClientCertificate cert, SecurityContext context) {
     try {
       context.usePrivateKeyBytes(cert.data, password: cert.password);
@@ -123,6 +125,7 @@ class ClientCertificateInstaller {
       if (!Platform.isIOS) {
         context.useCertificateChainBytes(cert.data, password: cert.password);
       }
+      ServerHttpClient.instance.reset();
     } catch (e) {
       _logger.warning('Failed to install client certificate in SecurityContext: $e');
     }
