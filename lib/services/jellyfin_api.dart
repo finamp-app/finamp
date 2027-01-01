@@ -16,7 +16,11 @@ import 'jellyfin_api_helper.dart';
 
 part 'jellyfin_api.chopper.dart';
 
-const String defaultFields = "ChildCount,DateCreated,DateLastMediaAdded,Etag,Genres,ParentId,ProviderIds,Tags,SortName";
+// MediaStreams is needed by the Chromecast direct-play decision
+// (CastUrlBuilder.isDirectPlayable): without the audio codec, every cast
+// track gets force-transcoded. The phone's own transcode decision is
+// settings-driven (FinampSettings.shouldTranscode) and doesn't read this.
+const String defaultFields = "ChildCount,DateCreated,DateLastMediaAdded,Etag,Genres,MediaStreams,ParentId,ProviderIds,Tags,SortName";
 
 @ChopperApi()
 abstract class JellyfinApi extends ChopperService {
@@ -233,6 +237,9 @@ abstract class JellyfinApi extends ChopperService {
     // These parameters help to get more accurate image data
     @Query() bool? enableImages = true,
     @Query() List<String>? enableImageTypes = const ["Primary", "Disc", "Thumb", "Art"],
+    // Jellyfin's default InstantMix projection omits MediaStreams; the
+    // Chromecast direct-play decision needs the codec (see defaultFields).
+    @Query("Fields") String? fields,
   });
 
   @FactoryConverter(request: JsonConverter.requestFactory, response: JsonConverter.responseFactory<dynamic, dynamic>)

@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:audio_service/audio_service.dart';
 import 'package:finamp/color_schemes.g.dart';
 import 'package:finamp/components/AddToPlaylistScreen/add_to_playlist_button.dart';
+import 'package:finamp/components/CastScreen/cast_button.dart';
 import 'package:finamp/components/audio_fade_progress_visualizer_container.dart';
 import 'package:finamp/components/global_snackbar.dart';
 import 'package:finamp/components/one_line_marquee_helper.dart';
@@ -466,6 +467,12 @@ class NowPlayingBar extends ConsumerWidget {
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
+                                        if (CastButton.isVisible)
+                                          CastButton(
+                                            iconSize: 28,
+                                            visualDensity: const VisualDensity(horizontal: -4),
+                                            color: primaryTextColor,
+                                          ),
                                         AddToPlaylistButton(
                                           item: currentTrackBaseItem,
                                           queueItem: currentTrack,

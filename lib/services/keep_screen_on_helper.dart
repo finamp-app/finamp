@@ -1,6 +1,7 @@
 import 'package:battery_plus/battery_plus.dart';
 import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/screens/lyrics_screen.dart';
+import 'package:finamp/services/cast/cast_service.dart';
 import 'package:finamp/services/finamp_settings_helper.dart';
 import 'package:finamp/services/music_player_background_task.dart';
 import 'package:flutter/widgets.dart';
@@ -27,8 +28,14 @@ class KeepScreenOnHelper {
     // Subscribe to audio playback events
     final audioHandler = GetIt.instance<MusicPlayerBackgroundTask>();
     audioHandler.playbackState.listen((event) async {
-      if (_isPlaying != event.playing) {
-        setCondition(isPlaying: event.playing);
+      // Cast mode: audio is rendered by the receiver and the phone is just a
+      // remote — don't keep the screen awake for cast playback (the mirrored
+      // playbackState would otherwise report "playing").
+      final casting = GetIt.instance.isRegistered<CastService>() &&
+          GetIt.instance<CastService>().castModeActive.value;
+      final playing = casting ? false : event.playing;
+      if (_isPlaying != playing) {
+        setCondition(isPlaying: playing);
       }
     });
 

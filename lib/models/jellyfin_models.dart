@@ -1439,6 +1439,7 @@ class BaseItemDto with RunTimeTickDuration {
     this.albumArtist,
     this.albumArtists,
     this.seasonName,
+    this.topLevelMediaStreams,
     this.partCount,
     this.imageTags,
     this.backdropImageTags,
@@ -1826,10 +1827,16 @@ class BaseItemDto with RunTimeTickDuration {
   @HiveField(79)
   String? seasonName;
 
-  // Gets or sets the media streams.
-  // This field is removed in favor of mediaSources.first.mediaStreams.
-  //@HiveField(80)
-  //List<MediaStream>? mediaStreams;
+  // Gets or sets the media streams as returned at the top level of an item.
+  // Jellyfin's Items/InstantMix responses put them here (when requested with
+  // Fields=MediaStreams); PlaybackInfo nests them under mediaSources instead.
+  // The [mediaStreams] getter merges the two views. Named differently from
+  // the getter so fieldRename.pascal + @JsonKey can map it to the
+  // "MediaStreams" JSON key (a field literally named mediaStreams would
+  // collide with the getter).
+  @HiveField(80)
+  @JsonKey(name: 'MediaStreams')
+  List<MediaStream>? topLevelMediaStreams;
 
   /// Gets or sets the part count.
   @HiveField(81)
@@ -2142,7 +2149,12 @@ class BaseItemDto with RunTimeTickDuration {
     return null;
   }
 
-  List<MediaStream>? get mediaStreams => mediaSources?.firstOrNull?.mediaStreams;
+  // Streams live in one of two places depending on the endpoint: nested
+  // under mediaSources (PlaybackInfo) or at the top level (Items/InstantMix
+  // with Fields=MediaStreams). Check both — the cast direct-play decision
+  // needs whichever is present.
+  List<MediaStream>? get mediaStreams =>
+      mediaSources?.firstOrNull?.mediaStreams ?? topLevelMediaStreams;
 
   /// Whether or not the item is an artist
   bool get isArtist => type == "MusicArtist";

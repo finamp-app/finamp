@@ -78,6 +78,10 @@ dependencies:
   audio_service_mpris: ^0.2.0
   audio_service_platform_interface: ^0.1.3
   audio_session: ^0.2.2
+  # Google Cast (Chromecast) sender support — wraps the official Android/iOS Cast
+  # SDKs. Kept behind lib/services/cast/CastBackend so it stays swappable.
+  # See docs/chromecast-plan.md. Requires Flutter >= 3.44 / Dart >= 3.12.
+  flutter_chrome_cast: ^2.0.0
   rxdart: ^0.28.0
   simple_gesture_detector: ^0.2.1
   path_provider: ^2.0.14
@@ -90,7 +94,10 @@ dependencies:
   archive: ^4.0.9
   file_picker: ^11.0.2
   file: ^7.0.1
-  permission_handler: ^12.0.0
+  # Bumped 12 -> 13 for flutter_chrome_cast ^2.0.0 (its transitive requirement).
+  # Finamp's only usage is Permission.accessMediaLocation.isGranted in
+  # downloads_service.dart:441 — verify that call still analyzes clean after the bump.
+  permission_handler: ^13.1.1
   provider: ^6.0.5
   uuid: ^4.5.1
   infinite_scroll_pagination: ^5.0.0

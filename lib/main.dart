@@ -114,6 +114,7 @@ import 'screens/transcoding_settings_screen.dart';
 import 'screens/view_selector.dart';
 import 'screens/volume_normalization_settings_screen.dart';
 import 'services/audio_service_helper.dart';
+import 'services/cast/cast_service.dart';
 import 'services/jellyfin_api_helper.dart';
 import 'services/music_player_background_task.dart';
 import 'setup_logging.dart';
@@ -473,6 +474,11 @@ Future<void> _setupPlaybackServices() async {
   await MusicPlayerBackgroundTask.configureAudioSession();
 
   GetIt.instance.registerSingleton<AndroidAutoHelper>(AndroidAutoHelper());
+
+  // Chromecast sender support. Registered BEFORE AudioService.init so the
+  // player handler can resolve it (lazily) for cast-mode command routing.
+  // Uses a no-op backend on desktop (the plugin declares only android/ios).
+  GetIt.instance.registerSingleton(CastService());
 
   final audioHandler = await AudioService.init(
     builder: () => MusicPlayerBackgroundTask(),

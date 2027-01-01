@@ -818,6 +818,11 @@ class JellyfinApiHelper {
       id: parentItem.id,
       userId: _finampUserHelper.currentUser!.id,
       limit: limit ?? FinampSettingsHelper.finampSettings.trackShuffleItemCount,
+      // Minimal and additive: the default InstantMix projection omits
+      // MediaStreams and the cast direct-play decision needs the codec.
+      // Request just that, so nothing else about InstantMix's metadata
+      // behavior changes.
+      fields: "MediaStreams",
     );
 
     return (QueryResult_BaseItemDto.fromJson(response as Map<String, dynamic>).items);
@@ -1245,6 +1250,10 @@ class JellyfinApiHelper {
     int? quality = 90,
     String? format = "jpg",
     bool forcePublicAddress = false,
+    // Chromecast receivers fetch artwork themselves and can't send auth
+    // headers, so cast metadata URLs must carry the token in the query
+    // string.
+    bool includeApiKey = false,
   }) {
     if (item.imageId == null) {
       return null;
@@ -1261,6 +1270,7 @@ class JellyfinApiHelper {
       if (quality != null) "quality": quality.toString(),
       if (maxWidth != null) "MaxWidth": maxWidth.toString(),
       if (maxHeight != null) "MaxHeight": maxHeight.toString(),
+      if (includeApiKey) "ApiKey": _finampUserHelper.currentUser!.accessToken,
     };
     return Uri(
       host: parsedBaseUrl.host,

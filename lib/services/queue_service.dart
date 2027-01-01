@@ -36,6 +36,7 @@ import 'package:uuid/uuid.dart';
 
 import '../extensions/localizations.dart';
 import '../models/music_slices.dart';
+import 'cast/cast_service.dart';
 
 enum OversizedSavedQueueHandling { abort, truncate, loadFully }
 
@@ -827,6 +828,12 @@ class QueueService {
     }
   }
 
+  /// True while a cast session owns playback. Resolved lazily so this service
+  /// works regardless of CastService registration order (same pattern as
+  /// MusicPlayerBackgroundTask._castModeActive).
+  bool get _castModeActive =>
+      GetIt.instance.isRegistered<CastService>() && GetIt.instance<CastService>().castModeActive.value;
+
   /// Replaces the queue with the given list of items. If startAtIndex is specified, Any items below it
   /// will be ignored. This is used for when the user taps in the middle of an album to start from that point.
   Future<void> _replaceWholeQueue({
@@ -953,7 +960,13 @@ class QueueService {
         await _audioHandler.setQueueItems(
           newItems,
           initialIndex: initialIndex,
-          preload: true,
+          // While casting, the local player is frozen and plays nothing: don't
+          // prepare the first track. The receiver is fetching the same track's
+          // stream, and a phone-side transcode of the same file is pure
+          // contention (and wasted server work). just_audio still sets the
+          // sequence + currentIndex with preload:false, so mid-cast re-pushes
+          // and the stop-cast hand-off keep working.
+          preload: !_castModeActive,
           shuffleOrder: _shuffleOrder,
           initialPosition: initialSeekPosition ?? Duration.zero,
         );
@@ -986,6 +999,37 @@ class QueueService {
       // set playback order to trigger shuffle if necessary (fixes indices being wrong when starting with shuffle enabled)
       // this will run _queueFromConcatenatingAudioSource();
       await setPlaybackOrder(order, shuffleOrder: shuffleOrder);
+
+      // Casting: the receiver is still playing the queue snapshot pushed at
+      // cast start. Push the replacement to it so the speaker follows this
+      // selection instead of keeping the old queue. Awaited so the receiver has
+      // the new queue before the play() below fires.
+      //
+      // This is a *sync* step, not a playback one, so it is deliberately not
+      // gated on beginPlaying: a queue restored with "Autoplay restored queue"
+      // off would otherwise never reach the receiver, and the speaker would keep
+      // playing a queue the phone no longer has. [autoPlay] carries the
+      // beginPlaying decision through so nothing starts on its own.
+      //
+      // The start index is passed in rather than read back from the player:
+      // setQueueItems above runs with preload:false while casting, so just_audio
+      // never loads and never reports the new currentIndex — asking the player
+      // would yield 0 and restart the queue at its first track. Map the linear
+      // index into playback order for shuffle, reading the indices fresh (they
+      // may have been re-permuted by setPlaybackOrder above).
+      final playbackIndices = _audioHandler.shuffleIndices;
+      final shuffledStart = _audioHandler.shuffleModeEnabled && playbackIndices.isNotEmpty
+          ? playbackIndices.indexOf(initialIndex)
+          : initialIndex;
+      try {
+        await _audioHandler.repushCastQueueIfNeeded(
+          startIndex: shuffledStart >= 0 ? shuffledStart : initialIndex,
+          startPosition: initialSeekPosition ?? Duration.zero,
+          autoPlay: beginPlaying,
+        );
+      } catch (e, st) {
+        _queueServiceLogger.severe("cast re-push after queue replacement failed", e, st);
+      }
 
       if (beginPlaying) {
         // don't await this, because it will not return until playback is finished
@@ -1456,6 +1500,55 @@ class QueueService {
 
   BehaviorSubject<FinampQueueItem?> getCurrentTrackStream() {
     return _currentTrackStream;
+  }
+
+  /// Cast mode: adopt [track] as the UI's current track without touching the
+  /// local player (which stays paused while casting). Mirrors the
+  /// track-change side effects of the normal path: the current-track stream
+  /// (player screen / now playing bar / lyrics) and the handler's mediaItem
+  /// (notification), including the album-art refresh.
+  ///
+  /// v1 scope: `_currentQueueIndex` and the handler's `queue` stream are
+  /// deliberately NOT updated — they'd desync from the frozen local player,
+  /// and the normal path re-syncs them when casting stops.
+  void onCastCurrentTrackChanged(FinampQueueItem? track) {
+    _currentTrack = track;
+    if (track != null) {
+      track.type = QueueItemQueueType.currentTrack;
+    }
+    _currentTrackStream.add(track);
+
+    var currentMediaItem = track?.item;
+    if (currentMediaItem == null) return;
+
+    final item = jellyfin_models.BaseItemDto.fromJson(currentMediaItem.extras!["itemJson"] as Map<String, dynamic>);
+    final artRequest = AlbumImageRequest(item: item);
+
+    void updateMediaItem(AlbumImageInfo latest, bool force) async {
+      var artUri = latest.uri;
+      if (artUri == null) {
+        // replace with placeholder art
+        final applicationSupportDirectory = await getApplicationSupportDirectory();
+        artUri = Uri.file(path_helper.join(applicationSupportDirectory.absolute.path, Assets.images.albumWhite.path));
+      }
+      // player images should always be either the placeholder image, downloaded images, or loaded from the image cache.
+      assert(artUri.scheme == "file");
+      // use content provider for handling media art on Android
+      if (Platform.isAndroid) {
+        final packageInfo = await PackageInfo.fromPlatform();
+        artUri = Uri(scheme: "content", host: packageInfo.packageName, path: artUri.path);
+      }
+      if (!force && _audioHandler.mediaItem.valueOrNull?.id != currentMediaItem?.id) return;
+      currentMediaItem = currentMediaItem?.copyWith(artUri: artUri);
+      _audioHandler.mediaItem.add(currentMediaItem);
+    }
+
+    _latestAlbumImage?.close();
+    _latestAlbumImage = _providers.listen(
+      albumImageProvider(artRequest),
+      (_, latest) => updateMediaItem(latest, false),
+    );
+    updateMediaItem(_providers.read(albumImageProvider(artRequest)), true);
   }
 
   FinampQueueItem? getCurrentTrack() {

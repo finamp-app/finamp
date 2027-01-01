@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:finamp/components/PlayerScreen/queue_list.dart';
 import 'package:finamp/components/PlayerScreen/sleep_timer_cancel_dialog.dart';
+import 'package:finamp/services/cast/cast_service.dart';
 import 'package:finamp/components/themed_bottom_sheet.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/menus/components/menuEntries/adaptive_download_lock_delete_menu_entry.dart';
@@ -329,6 +330,16 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
               ValueListenableBuilder<SleepTimer?>(
                 valueListenable: _audioHandler.timer,
                 builder: (context, timerValue, child) {
+                  // The sleep timer acts on local playback only; hide it
+                  // while casting (the handler ignores it anyway). Read at
+                  // build time — menus rebuild on open.
+                  // The isRegistered guard keeps contexts without a registered
+                  // CastService (e.g. widget tests pumping this menu outside
+                  // main()) from throwing.
+                  if (GetIt.instance.isRegistered<CastService>() &&
+                      GetIt.instance<CastService>().castModeActive.value) {
+                    return const SizedBox.shrink();
+                  }
                   if (timerValue == null) {
                     return PlaybackAction(
                       icon: TablerIcons.bell_z,
