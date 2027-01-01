@@ -64,6 +64,8 @@ We post release notes and announcements there too, and you'll likely get a reply
 Since the app is not available via the Microsoft Store yet, you'll have to install a self-signed certificate before you can install the [`.msix` file attached to each release](https://github.com/finamp-app/finamp/releases/latest).
 **You'll only have to do this once!**
 
+On a PC with an Arm processor (Snapdragon X, for example), use the files with `Windows-arm64` in the name. If Windows refuses to install the `.msix` because the x64 version of the same release is installed, wait for the next release, or uninstall the x64 version first. Uninstalling deletes Finamp's settings and the downloads in its default folder.
+
 1. Download the latest `.msix` file from the [release page](https://github.com/jmshrv/finamp/releases), then navigate to the folder you downloaded it to in File Explorer
 2. Right-click the package and select *Properties*
 3. **Properties**: Switch to the *Digital Signatures* tab, then select `Finamp` under *Signature list* (or *Embedded Signatures*), then click *Details*
