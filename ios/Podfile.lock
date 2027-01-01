@@ -1,22 +1,5 @@
 PODS:
-  - app_links (6.4.1):
-    - Flutter
-  - app_set_id (1.3.0):
-    - Flutter
-  - audio_service (0.0.1):
-    - Flutter
-    - FlutterMacOS
-  - audio_session (0.0.1):
-    - Flutter
-  - background_downloader (0.0.1):
-    - Flutter
-  - battery_plus (1.0.0):
-    - Flutter
-  - connectivity_plus (0.0.1):
-    - Flutter
   - CropViewController (2.6.1)
-  - device_info_plus (0.0.1):
-    - Flutter
   - DKCamera (1.6.7)
   - DKImagePickerController (4.3.4):
     - DKImagePickerController/Camera (= 4.3.4)
@@ -66,80 +49,21 @@ PODS:
   - DKPhotoGallery/Resource (0.0.17):
     - SDWebImage
     - SwiftyGif
-  - file_picker (0.0.1):
-    - DKImagePickerController/PhotoGallery
-    - Flutter
   - Flutter (1.0.0)
-  - flutter_carplay (1.1.0):
-    - Flutter
   - flutter_discord_rpc (0.0.1):
     - Flutter
-  - flutter_native_splash (2.4.3):
-    - Flutter
-  - flutter_to_airplay (0.0.1):
-    - Flutter
-    - Mux-Stats-AVPlayer
-  - gaimon (0.0.1):
-    - Flutter
   - isar_flutter_libs (1.0.0):
-    - Flutter
-  - just_audio (0.0.1):
-    - Flutter
-    - FlutterMacOS
-  - Mux-Stats-AVPlayer (3.5.1):
-    - Mux-Stats-Core (= 4.6.0)
-  - Mux-Stats-Core (4.6.0)
-  - package_info_plus (0.4.5):
-    - Flutter
-  - path_provider_foundation (0.0.1):
-    - Flutter
-    - FlutterMacOS
-  - permission_handler_apple (9.3.0):
     - Flutter
   - SDWebImage (5.18.2):
     - SDWebImage/Core (= 5.18.2)
   - SDWebImage/Core (5.18.2)
-  - share_plus (0.0.1):
-    - Flutter
-  - shared_preferences_foundation (0.0.1):
-    - Flutter
-    - FlutterMacOS
-  - sqflite_darwin (0.0.4):
-    - Flutter
-    - FlutterMacOS
   - SwiftyGif (5.4.4)
-  - url_launcher_ios (0.0.1):
-    - Flutter
-  - wakelock_plus (0.0.1):
-    - Flutter
 
 DEPENDENCIES:
-  - app_links (from `.symlinks/plugins/app_links/ios`)
-  - app_set_id (from `.symlinks/plugins/app_set_id/ios`)
-  - audio_service (from `.symlinks/plugins/audio_service/darwin`)
-  - audio_session (from `.symlinks/plugins/audio_session/ios`)
-  - background_downloader (from `.symlinks/plugins/background_downloader/ios`)
-  - battery_plus (from `.symlinks/plugins/battery_plus/ios`)
-  - connectivity_plus (from `.symlinks/plugins/connectivity_plus/ios`)
-  - device_info_plus (from `.symlinks/plugins/device_info_plus/ios`)
   - DKImagePickerController (= 4.3.4)
-  - file_picker (from `.symlinks/plugins/file_picker/ios`)
   - Flutter (from `Flutter`)
-  - flutter_carplay (from `.symlinks/plugins/flutter_carplay/ios`)
   - flutter_discord_rpc (from `.symlinks/plugins/flutter_discord_rpc/ios`)
-  - flutter_native_splash (from `.symlinks/plugins/flutter_native_splash/ios`)
-  - flutter_to_airplay (from `.symlinks/plugins/flutter_to_airplay/ios`)
-  - gaimon (from `.symlinks/plugins/gaimon/ios`)
   - isar_flutter_libs (from `.symlinks/plugins/isar_flutter_libs/ios`)
-  - just_audio (from `.symlinks/plugins/just_audio/darwin`)
-  - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
-  - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
-  - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
-  - share_plus (from `.symlinks/plugins/share_plus/ios`)
-  - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
-  - sqflite_darwin (from `.symlinks/plugins/sqflite_darwin/darwin`)
-  - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
-  - wakelock_plus (from `.symlinks/plugins/wakelock_plus/ios`)
 
 SPEC REPOS:
   trunk:
@@ -147,98 +71,28 @@ SPEC REPOS:
     - DKCamera
     - DKImagePickerController
     - DKPhotoGallery
-    - Mux-Stats-AVPlayer
-    - Mux-Stats-Core
     - SDWebImage
     - SwiftyGif
 
 EXTERNAL SOURCES:
-  app_links:
-    :path: ".symlinks/plugins/app_links/ios"
-  app_set_id:
-    :path: ".symlinks/plugins/app_set_id/ios"
-  audio_service:
-    :path: ".symlinks/plugins/audio_service/darwin"
-  audio_session:
-    :path: ".symlinks/plugins/audio_session/ios"
-  background_downloader:
-    :path: ".symlinks/plugins/background_downloader/ios"
-  battery_plus:
-    :path: ".symlinks/plugins/battery_plus/ios"
-  connectivity_plus:
-    :path: ".symlinks/plugins/connectivity_plus/ios"
-  device_info_plus:
-    :path: ".symlinks/plugins/device_info_plus/ios"
-  file_picker:
-    :path: ".symlinks/plugins/file_picker/ios"
   Flutter:
     :path: Flutter
-  flutter_carplay:
-    :path: ".symlinks/plugins/flutter_carplay/ios"
   flutter_discord_rpc:
     :path: ".symlinks/plugins/flutter_discord_rpc/ios"
-  flutter_native_splash:
-    :path: ".symlinks/plugins/flutter_native_splash/ios"
-  flutter_to_airplay:
-    :path: ".symlinks/plugins/flutter_to_airplay/ios"
-  gaimon:
-    :path: ".symlinks/plugins/gaimon/ios"
   isar_flutter_libs:
     :path: ".symlinks/plugins/isar_flutter_libs/ios"
-  just_audio:
-    :path: ".symlinks/plugins/just_audio/darwin"
-  package_info_plus:
-    :path: ".symlinks/plugins/package_info_plus/ios"
-  path_provider_foundation:
-    :path: ".symlinks/plugins/path_provider_foundation/darwin"
-  permission_handler_apple:
-    :path: ".symlinks/plugins/permission_handler_apple/ios"
-  share_plus:
-    :path: ".symlinks/plugins/share_plus/ios"
-  shared_preferences_foundation:
-    :path: ".symlinks/plugins/shared_preferences_foundation/darwin"
-  sqflite_darwin:
-    :path: ".symlinks/plugins/sqflite_darwin/darwin"
-  url_launcher_ios:
-    :path: ".symlinks/plugins/url_launcher_ios/ios"
-  wakelock_plus:
-    :path: ".symlinks/plugins/wakelock_plus/ios"
 
 SPEC CHECKSUMS:
-  app_links: 3dbc685f76b1693c66a6d9dd1e9ab6f73d97dc0a
-  app_set_id: b40d083ce275bb3b915e35177907df514eb5d428
-  audio_service: aa99a6ba2ae7565996015322b0bb024e1d25c6fd
-  audio_session: 9bb7f6c970f21241b19f5a3658097ae459681ba0
-  background_downloader: 50e91d979067b82081aba359d7d916b3ba5fadad
-  battery_plus: b42253f6d2dde71712f8c36fef456d99121c5977
-  connectivity_plus: cb623214f4e1f6ef8fe7403d580fdad517d2f7dd
   CropViewController: 58fb440f30dac788b129d2a1f24cffdcb102669c
-  device_info_plus: 21fcca2080fbcd348be798aa36c3e5ed849eefbe
   DKCamera: a902b66921fca14b7a75266feb8c7568aa7caa71
   DKImagePickerController: b512c28220a2b8ac7419f21c491fc8534b7601ac
   DKPhotoGallery: fdfad5125a9fdda9cc57df834d49df790dbb4179
-  file_picker: a0560bc09d61de87f12d246fc47d2119e6ef37be
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  flutter_carplay: 0e3f943484e00399dac7f599715ae6761288f0db
-  flutter_discord_rpc: 0572e8227ea730c5afe5876a37c08c728ce95f3a
-  flutter_native_splash: c32d145d68aeda5502d5f543ee38c192065986cf
-  flutter_to_airplay: 06ecea4c4458e28e1bfeff6741de84b79aa28821
-  gaimon: ce0b5c042363ed957bb92ee755c361903d3ce0ef
-  isar_flutter_libs: 9fc2cfb928c539e1b76c481ba5d143d556d94920
-  just_audio: 4e391f57b79cad2b0674030a00453ca5ce817eed
-  Mux-Stats-AVPlayer: 1b1a877e5d8b57ca22e0717fa0a4eefef7529c40
-  Mux-Stats-Core: 53902e414f077b2239ea10d909a4cf072c0d4d5c
-  package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
-  path_provider_foundation: bb55f6dbba17d0dccd6737fe6f7f34fbd0376880
-  permission_handler_apple: 4ed2196e43d0651e8ff7ca3483a069d469701f2d
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  flutter_discord_rpc: e1c342f29ceb9dd76cdc01db59a70c93bb4d9ec5
+  isar_flutter_libs: b69f437aeab9c521821c3f376198c4371fa21073
   SDWebImage: c0de394d7cf7f9838aed1fd6bb6037654a4572e4
-  share_plus: 50da8cb520a8f0f65671c6c6a99b3617ed10a58a
-  shared_preferences_foundation: 7036424c3d8ec98dfe75ff1667cb0cd531ec82bb
-  sqflite_darwin: 20b2a3a3b70e43edae938624ce550a3cbf66a3d0
   SwiftyGif: 93a1cc87bf3a51916001cf8f3d63835fb64c819f
-  url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
-  wakelock_plus: e29112ab3ef0b318e58cfa5c32326458be66b556
 
-PODFILE CHECKSUM: 52031673b3f7489cc4caeaba0722424a3708adb4
+PODFILE CHECKSUM: 1812ffea096c4e51d77db8952b6daaef4ddcbe7a
 
 COCOAPODS: 1.16.2

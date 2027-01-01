@@ -62,7 +62,7 @@ class FinampSettingsHelper {
     finampSettingsTemp.playbackSpeedVisibility = DefaultSettings.playbackSpeedVisibility;
     finampSettingsTemp.showStopButtonOnMediaNotification = DefaultSettings.showStopButtonOnMediaNotification;
     finampSettingsTemp.showSeekControlsOnMediaNotification = DefaultSettings.showSeekControlsOnMediaNotification;
-    finampSettingsTemp.oneLineMarqueeTextButton = DefaultSettings.oneLineMarqueeTextButton;
+    finampSettingsTemp.preferMarqueeOverOverflowingTwoLine = DefaultSettings.preferMarqueeOverOverflowingTwoLine;
     finampSettingsTemp.tileAdditionalInfoType = DefaultSettings.tileAdditionalInfoType;
     finampSettingsTemp.releaseDateFormat = DefaultSettings.releaseDateFormat;
 
@@ -193,6 +193,9 @@ class FinampSettingsHelper {
     FinampSetters.setBufferDisableSizeConstraints(DefaultSettings.bufferDisableSizeConstraints);
     FinampSetters.setAutoloadLastQueueOnStartup(DefaultSettings.autoLoadLastQueueOnStartup);
     FinampSetters.setAutoReloadQueue(DefaultSettings.autoReloadQueue);
+    FinampSetters.setAutoReloadQueueMaxDroppedTracksPercentage(
+      DefaultSettings.autoReloadQueueMaxDroppedTracksPercentage,
+    );
     FinampSetters.setClearQueueOnStopEvent(DefaultSettings.clearQueueOnStopEvent);
     FinampSetters.setAutoplayRestoredQueue(DefaultSettings.autoplayRestoredQueue);
     FinampSetters.setDuckOnAudioInterruption(DefaultSettings.duckOnAudioInterruption);

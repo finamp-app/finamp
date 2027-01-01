@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:finamp/components/AlbumScreen/preset_chip.dart';
 import 'package:finamp/components/Buttons/simple_button.dart';
@@ -16,7 +17,20 @@ import 'package:rxdart/rxdart.dart';
 
 import '../extensions/localizations.dart';
 
-enum _MenuPage { minutes, tracks, currentTrack }
+enum _MenuPage {
+  minutes(265),
+  tracks(220),
+  currentTrack(140);
+
+  const _MenuPage(this.height);
+  final double height;
+
+  static _MenuPage fromTimer(SleepTimer? timer) => switch (timer) {
+    null || SleepTimer(secondsLength: > 0) => minutes,
+    SleepTimer(tracksLength: 1) => currentTrack,
+    _ => tracks,
+  };
+}
 
 class SleepTimerMenu extends StatefulWidget {
   const SleepTimerMenu({super.key, required this.iconColor, this.scrollFunction, this.onStartTimer, this.onSizeChange});
@@ -26,9 +40,7 @@ class SleepTimerMenu extends StatefulWidget {
   final void Function()? onStartTimer;
   final void Function(double)? onSizeChange;
 
-  static const double durationTypeMenuHeight = 265;
-  static const double tracksTypeMenuHeight = 220;
-  static const double afterCurrentTrackTypeMenuHeight = 140;
+  static double initialHeight(SleepTimer? timer) => _MenuPage.fromTimer(timer).height;
 
   @override
   State<SleepTimerMenu> createState() => _SleepTimerMenuState();
@@ -42,7 +54,7 @@ class _SleepTimerMenuState extends State<SleepTimerMenu> {
   late SleepTimer newSleepTimer;
   late bool finishTrack;
 
-  _MenuPage selectedMode = _MenuPage.minutes;
+  late _MenuPage selectedMode;
 
   @override
   void initState() {
@@ -53,11 +65,7 @@ class _SleepTimerMenuState extends State<SleepTimerMenu> {
       oldTimer?.tracksLength ?? 0,
     );
     finishTrack = (oldTimer?.tracksLength ?? 0) > 0;
-    selectedMode = switch (newSleepTimer) {
-      SleepTimer(secondsLength: > 0) => _MenuPage.minutes,
-      SleepTimer(tracksLength: 1) => _MenuPage.currentTrack,
-      _ => _MenuPage.tracks,
-    };
+    selectedMode = _MenuPage.fromTimer(oldTimer);
     _updateControllers();
   }
 
@@ -82,11 +90,6 @@ class _SleepTimerMenuState extends State<SleepTimerMenu> {
       AppLocalizations.of(context)!.tracks,
       AppLocalizations.of(context)!.sleepTimerAfterCurrentTrack,
     ];
-    final List<double> menuHeights = [
-      SleepTimerMenu.durationTypeMenuHeight,
-      SleepTimerMenu.tracksTypeMenuHeight,
-      SleepTimerMenu.afterCurrentTrackTypeMenuHeight,
-    ];
 
     return Container(
       decoration: BoxDecoration(
@@ -101,52 +104,59 @@ class _SleepTimerMenuState extends State<SleepTimerMenu> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Chips row styled like SpeedMenu
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List<Widget>.generate(_MenuPage.values.length, (int i) {
-                  bool active = selectedMode.index == i;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        textStyle: TextStyle(
-                          backgroundColor: Colors.transparent,
-                          fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List<Widget>.generate(_MenuPage.values.length, (int i) {
+                      bool active = selectedMode.index == i;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            textStyle: TextStyle(
+                              backgroundColor: Colors.transparent,
+                              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                            ),
+                            foregroundColor: active
+                                ? Colors.white
+                                : Theme.of(context).textTheme.bodySmall?.color ?? Colors.white,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: active ? 0.6 : 0.1),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                            minimumSize: Size(42, 52),
+                            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                            visualDensity: VisualDensity(horizontal: -4, vertical: -4),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              selectedMode = _MenuPage.values[i];
+                              switch (selectedMode) {
+                                case _MenuPage.minutes:
+                                  newSleepTimer.tracksLength = 0;
+                                  newSleepTimer.secondsLength = DefaultSettings.sleepTimerDurationSeconds;
+                                case _MenuPage.tracks:
+                                  newSleepTimer.tracksLength = 5; // Default to 5 tracks
+                                  newSleepTimer.secondsLength = 0;
+                                case _MenuPage.currentTrack:
+                                  newSleepTimer.tracksLength = 1;
+                                  newSleepTimer.secondsLength = 0;
+                              }
+                              widget.onSizeChange?.call(selectedMode.height);
+                              _updateControllers();
+                            });
+                          },
+                          child: Text(chipLabels[i]),
                         ),
-                        foregroundColor: active
-                            ? Colors.white
-                            : Theme.of(context).textTheme.bodySmall?.color ?? Colors.white,
-                        backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: active ? 0.6 : 0.1),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                        minimumSize: Size(42, 52),
-                        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
-                        visualDensity: VisualDensity(horizontal: -4, vertical: -4),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          selectedMode = _MenuPage.values[i];
-                          switch (selectedMode) {
-                            case _MenuPage.minutes:
-                              newSleepTimer.tracksLength = 0;
-                              newSleepTimer.secondsLength = DefaultSettings.sleepTimerDurationSeconds;
-                            case _MenuPage.tracks:
-                              newSleepTimer.tracksLength = 5; // Default to 5 tracks
-                              newSleepTimer.secondsLength = 0;
-                            case _MenuPage.currentTrack:
-                              newSleepTimer.tracksLength = 1;
-                              newSleepTimer.secondsLength = 0;
-                          }
-                          widget.onSizeChange?.call(menuHeights[i]);
-                          _updateControllers();
-                        });
-                      },
-                      child: Text(chipLabels[i]),
-                    ),
-                  );
-                }),
+                      );
+                    }),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 8),
