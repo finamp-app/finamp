@@ -14,6 +14,7 @@ import 'package:finamp/menus/components/menuEntries/lyrics_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/output_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/queue_menu_entry.dart';
+import 'package:finamp/menus/components/menuEntries/redownload_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/remove_from_current_playlist_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/remove_from_queue_menbu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/restore_queue_menu_entry.dart';
@@ -145,7 +146,7 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
   // Define heights for each submenu state
   double closedHeight = 0;
   double speedMenuHeight = 140;
-  double sleepTimerMenuHeight = 265;
+  late double sleepTimerMenuHeight;
 
   Track get playableItem => Track(widget.item, source: widget.source ?? QueueItemSource.fromBaseItem(widget.item));
 
@@ -155,21 +156,6 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
 
     initialSheetExtent = widget.showPlaybackControls ? 0.6 : 0.45;
     oldExtent = initialSheetExtent;
-
-    // set correct initial height for sleep timer menu based on previous mode
-    var oldTimer = FinampSettingsHelper.finampSettings.sleepTimer;
-    var newSleepTimer = SleepTimer(
-      oldTimer?.secondsLength ?? DefaultSettings.sleepTimerDurationSeconds,
-      oldTimer?.tracksLength ?? 0,
-    );
-    sleepTimerMenuHeight = switch (newSleepTimer) {
-      // after current track
-      SleepTimer(tracksLength: 1) => SleepTimerMenu.afterCurrentTrackTypeMenuHeight,
-      // after duration
-      SleepTimer(secondsLength: > 0) => SleepTimerMenu.durationTypeMenuHeight,
-      // after track count
-      _ => SleepTimerMenu.tracksTypeMenuHeight,
-    };
   }
 
   bool isBaseItemInQueueItem(BaseItemDto baseItem, FinampQueueItem? queueItem) {
@@ -184,6 +170,9 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
     setState(() {
       previousMenu = activeMenu;
       activeMenu = menu;
+      if (menu == SubMenu.sleepTimer) {
+        sleepTimerMenuHeight = SleepTimerMenu.initialHeight(FinampSettingsHelper.finampSettings.sleepTimer);
+      }
     });
     if (widget.dragController.isAttached) {
       scrollToExtent(widget.dragController, menu != null ? inputStep : null);
@@ -267,6 +256,7 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
       ToggleFavoriteMenuEntry(baseItem: widget.item),
       if (widget.showQueueActions) CreatePlaylistFromCurrentQueueMenuEntry(),
       if (widget.showQueueActions) ClearQueueMenuEntry(baseItem: widget.item),
+      RedownloadMenuEntry(baseItem: widget.item),
       DeleteFromServerMenuEntry(baseItem: widget.item),
       RemoveFromQueueMenuEntry(queueItem: widget.queueItem),
       if (widget.showPlaybackControls && widget.showHiddenPlayerActions) ...[
@@ -280,17 +270,11 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
   // All track menu slivers, including headers
   List<Widget> menu(BuildContext context, List<Widget> menuEntries, MetadataProvider? metadata) {
     var iconColor = Theme.of(context).colorScheme.primary;
-    double menuHeight;
-    switch (activeMenu) {
-      case SubMenu.speed:
-        menuHeight = speedMenuHeight;
-        break;
-      case SubMenu.sleepTimer:
-        menuHeight = sleepTimerMenuHeight;
-        break;
-      default:
-        menuHeight = closedHeight;
-    }
+    final menuHeight = switch (activeMenu) {
+      SubMenu.speed => speedMenuHeight,
+      SubMenu.sleepTimer => sleepTimerMenuHeight,
+      null => closedHeight,
+    };
 
     final radioMode = ref.watch(finampSettingsProvider.radioMode);
     final radioEnabled = ref.watch(finampSettingsProvider.radioEnabled);
