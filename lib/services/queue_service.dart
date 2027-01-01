@@ -35,6 +35,7 @@ import 'package:uuid/uuid.dart';
 
 import '../extensions/localizations.dart';
 import '../models/music_slices.dart';
+import 'cast/cast_service.dart';
 
 enum OversizedSavedQueueHandling { abort, truncate, loadFully }
 
@@ -819,6 +820,12 @@ class QueueService {
     }
   }
 
+  /// True while a cast session owns playback. Resolved lazily so this service
+  /// works regardless of CastService registration order (same pattern as
+  /// MusicPlayerBackgroundTask._castModeActive).
+  bool get _castModeActive =>
+      GetIt.instance.isRegistered<CastService>() && GetIt.instance<CastService>().castModeActive.value;
+
   /// Replaces the queue with the given list of items. If startAtIndex is specified, Any items below it
   /// will be ignored. This is used for when the user taps in the middle of an album to start from that point.
   Future<void> _replaceWholeQueue({
@@ -945,7 +952,13 @@ class QueueService {
         await _audioHandler.setQueueItems(
           newItems,
           initialIndex: initialIndex,
-          preload: true,
+          // While casting, the local player is frozen and plays nothing: don't
+          // prepare the first track. The receiver is fetching the same track's
+          // stream, and a phone-side transcode of the same file is pure
+          // contention (and wasted server work). just_audio still sets the
+          // sequence + currentIndex with preload:false, so mid-cast re-pushes
+          // and the stop-cast hand-off keep working.
+          preload: !_castModeActive,
           shuffleOrder: _shuffleOrder,
           initialPosition: initialSeekPosition ?? Duration.zero,
         );

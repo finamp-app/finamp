@@ -857,6 +857,19 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
 
   Future<void> handleEndOfQueue() async {
     try {
+      // Casting: the local player is frozen, so a `completed` event here is
+      // never a real end of playback — it's a phantom fired by
+      // clearAudioSources() while QueueService is mid queue-replacement (or by
+      // any local clear). The receiver owns playback while casting, and
+      // routing pause/seek to it from here races the new queue push: stray
+      // pause/seek commands were observed landing between queueLoad and play
+      // during mid-cast track changes (e.g. Surprise Me). Do nothing.
+      if (_castModeActive) {
+        _audioServiceBackgroundTaskLogger.fine(
+          "Ignoring end-of-queue while casting (local player frozen; receiver owns playback)",
+        );
+        return;
+      }
       _audioServiceBackgroundTaskLogger.info("Queue completed.");
       // A full stop will trigger a re-shuffle with an unshuffled first
       // item, so only pause.
