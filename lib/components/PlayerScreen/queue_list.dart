@@ -1007,6 +1007,7 @@ class QueueSectionHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final queueService = GetIt.instance<QueueService>();
 
+    final orderedShuffleEnabled = ref.watch(finampSettingsProvider.enableOrderedShuffle);
     final radioEnabled = ref.watch(finampSettingsProvider.radioEnabled);
     final radioMode = ref.watch(finampSettingsProvider.radioMode);
     final radioSeedItem = ref.watch(getActiveRadioSeedProvider(radioMode));
@@ -1080,17 +1081,17 @@ class QueueSectionHeader extends ConsumerWidget {
                   ),
                   builder: (context, snapshot) {
                     PlaybackBehaviorInfo? info = snapshot.data;
+                    final order = info?.order ?? FinampPlaybackOrder.linear;
                     return Row(
                       children: [
                         IconButtonWithSemantics(
-                          label: info?.order == FinampPlaybackOrder.shuffled
-                              ? AppLocalizations.of(context)!.playbackOrderShuffledButtonTooltip
-                              : AppLocalizations.of(context)!.playbackOrderLinearButtonTooltip,
-                          icon: info?.order == FinampPlaybackOrder.shuffled
-                              ? (TablerIcons.arrows_shuffle)
-                              : (TablerIcons.arrows_right),
+                          label: order.getButtonTooltip(
+                            AppLocalizations.of(context)!,
+                            orderedShuffleEnabled: orderedShuffleEnabled,
+                          ),
+                          icon: order.icon,
                           iconSize: 28.0,
-                          color: info?.order == FinampPlaybackOrder.shuffled
+                          color: order.isShuffled
                               ? IconTheme.of(context).color!
                               : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.85),
                           visualDensity: VisualDensity.standard,

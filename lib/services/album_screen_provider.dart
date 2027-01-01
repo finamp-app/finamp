@@ -11,6 +11,7 @@ import 'downloads_service.dart';
 import 'finamp_settings_helper.dart';
 import 'jellyfin_api_helper.dart';
 import 'music_screen_provider.dart';
+import 'ordered_containers.dart';
 
 part 'album_screen_provider.g.dart';
 
@@ -36,6 +37,7 @@ Future<(List<BaseItemDto>, List<BaseItemDto>)> getAlbumOrPlaylistTracks(Ref ref,
         [];
     playableTracks = allTracks;
   }
+  unawaited(OrderedContainers.updateTracks(parent.id, allTracks));
 
   return (allTracks, playableTracks);
 }

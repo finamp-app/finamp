@@ -1371,6 +1371,40 @@ extension FinampSetters on FinampSettingsHelper {
     ).put("FinampSettings", finampSettingsTemp);
   }
 
+  static void setEnableOrderedShuffle(bool newEnableOrderedShuffle) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.enableOrderedShuffle = newEnableOrderedShuffle;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setOrderedShuffleModes(
+    OrderedShuffleModes newOrderedShuffleModes,
+  ) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.orderedShuffleModes = newOrderedShuffleModes;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setShuffleActionMode(ShuffleActionMode newShuffleActionMode) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.shuffleActionMode = newShuffleActionMode;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
+  static void setLastShuffleOrder(FinampPlaybackOrder newLastShuffleOrder) {
+    FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
+    finampSettingsTemp.lastShuffleOrder = newLastShuffleOrder;
+    Hive.box<FinampSettings>(
+      "FinampSettings",
+    ).put("FinampSettings", finampSettingsTemp);
+  }
+
   static void setBufferDuration(Duration newBufferDuration) {
     FinampSettings finampSettingsTemp = FinampSettingsHelper.finampSettings;
     finampSettingsTemp.bufferDuration = newBufferDuration;
@@ -1833,6 +1867,20 @@ extension FinampSettingsProviderSelectors on StreamProvider<FinampSettings> {
   );
   ProviderListenable<int?> get playerQueueLimit => finampSettingsProvider
       .select((value) => value.requireValue.playerQueueLimit);
+  ProviderListenable<bool> get enableOrderedShuffle => finampSettingsProvider
+      .select((value) => value.requireValue.enableOrderedShuffle);
+  ProviderListenable<OrderedShuffleModes> get orderedShuffleModes =>
+      finampSettingsProvider.select(
+        (value) => value.requireValue.orderedShuffleModes,
+      );
+  ProviderListenable<ShuffleActionMode> get shuffleActionMode =>
+      finampSettingsProvider.select(
+        (value) => value.requireValue.shuffleActionMode,
+      );
+  ProviderListenable<FinampPlaybackOrder> get lastShuffleOrder =>
+      finampSettingsProvider.select(
+        (value) => value.requireValue.lastShuffleOrder,
+      );
   ProviderListenable<DownloadProfile> get downloadTranscodingProfile =>
       finampSettingsProvider.select(
         (value) => value.requireValue.downloadTranscodingProfile,

@@ -8,18 +8,28 @@ class SubtitleWithMoreInfoDialog extends StatelessWidget {
     required this.subtitle,
     required this.dialogTitle,
     required this.dialogContent,
+    this.enabled = true,
   });
 
   final String subtitle;
   final String dialogTitle;
   final String dialogContent;
 
+  /// Whether the setting can be changed.  If not, the subtitle is grayed out, but "more info"
+  /// stays available.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     return RichText(
       text: TextSpan(
         children: [
-          TextSpan(text: subtitle, style: Theme.of(context).textTheme.bodyMedium),
+          TextSpan(
+            text: subtitle,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: enabled ? null : Theme.of(context).disabledColor),
+          ),
           const TextSpan(text: "\n"),
           // tappable "more info" text
           TextSpan(

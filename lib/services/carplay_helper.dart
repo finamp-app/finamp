@@ -280,10 +280,7 @@ class CarPlayHelper {
     final currentTrack = _queueService.getCurrentTrack()?.baseItem;
     final isOffline = FinampSettingsHelper.finampSettings.isOffline;
 
-    final isShuffled = _queueService.playbackOrder == FinampPlaybackOrder.shuffled;
-    final shuffleIcon =
-        await _images.iconFontImageUri(isShuffled ? TablerIcons.arrows_shuffle : TablerIcons.arrows_right, 20) ??
-        'sfsymbol:shuffle';
+    final shuffleIcon = await _images.iconFontImageUri(_queueService.playbackOrder.icon, 20) ?? 'sfsymbol:shuffle';
     final buttons = <CPNowPlayingButton>[
       CPNowPlayingImageButton(image: shuffleIcon, onPress: () => _queueService.togglePlaybackOrder()),
     ];

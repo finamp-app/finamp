@@ -344,7 +344,7 @@ class _MusicScreenItemCountProviderElement
 }
 
 String _$getJellyfinCollectionHash() =>
-    r'1c7ade2240687f4de0fb3a93b51f27a97fb80e8a';
+    r'710075d3895a88b6302d17c4a46ae22330e65c7c';
 
 /// See also [getJellyfinCollection].
 @ProviderFor(getJellyfinCollection)

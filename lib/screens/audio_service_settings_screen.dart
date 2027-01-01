@@ -4,6 +4,8 @@ import 'package:finamp/components/AudioServiceSettingsScreen/buffer_duration_lis
 import 'package:finamp/components/AudioServiceSettingsScreen/load_queue_on_startup_selector.dart';
 import 'package:finamp/components/AudioServiceSettingsScreen/stop_foreground_selector.dart';
 import 'package:finamp/components/AudioServiceSettingsScreen/track_shuffle_item_count_editor.dart';
+import 'package:finamp/components/SettingsScreen/finamp_settings_dropdown.dart';
+import 'package:finamp/components/SettingsScreen/subtitle_with_more_info_dialog.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/models/finamp_models.dart';
@@ -56,6 +58,10 @@ class _AudioServiceSettingsScreenState extends State<AudioServiceSettingsScreen>
           ),
           const ClearQueueOnStopToggle(),
           const MaxQueueSizeListTile(),
+          const Divider(),
+          const EnableOrderedShuffleToggle(),
+          const OrderedShuffleModesDropdownListTile(),
+          const ShuffleActionModeDropdownListTile(),
         ],
       ),
     );
@@ -358,6 +364,131 @@ class _MaxQueueSizeListTileState extends ConsumerState<MaxQueueSizeListTile> {
             }
           },
         ),
+      ),
+    );
+  }
+}
+
+class EnableOrderedShuffleToggle extends ConsumerWidget {
+  const EnableOrderedShuffleToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return SwitchListTile.adaptive(
+      title: Text(l10n.enableOrderedShuffleTitle),
+      subtitle: SubtitleWithMoreInfoDialog(
+        subtitle: l10n.enableOrderedShuffleSubtitle,
+        dialogTitle: l10n.enableOrderedShuffleTitle,
+        dialogContent: l10n.enableOrderedShuffleDescription(
+          l10n.markAsOrdered,
+          l10n.playbackOrderLinearButtonLabel,
+          l10n.shuffleActionModeNormal,
+          l10n.playbackOrderStrictOrderedLabel,
+          l10n.playbackOrderLooseOrderedLabel,
+        ),
+      ),
+      value: ref.watch(finampSettingsProvider.enableOrderedShuffle),
+      onChanged: FinampSetters.setEnableOrderedShuffle,
+    );
+  }
+}
+
+class OrderedShuffleModesDropdownListTile extends ConsumerWidget {
+  const OrderedShuffleModesDropdownListTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return _OrderedShuffleDropdownListTile<OrderedShuffleModes>(
+      title: l10n.orderedShuffleModesTitle,
+      subtitle: l10n.orderedShuffleModesSubtitle,
+      description: l10n.orderedShuffleModesDescription,
+      options: OrderedShuffleModes.values,
+      getLabel: (modes) => modes.toLocalisedString(l10n),
+      selected: ref.watch(finampSettingsProvider.orderedShuffleModes),
+      onSelected: FinampSetters.setOrderedShuffleModes,
+    );
+  }
+}
+
+class ShuffleActionModeDropdownListTile extends ConsumerWidget {
+  const ShuffleActionModeDropdownListTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final availableModes = ref.watch(finampSettingsProvider.orderedShuffleModes);
+    final selected = ref.watch(finampSettingsProvider.shuffleActionMode);
+
+    bool isAvailable(ShuffleActionMode mode) {
+      final order = mode.playbackOrder;
+      return order == null || availableModes.includes(order);
+    }
+
+    return _OrderedShuffleDropdownListTile<ShuffleActionMode>(
+      title: l10n.shuffleActionModeTitle,
+      subtitle: l10n.shuffleActionModeSubtitle,
+      description: l10n.shuffleActionModeDescription(
+        l10n.shuffleActionModeLastUsed,
+        l10n.shuffleActionModeNormal,
+        l10n.playbackOrderStrictOrderedLabel,
+        l10n.playbackOrderLooseOrderedLabel,
+      ),
+      options: ShuffleActionMode.values.where(isAvailable),
+      getLabel: (mode) => mode.toLocalisedString(l10n),
+      // Show the mode that is actually used if the selected one is unavailable.
+      selected: isAvailable(selected) ? selected : ShuffleActionMode.normal,
+      onSelected: FinampSetters.setShuffleActionMode,
+    );
+  }
+}
+
+/// A dropdown setting which is grayed out while ordered shuffle is disabled.
+class _OrderedShuffleDropdownListTile<T extends Object> extends ConsumerWidget {
+  const _OrderedShuffleDropdownListTile({
+    required this.title,
+    required this.subtitle,
+    required this.description,
+    required this.options,
+    required this.getLabel,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String title;
+  final String subtitle;
+
+  /// Shown in the "more info" dialog.
+  final String description;
+  final Iterable<T> options;
+  final String Function(T) getLabel;
+  final T selected;
+  final void Function(T) onSelected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(finampSettingsProvider.enableOrderedShuffle);
+    return ListTile(
+      enabled: enabled,
+      title: Text(title),
+      subtitle: Column(
+        spacing: 4.0,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SubtitleWithMoreInfoDialog(
+            enabled: enabled,
+            subtitle: subtitle,
+            dialogTitle: title,
+            dialogContent: description,
+          ),
+          FinampSettingsDropdown<T>(
+            enabled: enabled,
+            dropdownItems: [for (final option in options) DropdownMenuEntry<T>(value: option, label: getLabel(option))],
+            selectedValue: selected,
+            onSelected: onSelected.ifNonNull,
+          ),
+        ],
       ),
     );
   }

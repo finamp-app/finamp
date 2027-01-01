@@ -21,7 +21,10 @@ import 'package:finamp/services/finamp_user_helper.dart';
 import 'package:finamp/services/jellyfin_api_helper.dart';
 import 'package:finamp/services/media_item_art_uri_helper.dart';
 import 'package:finamp/services/music_player_background_task.dart';
+import 'package:finamp/services/ordered_containers.dart';
+import 'package:finamp/services/ordered_shuffle.dart';
 import 'package:finamp/services/playback_history_service.dart';
+import 'package:finamp/services/playback_order_rotation.dart';
 import 'package:finamp/services/radio_service_helper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
@@ -81,6 +84,11 @@ class QueueService {
   FinampLoopMode _loopMode = FinampLoopMode.none;
   double _playbackSpeed = 1.0;
   double _playbackPitch = 1.0;
+
+  /// How long a shuffle mode must stay selected to count as the last used one.  This skips
+  /// the modes that are only passed while tapping through the rotation.
+  static const _rememberShuffleModeDelay = Duration(seconds: 3);
+  Timer? _rememberShuffleModeTimer;
 
   final _currentTrackStream = BehaviorSubject<FinampQueueItem?>.seeded(null);
   final _queueStream = BehaviorSubject<FinampQueueInfo?>.seeded(null);
@@ -366,7 +374,7 @@ class QueueService {
       });
       if (indicesToRemove.isNotEmpty) {
         final List<int> shuffleIndicesToRemove;
-        if (playbackOrder == FinampPlaybackOrder.shuffled) {
+        if (playbackOrder.isShuffled) {
           shuffleIndicesToRemove = indicesToRemove.map((x) => shuffleIndices[x]).toList();
         } else {
           shuffleIndicesToRemove = indicesToRemove;
@@ -670,7 +678,9 @@ class QueueService {
           initialSeekPosition: (info.currentTrackSeek ?? 0) > (isReload ? 500 : 5000) && curCount > 0
               ? Duration(milliseconds: info.currentTrackSeek!)
               : null,
-          order: order == null ? FinampPlaybackOrder.linear : FinampPlaybackOrder.shuffled,
+          order: order == null
+              ? FinampPlaybackOrder.linear
+              : _playbackOrderRotation.shuffleModeOrDefault(info.playbackOrder),
           beginPlaying: isReload
               ? (_audioHandler.playbackState.valueOrNull?.playing ?? false)
               : (FinampSettingsHelper.finampSettings.autoplayRestoredQueue && droppedTracks == 0),
@@ -716,19 +726,11 @@ class QueueService {
     // _initialQueue = list; // save original PlaybackList for looping/restarting and meta info
 
     order ??= FinampPlaybackOrder.linear;
-
-    final limit = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
-    if (items.length > limit) {
-      // If item is to be shuffled, we need to preshuffle before the limit is applied to reach all tracks
-      if (order == FinampPlaybackOrder.shuffled) {
-        order = FinampPlaybackOrder.linear;
-        items = List.of(items);
-        items.shuffle();
-      }
-      final fullSize = items.length;
-      items = items.safeSliceByLength(0, limit);
-      GlobalSnackbar.message((context) => context.l10n.oversizedQueueItemTruncated(fullSize, items.length));
+    // Callers pass `shuffled` for any "Shuffle" action, the settings decide which mode that is.
+    if (order == FinampPlaybackOrder.shuffled) {
+      order = _shuffleActionOrder(source);
     }
+    (items, order) = _applyQueueLimit(items, order);
 
     await _replaceWholeQueue(
       itemList: items,
@@ -744,6 +746,23 @@ class QueueService {
     _queueServiceLogger.info("Items for queue: [${items.map((e) => e.name).join(", ")}]");
   }
 
+  /// Truncates [items] to the queue limit and informs the user about it.  Returns the
+  /// remaining items and the order to play them in.
+  (List<jellyfin_models.BaseItemDto>, FinampPlaybackOrder) _applyQueueLimit(
+    List<jellyfin_models.BaseItemDto> items,
+    FinampPlaybackOrder order,
+  ) {
+    final limit = FinampSettingsHelper.finampSettings.playerQueueLimit ?? DefaultSettings.playerQueueLimit;
+    if (items.length <= limit) return (items, order);
+
+    // If the items are to be shuffled, we need to preshuffle before the limit is applied to reach all tracks
+    final truncated = (order.isShuffled ? (List.of(items)..shuffle()) : items).safeSliceByLength(0, limit);
+    GlobalSnackbar.message((context) => context.l10n.oversizedQueueItemTruncated(items.length, truncated.length));
+    // The preshuffled items don't need to be shuffled again, but the ordered modes still
+    // have to restore the order of their containers.
+    return (truncated, order == FinampPlaybackOrder.shuffled ? FinampPlaybackOrder.linear : order);
+  }
+
   Future<void> startSlicePlayback(PlayableSlice slice) async => _startSlicePlayback(slice: slice);
 
   Future<void> _startSlicePlayback({required PlayableSlice slice, bool beginPlaying = true}) async {
@@ -755,25 +774,11 @@ class QueueService {
           when slice.shuffleState == SliceShuffleState.playerShuffled || slice.cachedTracks.length > limit:
         // We don't really expect to be hitting the queue limit with cached Tracks, so trying to shortcut the resolve isn't needed.
         final base = await slice.resolve();
-        var order = switch (base.shuffleState) {
+        final (items, order) = _applyQueueLimit(base.items, switch (base.shuffleState) {
           SliceShuffleState.preShuffled => FinampPlaybackOrder.linear,
-          SliceShuffleState.playerShuffled => FinampPlaybackOrder.shuffled,
+          SliceShuffleState.playerShuffled => _shuffleActionOrder(base.source),
           SliceShuffleState.linear => FinampPlaybackOrder.linear,
-        };
-
-        List<jellyfin_models.BaseItemDto> items = base.items;
-        if (base.items.length > limit) {
-          // If item is to be shuffled, we need to preshuffle before the limit is applied to reach all tracks
-          if (order == FinampPlaybackOrder.shuffled) {
-            order = FinampPlaybackOrder.linear;
-            items = List.of(base.items);
-            items.shuffle();
-          }
-          items = items.safeSliceByLength(0, limit);
-          GlobalSnackbar.message(
-            (context) => context.l10n.oversizedQueueItemTruncated(base.items.length, items.length),
-          );
-        }
+        });
 
         await _replaceWholeQueue(
           itemList: items,
@@ -878,8 +883,22 @@ class QueueService {
 
       nextUpLength ??= 0;
 
+      // Picking a random initial track could start in the middle of a container, so the
+      // ordered modes shuffle first and begin with whichever track comes out on top.
+      // If an initial track is given, the ones before it haven't been played and come later.
+      if (order.isOrdered && shuffleOrder == null) {
+        shuffleOrder = orderedShuffle(
+          trackIds: itemList.map((item) => item.id.raw).toList(),
+          containers: OrderedContainers.all,
+          strict: order == FinampPlaybackOrder.strictOrdered,
+          currentIndex: initialIndex,
+          nextUpLength: initialIndex == null ? 0 : nextUpLength,
+        );
+        initialIndex ??= shuffleOrder.first;
+      }
+
       if (initialIndex == null) {
-        if (order == FinampPlaybackOrder.shuffled) {
+        if (order.isShuffled) {
           initialIndex = Random().nextInt(itemList.length);
         } else {
           initialIndex = 0;
@@ -933,6 +952,11 @@ class QueueService {
         } catch (e, trace) {
           _queueServiceLogger.severe(e, e, trace);
         }
+      }
+
+      // If any items failed to load, the indices in shuffleOrder are no longer valid.
+      if (shuffleOrder != null && shuffleOrder.length != newItems.length) {
+        shuffleOrder = null;
       }
 
       if (Platform.isIOS || Platform.isMacOS) {
@@ -1214,7 +1238,11 @@ class QueueService {
 
     _buildQueueFromNativePlayerQueue(logUpdate: false); // update internal queues
 
-    if (_playbackOrder == FinampPlaybackOrder.shuffled) {
+    if (_playbackOrder.isOrdered) {
+      await _audioHandler.appendFinampQueueItems(queueItems);
+      // Reshuffle to merge the new items into the containers that are already queued.
+      await setPlaybackOrder(_playbackOrder);
+    } else if (_playbackOrder == FinampPlaybackOrder.shuffled) {
       // If the queue was shuffled between playback start and followup items loading, we don't currently have any good options
       // We will just shuffle the items and add them to the end of the queue.  This will prevent unshuffling, and it
       // will still leave all of the first set of tracks shuffled before the followup set, but it should be better
@@ -1345,7 +1373,7 @@ class QueueService {
   Future<void> reorderByOffset(int oldOffset, int newOffset) async {
     _queueServiceLogger.fine("Reordering queue item at offset $oldOffset to offset $newOffset");
 
-    if (playbackOrder == FinampPlaybackOrder.shuffled) {
+    if (playbackOrder.isShuffled) {
       final newShuffleOrder = [..._shuffleOrder.indices];
       final int itemToMove = newShuffleOrder.removeAt(_currentQueueIndex + oldOffset);
       newShuffleOrder.insert(_currentQueueIndex + newOffset, itemToMove);
@@ -1516,8 +1544,7 @@ class QueueService {
     _playbackOrderStream.add(order);
 
     // update queue accordingly and generate new shuffled order if necessary
-    final AudioServiceShuffleMode mode;
-    if (_playbackOrder == FinampPlaybackOrder.shuffled) {
+    if (order.isShuffled) {
       if (shuffleOrder != null) {
         // shuffleOrder does not need to be applied when switching to linear
         // mode, as we will reshuffle if we later switch over to shuffle mode.
@@ -1530,11 +1557,11 @@ class QueueService {
       } else {
         await _audioHandler.shuffle();
       }
-      mode = AudioServiceShuffleMode.all;
-    } else {
-      mode = AudioServiceShuffleMode.none;
     }
-    await _audioHandler.setShuffleMode(mode);
+    // The order may have been changed again while shuffling, so don't rely on [order] here.
+    await _audioHandler.setShuffleMode(
+      _playbackOrder.isShuffled ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
+    );
     //await _audioHandler.playbackState.where((event) => event.shuffleMode == mode).first;
     _buildQueueFromNativePlayerQueue();
     await _audioHandler.refreshPlaybackStateAndMediaNotification();
@@ -1542,12 +1569,30 @@ class QueueService {
 
   FinampPlaybackOrder get playbackOrder => _playbackOrder;
 
+  /// Switches to the next playback order.
   Future<void> togglePlaybackOrder() {
-    if (_playbackOrder == FinampPlaybackOrder.shuffled) {
-      return setPlaybackOrder(FinampPlaybackOrder.linear);
-    } else {
-      return setPlaybackOrder(FinampPlaybackOrder.shuffled);
+    final order = _playbackOrderRotation.next(_playbackOrder);
+
+    _rememberShuffleModeTimer?.cancel();
+    if (order.isShuffled && FinampSettingsHelper.finampSettings.enableOrderedShuffle) {
+      _rememberShuffleModeTimer = Timer(_rememberShuffleModeDelay, () => FinampSetters.setLastShuffleOrder(order));
     }
+
+    return setPlaybackOrder(order);
+  }
+
+  PlaybackOrderRotation get _playbackOrderRotation =>
+      PlaybackOrderRotation.fromSettings(FinampSettingsHelper.finampSettings);
+
+  /// The shuffle mode to use when starting playback of [source] with a "Shuffle" action.
+  FinampPlaybackOrder _shuffleActionOrder(QueueItemSource source) {
+    // The ordered modes would play a marked item from start to finish, as if it wasn't shuffled.
+    if (OrderedContainers.isOrdered(jellyfin_models.BaseItemId(source.id))) return FinampPlaybackOrder.shuffled;
+
+    final settings = FinampSettingsHelper.finampSettings;
+    return _playbackOrderRotation.shuffleModeOrDefault(
+      settings.shuffleActionMode.playbackOrder ?? settings.lastShuffleOrder,
+    );
   }
 
   void toggleLoopMode() {
@@ -1579,7 +1624,7 @@ class QueueService {
   Logger get queueServiceLogger => _queueServiceLogger;
 
   int getActualIndexByLinearIndex(int linearIndex) {
-    if (_playbackOrder == FinampPlaybackOrder.shuffled && _audioHandler.shuffleIndices.isNotEmpty) {
+    if (_playbackOrder.isShuffled && _audioHandler.shuffleIndices.isNotEmpty) {
       return _audioHandler.shuffleIndices[linearIndex];
     } else {
       return linearIndex;
@@ -1743,15 +1788,39 @@ class NextUpShuffleOrder extends ShuffleOrder {
 
     // calculate next up size manually insted of using _queueService._queueNextUp because that could be out of date, and we
     // don't want to call _queueService._buildQueueFromNativePlayerQueue on an in-progress queue with an invalid shuffle order.
-    List<FinampQueueItem> allTracks = GetIt.instance<MusicPlayerBackgroundTask>().sequenceState.effectiveSequence
-        .map((e) => e.tag as FinampQueueItem)
-        .toList();
+    // Use the linear sequence, as all indices here are linear.  The effective one is still shuffled when switching
+    // from one shuffle mode to another.
+    final sequenceState = GetIt.instance<MusicPlayerBackgroundTask>().sequenceState;
+    List<FinampQueueItem> allTracks = sequenceState.sequence.map((e) => e.tag as FinampQueueItem).toList();
     assert(allTracks.length == indices.length);
     assert(initialIndex >= 0 && initialIndex < allTracks.length);
 
     if (indices.length <= 1) {
       return;
     }
+
+    final nextUpLength = allTracks
+        .skip(initialIndex + 1)
+        .takeWhile((track) => track.type == QueueItemQueueType.nextUp)
+        .length;
+
+    final order = _queueService.playbackOrder;
+    if (order.isOrdered) {
+      indices = orderedShuffle(
+        trackIds: allTracks.map((track) => track.baseItemId.raw).toList(),
+        containers: OrderedContainers.all,
+        strict: order == FinampPlaybackOrder.strictOrdered,
+        currentIndex: initialIndex,
+        nextUpLength: nextUpLength,
+        // At this point, [indices] still contains the previous shuffle order.
+        playedIndices: sequenceState.shuffleModeEnabled
+            ? indices.take(indices.indexOf(initialIndex)).toSet()
+            : {for (int index = 0; index < initialIndex; index++) index},
+        random: _random,
+      );
+      return;
+    }
+
     indices.shuffle(_random);
 
     _queueService.queueServiceLogger.finest("initialIndex: $initialIndex");
@@ -1763,15 +1832,6 @@ class NextUpShuffleOrder extends ShuffleOrder {
     }
     _queueService.queueServiceLogger.finest("Shuffled indices: $indicesString");
     _queueService.queueServiceLogger.finest("Current Track: ${allTracks[initialIndex]}");
-
-    int nextUpLength = 0;
-    for (int i = initialIndex + 1; i < allTracks.length; i++) {
-      if (allTracks[i].type == QueueItemQueueType.nextUp) {
-        nextUpLength++;
-      } else {
-        break;
-      }
-    }
 
     const initialPos = 0; // current item will always be at the front
 

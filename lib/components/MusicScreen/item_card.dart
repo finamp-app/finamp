@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:finamp/components/AlbumScreen/ordered_indicator.dart';
 import 'package:finamp/components/album_image.dart';
 import 'package:finamp/l10n/app_localizations.dart';
 import 'package:finamp/menus/queue_restore_menu.dart';
@@ -37,9 +38,12 @@ class ItemCard extends ConsumerWidget {
       item: item,
       artistType: ref.watch(finampSettingsProvider.defaultArtistType),
     );
-    final semanticsLabel = subtitle == null
-        ? itemName
-        : context.l10n.itemCollectionCardSemanticsLabel(itemName, subtitle);
+    final orderedIndicator = OrderedIndicator(item: item, size: 16);
+    final isOrdered = orderedIndicator.isVisible(ref);
+    final semanticsLabel = [
+      subtitle,
+      if (isOrdered) context.l10n.orderedIndicatorLabel,
+    ].nonNulls.fold(itemName, context.l10n.itemCollectionCardSemanticsLabel);
 
     return Semantics(
       button: onTap != null,
@@ -81,6 +85,18 @@ class ItemCard extends ConsumerWidget {
                           forHomeScreen
                               ? finampSettingsProvider.homeScreenImageSize
                               : finampSettingsProvider.gridImageSize,
+                        ),
+                      ),
+                    if (isOrdered)
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: ColorScheme.of(context).surface.withValues(alpha: 0.8),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(padding: const EdgeInsets.all(4), child: orderedIndicator),
                         ),
                       ),
                     Positioned.fill(

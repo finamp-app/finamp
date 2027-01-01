@@ -296,14 +296,6 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
             }
 
             final playbackBehavior = snapshot.data!;
-            const playbackOrderIcons = {
-              FinampPlaybackOrder.linear: TablerIcons.arrows_right,
-              FinampPlaybackOrder.shuffled: TablerIcons.arrows_shuffle,
-            };
-            final playbackOrderTooltips = {
-              FinampPlaybackOrder.linear: AppLocalizations.of(context)!.playbackOrderLinearButtonLabel,
-              FinampPlaybackOrder.shuffled: AppLocalizations.of(context)!.playbackOrderShuffledButtonLabel,
-            };
             const loopModeIcons = {
               FinampLoopMode.none: TablerIcons.repeat,
               FinampLoopMode.one: TablerIcons.repeat_once,
@@ -317,12 +309,12 @@ class _TrackMenuState extends ConsumerState<TrackMenu> with TickerProviderStateM
 
             var playbackActionsArray = [
               PlaybackAction(
-                icon: playbackOrderIcons[playbackBehavior.order]!,
+                icon: playbackBehavior.order.icon,
                 onPressed: () async {
                   await _queueService.togglePlaybackOrder();
                 },
-                label: playbackOrderTooltips[playbackBehavior.order]!,
-                iconColor: playbackBehavior.order == FinampPlaybackOrder.shuffled
+                label: playbackBehavior.order.toLocalisedString(AppLocalizations.of(context)!),
+                iconColor: playbackBehavior.order.isShuffled
                     ? iconColor
                     : Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white,
               ),

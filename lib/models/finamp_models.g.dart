@@ -488,13 +488,23 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
       ..radioMode = fields[141] == null
           ? RadioMode.similar
           : fields[141] as RadioMode
-      ..playerQueueLimit = (fields[166] as num?)?.toInt();
+      ..playerQueueLimit = (fields[166] as num?)?.toInt()
+      ..enableOrderedShuffle = fields[167] == null ? false : fields[167] as bool
+      ..orderedShuffleModes = fields[168] == null
+          ? OrderedShuffleModes.both
+          : fields[168] as OrderedShuffleModes
+      ..shuffleActionMode = fields[169] == null
+          ? ShuffleActionMode.lastUsed
+          : fields[169] as ShuffleActionMode
+      ..lastShuffleOrder = fields[170] == null
+          ? FinampPlaybackOrder.shuffled
+          : fields[170] as FinampPlaybackOrder;
   }
 
   @override
   void write(BinaryWriter writer, FinampSettings obj) {
     writer
-      ..writeByte(155)
+      ..writeByte(159)
       ..writeByte(0)
       ..write(obj.isOffline)
       ..writeByte(1)
@@ -804,7 +814,15 @@ class FinampSettingsAdapter extends TypeAdapter<FinampSettings> {
       ..writeByte(165)
       ..write(obj.followRedirects)
       ..writeByte(166)
-      ..write(obj.playerQueueLimit);
+      ..write(obj.playerQueueLimit)
+      ..writeByte(167)
+      ..write(obj.enableOrderedShuffle)
+      ..writeByte(168)
+      ..write(obj.orderedShuffleModes)
+      ..writeByte(169)
+      ..write(obj.shuffleActionMode)
+      ..writeByte(170)
+      ..write(obj.lastShuffleOrder);
   }
 
   @override
@@ -1404,6 +1422,43 @@ class DeviceInfoAdapter extends TypeAdapter<DeviceInfo> {
           typeId == other.typeId;
 }
 
+class OrderedContainerAdapter extends TypeAdapter<OrderedContainer> {
+  @override
+  final typeId = 129;
+
+  @override
+  OrderedContainer read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return OrderedContainer(
+      markedAt: fields[0] as DateTime,
+      trackIds: (fields[1] as List?)?.cast<String>(),
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, OrderedContainer obj) {
+    writer
+      ..writeByte(2)
+      ..writeByte(0)
+      ..write(obj.markedAt)
+      ..writeByte(1)
+      ..write(obj.trackIds);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OrderedContainerAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
 class ScreenSizeAdapter extends TypeAdapter<ScreenSize> {
   @override
   final typeId = 94;
@@ -1543,13 +1598,14 @@ class FinampStorableQueueInfoAdapter
       sourceIndex: (fields[7] as num).toInt(),
       trackSourceIndexes: fields[8] as Uint8List,
       packedShuffleOrder: fields[9] as Uint8List?,
+      playbackOrder: fields[10] as FinampPlaybackOrder?,
     );
   }
 
   @override
   void write(BinaryWriter writer, FinampStorableQueueInfo obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(0)
       ..write(obj.packedPreviousTracks)
       ..writeByte(1)
@@ -1569,7 +1625,9 @@ class FinampStorableQueueInfoAdapter
       ..writeByte(8)
       ..write(obj.trackSourceIndexes)
       ..writeByte(9)
-      ..write(obj.packedShuffleOrder);
+      ..write(obj.packedShuffleOrder)
+      ..writeByte(10)
+      ..write(obj.playbackOrder);
   }
 
   @override
@@ -2046,6 +2104,10 @@ class FinampPlaybackOrderAdapter extends TypeAdapter<FinampPlaybackOrder> {
         return FinampPlaybackOrder.shuffled;
       case 1:
         return FinampPlaybackOrder.linear;
+      case 2:
+        return FinampPlaybackOrder.strictOrdered;
+      case 3:
+        return FinampPlaybackOrder.looseOrdered;
       default:
         return FinampPlaybackOrder.shuffled;
     }
@@ -2058,6 +2120,10 @@ class FinampPlaybackOrderAdapter extends TypeAdapter<FinampPlaybackOrder> {
         writer.writeByte(0);
       case FinampPlaybackOrder.linear:
         writer.writeByte(1);
+      case FinampPlaybackOrder.strictOrdered:
+        writer.writeByte(2);
+      case FinampPlaybackOrder.looseOrdered:
+        writer.writeByte(3);
     }
   }
 
@@ -2068,6 +2134,51 @@ class FinampPlaybackOrderAdapter extends TypeAdapter<FinampPlaybackOrder> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is FinampPlaybackOrderAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class ShuffleActionModeAdapter extends TypeAdapter<ShuffleActionMode> {
+  @override
+  final typeId = 130;
+
+  @override
+  ShuffleActionMode read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return ShuffleActionMode.lastUsed;
+      case 1:
+        return ShuffleActionMode.normal;
+      case 2:
+        return ShuffleActionMode.strict;
+      case 3:
+        return ShuffleActionMode.loose;
+      default:
+        return ShuffleActionMode.lastUsed;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, ShuffleActionMode obj) {
+    switch (obj) {
+      case ShuffleActionMode.lastUsed:
+        writer.writeByte(0);
+      case ShuffleActionMode.normal:
+        writer.writeByte(1);
+      case ShuffleActionMode.strict:
+        writer.writeByte(2);
+      case ShuffleActionMode.loose:
+        writer.writeByte(3);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ShuffleActionModeAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
@@ -3003,6 +3114,47 @@ class ReleaseDateFormatAdapter extends TypeAdapter<ReleaseDateFormat> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ReleaseDateFormatAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class OrderedShuffleModesAdapter extends TypeAdapter<OrderedShuffleModes> {
+  @override
+  final typeId = 128;
+
+  @override
+  OrderedShuffleModes read(BinaryReader reader) {
+    switch (reader.readByte()) {
+      case 0:
+        return OrderedShuffleModes.both;
+      case 1:
+        return OrderedShuffleModes.strictOnly;
+      case 2:
+        return OrderedShuffleModes.looseOnly;
+      default:
+        return OrderedShuffleModes.both;
+    }
+  }
+
+  @override
+  void write(BinaryWriter writer, OrderedShuffleModes obj) {
+    switch (obj) {
+      case OrderedShuffleModes.both:
+        writer.writeByte(0);
+      case OrderedShuffleModes.strictOnly:
+        writer.writeByte(1);
+      case OrderedShuffleModes.looseOnly:
+        writer.writeByte(2);
+    }
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OrderedShuffleModesAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

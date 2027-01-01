@@ -129,14 +129,9 @@ Map<Type, Action<Intent>> getMusicControlActions() {
       onInvoke: (_) {
         queueService.togglePlaybackOrder();
 
-        GlobalSnackbar.message((context) {
-          switch (queueService.playbackOrder) {
-            case FinampPlaybackOrder.linear:
-              return AppLocalizations.of(context)!.playbackOrderLinearButtonLabel;
-            case FinampPlaybackOrder.shuffled:
-              return AppLocalizations.of(context)!.playbackOrderShuffledButtonLabel;
-          }
-        });
+        GlobalSnackbar.message(
+          (context) => queueService.playbackOrder.toLocalisedString(AppLocalizations.of(context)!),
+        );
 
         return null;
       },

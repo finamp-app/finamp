@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:finamp/components/AlbumScreen/downloaded_indicator.dart';
+import 'package:finamp/components/AlbumScreen/ordered_indicator.dart';
 import 'package:finamp/components/AlbumScreen/track_list_tile.dart';
 import 'package:finamp/components/album_image.dart';
 import 'package:finamp/components/favorite_button.dart';
@@ -64,10 +65,11 @@ class ItemCollectionListTile extends ConsumerWidget {
       BaseItemDtoType.track => DownloadStub.fromItem(type: DownloadItemType.track, item: item),
       _ => DownloadStub.fromItem(type: DownloadItemType.collection, item: item),
     };
-    final downloadedIndicator = DownloadedIndicator(
-      item: itemDownloadStub,
-      size: Theme.of(context).textTheme.bodyMedium!.fontSize! + 1,
-    );
+    final subtitleFontSize = Theme.of(context).textTheme.bodyMedium!.fontSize!;
+    final downloadedIndicator = DownloadedIndicator(item: itemDownloadStub, size: subtitleFontSize + 1);
+    final orderedIndicator = OrderedIndicator(item: item, size: subtitleFontSize + 1);
+    final isOrdered = orderedIndicator.isVisible(ref);
+    final hasIndicator = downloadedIndicator.isVisible(ref) || isOrdered || item.isExplicit;
     final titleText = Text(
       item.name ?? AppLocalizations.of(context)!.unknownName,
       overflow: TextOverflow.ellipsis,
@@ -178,39 +180,29 @@ class ItemCollectionListTile extends ConsumerWidget {
         (subtitle != null ||
         (itemType == BaseItemDtoType.album && albumShowsYearAndDurationInstead) ||
         (additionalInfo != null) ||
-        downloadedIndicator.isVisible(ref) ||
-        item.isExplicit);
+        hasIndicator);
+    WidgetSpan indicatorSpan(Widget indicator, {required double verticalOffset}) => WidgetSpan(
+      child: Padding(
+        padding: const EdgeInsets.only(right: 2.0),
+        child: Transform.translate(offset: Offset(-1.5, verticalOffset), child: indicator),
+      ),
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+    );
     final subtitleText = Text.rich(
       overflow: TextOverflow.clip,
       softWrap: false,
       maxLines: 1,
       TextSpan(
         children: [
-          WidgetSpan(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 2.0),
-              child: Transform.translate(
-                offset: isOnDesktop ? Offset(-1.5, 1.7) : Offset(-1.5, 0.4),
-                child: downloadedIndicator,
-              ),
-            ),
-            alignment: PlaceholderAlignment.baseline,
-            baseline: TextBaseline.alphabetic,
-          ),
+          indicatorSpan(downloadedIndicator, verticalOffset: isOnDesktop ? 1.7 : 0.4),
+          if (isOrdered) indicatorSpan(orderedIndicator, verticalOffset: isOnDesktop ? 1.7 : 0.4),
           if (item.isExplicit)
-            WidgetSpan(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 2.0),
-                child: Transform.translate(
-                  offset: isOnDesktop ? Offset(-1.5, 3.3) : Offset(-1.5, 1.7),
-                  child: Icon(TablerIcons.explicit, size: Theme.of(context).textTheme.bodyMedium!.fontSize! + 3),
-                ),
-              ),
-              alignment: PlaceholderAlignment.baseline,
-              baseline: TextBaseline.alphabetic,
+            indicatorSpan(
+              Icon(TablerIcons.explicit, size: subtitleFontSize + 3),
+              verticalOffset: isOnDesktop ? 3.3 : 1.7,
             ),
-          if (downloadedIndicator.isVisible(ref) || item.isExplicit)
-            WidgetSpan(child: SizedBox(width: (additionalInfo != null) ? 5.0 : 2.0)),
+          if (hasIndicator) WidgetSpan(child: SizedBox(width: (additionalInfo != null) ? 5.0 : 2.0)),
           if (additionalInfo != null) ...[
             if (additionalInfoIcon != null) additionalInfoIcon,
             additionalInfo,

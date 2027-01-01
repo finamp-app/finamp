@@ -8,11 +8,13 @@ class FinampSettingsDropdown<T> extends StatelessWidget {
     required this.selectedValue,
     required this.onSelected,
     this.selectedIcon,
+    this.enabled = true,
   });
 
   final List<DropdownMenuEntry<T>> dropdownItems;
   final T? selectedValue;
   final IconData? selectedIcon;
+  final bool enabled;
   final void Function(T?) onSelected;
 
   @override
@@ -24,6 +26,7 @@ class FinampSettingsDropdown<T> extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         return DropdownMenu<T>(
+          enabled: enabled,
           width: constraints.maxWidth,
           dropdownMenuEntries: dropdownItems
               .map(
@@ -68,7 +71,7 @@ class FinampSettingsDropdown<T> extends StatelessWidget {
             ),
             visualDensity: VisualDensity(horizontal: -4.0, vertical: -4.0),
             errorBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
+            disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0), borderSide: BorderSide.none),
             isDense: true,
             contentPadding: EdgeInsets.only(left: 8.0),
           ),
