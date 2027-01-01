@@ -1690,12 +1690,24 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
           : _player.currentIndex;
 
   /// Re-push the (just-replaced) local queue to the receiver if a cast session
-  /// is active, so the speaker follows a mid-cast track selection instead of
-  /// keeping the queue snapshot pushed at cast start. No-op when not casting.
+  /// is active, so the speaker follows a mid-cast queue replacement instead of
+  /// keeping the snapshot pushed at cast start. No-op when not casting.
   /// QueueService calls this after replacing the queue.
-  Future<void> repushCastQueueIfNeeded() async {
+  ///
+  /// [startIndex] is in playback order. [autoPlay] mirrors QueueService's
+  /// beginPlaying decision, so nothing starts on the speaker unless the phone
+  /// would have started locally.
+  Future<void> repushCastQueueIfNeeded({
+    required int startIndex,
+    Duration startPosition = Duration.zero,
+    bool autoPlay = true,
+  }) async {
     if (!_castModeActive) return;
-    await GetIt.instance<CastService>().repushCurrentQueue();
+    await GetIt.instance<CastService>().repushCurrentQueue(
+      startIndex: startIndex,
+      startPosition: startPosition,
+      autoPlay: autoPlay,
+    );
   }
   SequenceState get sequenceState => _player.sequenceState;
   double get volume => (_volume._internalVolume * 100).roundToDouble() / 100;

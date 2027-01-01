@@ -583,9 +583,10 @@ class CastService {
       "cast watchdog: receiver stalled (${s?.playerState} at ${s?.position}); recovery attempt $_recoveryAttempts",
     );
     try {
-      // ① Re-push.
+      // ① Re-push. The receiver's own position is the truth here: the local
+      // player is frozen and its index is stale.
       try {
-        await repushCurrentQueue();
+        await repushCurrentQueue(startIndex: _castCurrentFullIndex ?? 0);
       } catch (e, st) {
         _logger.severe("watchdog recovery step 1 (re-push) failed", e, st);
       }
@@ -726,26 +727,45 @@ class CastService {
     );
   }
 
-  /// Re-push the handler's current queue to the receiver, starting at the
-  /// local current track, and start playing it.
+  /// Re-push the handler's current queue to the receiver, starting at
+  /// [startIndex] — an index into the queue in *playback* order.
   ///
   /// Used when the local queue is replaced during a cast session (the user
-  /// tapped a different song): without this the receiver keeps playing the
-  /// snapshot pushed at cast start. No-op when not casting.
-  Future<void> repushCurrentQueue() async {
+  /// tapped a different song, or restored a saved queue): without this the
+  /// receiver keeps playing the snapshot pushed at cast start. No-op when not
+  /// casting.
+  ///
+  /// [startIndex] and [startPosition] come from the caller, not from the
+  /// player: while casting the local player is frozen (QueueService sets its
+  /// queue with `preload: false`), so just_audio never loads — and therefore
+  /// never reports — the new currentIndex.
+  ///
+  /// [autoPlay] must mirror what the phone would do locally. A restored queue
+  /// loaded with "Autoplay restored queue" off has to arrive loaded-but-paused;
+  /// starting it here would make music begin on its own.
+  Future<void> repushCurrentQueue({
+    required int startIndex,
+    Duration startPosition = Duration.zero,
+    bool autoPlay = true,
+  }) async {
     if (!supported || !castModeActive.value) return;
     final handler = GetIt.instance<MusicPlayerBackgroundTask>();
     if (handler.sequenceState.sequence.isEmpty) return;
-    final startIndex = handler.localQueueIndex ?? 0;
-    _logger.info("repushCurrentQueue: local queue changed mid-cast; startIndex=$startIndex");
+    _logger.info(
+      "repushCurrentQueue: local queue changed mid-cast; startIndex=$startIndex autoPlay=$autoPlay",
+    );
     // Fresh window state — the previous window/index map belonged to the old queue.
     _castQueueReceiverEnd = 0;
     _lastExtendedFullIndex = null;
     _extensionInFlight = false;
     _castCurrentFullIndex = null;
     _lastCastContentId = null;
-    // autoPlayFirst: the user picked this song to hear it now.
-    await _pushCurrentQueue(handler, startIndex: startIndex, startPosition: Duration.zero, autoPlayFirst: true);
+    await _pushCurrentQueue(
+      handler,
+      startIndex: startIndex,
+      startPosition: startPosition,
+      autoPlayFirst: autoPlay,
+    );
   }
 
   // --- Transport pass-throughs (no-ops when not casting) ---

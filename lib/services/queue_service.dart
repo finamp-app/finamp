@@ -993,16 +993,34 @@ class QueueService {
       await setPlaybackOrder(order, shuffleOrder: shuffleOrder);
 
       // Casting: the receiver is still playing the queue snapshot pushed at
-      // cast start. Re-push the new queue — starting at the track the user
-      // just picked — so the speaker follows this selection instead of
-      // requiring a re-cast. Awaited so the receiver has the new queue before
-      // the play() below fires. No-op when not casting.
-      if (beginPlaying) {
-        try {
-          await _audioHandler.repushCastQueueIfNeeded();
-        } catch (e, st) {
-          _queueServiceLogger.severe("cast re-push after queue replacement failed", e, st);
-        }
+      // cast start. Push the replacement to it so the speaker follows this
+      // selection instead of keeping the old queue. Awaited so the receiver has
+      // the new queue before the play() below fires.
+      //
+      // This is a *sync* step, not a playback one, so it is deliberately not
+      // gated on beginPlaying: a queue restored with "Autoplay restored queue"
+      // off would otherwise never reach the receiver, and the speaker would keep
+      // playing a queue the phone no longer has. [autoPlay] carries the
+      // beginPlaying decision through so nothing starts on its own.
+      //
+      // The start index is passed in rather than read back from the player:
+      // setQueueItems above runs with preload:false while casting, so just_audio
+      // never loads and never reports the new currentIndex — asking the player
+      // would yield 0 and restart the queue at its first track. Map the linear
+      // index into playback order for shuffle, reading the indices fresh (they
+      // may have been re-permuted by setPlaybackOrder above).
+      final playbackIndices = _audioHandler.shuffleIndices;
+      final shuffledStart = _audioHandler.shuffleModeEnabled && playbackIndices.isNotEmpty
+          ? playbackIndices.indexOf(initialIndex)
+          : initialIndex;
+      try {
+        await _audioHandler.repushCastQueueIfNeeded(
+          startIndex: shuffledStart >= 0 ? shuffledStart : initialIndex,
+          startPosition: initialSeekPosition ?? Duration.zero,
+          autoPlay: beginPlaying,
+        );
+      } catch (e, st) {
+        _queueServiceLogger.severe("cast re-push after queue replacement failed", e, st);
       }
 
       if (beginPlaying) {
