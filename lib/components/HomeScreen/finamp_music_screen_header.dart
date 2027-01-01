@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:finamp/components/CastScreen/cast_button.dart';
 import 'package:finamp/components/MusicScreen/item_wrapper.dart';
 import 'package:finamp/components/finamp_app_bar_back_button.dart';
 import 'package:finamp/components/finamp_icon.dart';
@@ -260,6 +261,15 @@ class FinampMusicScreenHeader extends ConsumerWidget implements PreferredSizeWid
                       ),
                     ),
                   ),
+                  // Cast entry point for the main page (top right, next to
+                  // search). Single-tab screens keep their own, narrower cast
+                  // rules (e.g. the album screen only offers it for
+                  // playlists). Hidden on desktop and offline (isVisible).
+                  // Compact density: the header's preferredSize math assumes
+                  // the 43px custom icon button; a stock IconButton's 48dp
+                  // minimum would overflow the row by 5px.
+                  if (singleTabConfig == null && CastButton.isVisible)
+                    const CastButton(iconSize: 28.0, visualDensity: VisualDensity.compact),
                   if (!Platform.isIOS && !Platform.isAndroid)
                     IconButtonWithSemantics(
                       label: context.l10n.refresh,
