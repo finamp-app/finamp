@@ -1276,6 +1276,11 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
         .read(radio_service_helper.currentRadioAvailabilityStatusProvider)
         .isAvailable;
 
+    // The player only knows whether it is shuffling, but not in which mode.
+    final playbackOrder = _player.shuffleModeEnabled
+        ? GetIt.instance<QueueService>().playbackOrder
+        : FinampPlaybackOrder.linear;
+
     return PlaybackState(
       controls: [
         MediaControl.skipToPrevious,
@@ -1300,12 +1305,13 @@ class MusicPlayerBackgroundTask extends BaseAudioHandler with SeekHandler, Queue
                 )
               : MediaControl.custom(
                   name: CustomPlaybackActions.shuffle.name,
-                  androidIcon: _player.shuffleModeEnabled
-                      ? "drawable/baseline_shuffle_on_24"
-                      : "drawable/baseline_shuffle_24",
-                  label: _player.shuffleModeEnabled
-                      ? GlobalSnackbar.requireL10n.playbackOrderShuffledButtonLabel
-                      : GlobalSnackbar.requireL10n.playbackOrderLinearButtonLabel,
+                  androidIcon: switch (playbackOrder) {
+                    FinampPlaybackOrder.linear => "drawable/baseline_shuffle_24",
+                    FinampPlaybackOrder.shuffled => "drawable/baseline_shuffle_on_24",
+                    FinampPlaybackOrder.strictOrdered => "drawable/tabler_icons_sort_descending_small_big_24",
+                    FinampPlaybackOrder.looseOrdered => "drawable/tabler_icons_sort_descending_shapes_24",
+                  },
+                  label: playbackOrder.toLocalisedString(GlobalSnackbar.requireL10n),
                 ),
         if (FinampSettingsHelper.finampSettings.showStopButtonOnMediaNotification)
           MediaControl.stop.copyWith(androidIcon: "drawable/baseline_stop_24"),

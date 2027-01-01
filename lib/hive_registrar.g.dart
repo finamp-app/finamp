@@ -75,6 +75,8 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(NameIdPairAdapter());
     registerAdapter(NameLongIdPairAdapter());
     registerAdapter(OfflineListenAdapter());
+    registerAdapter(OrderedContainerAdapter());
+    registerAdapter(OrderedShuffleModesAdapter());
     registerAdapter(PlaybackActionRowPageAdapter());
     registerAdapter(PlaybackInfoRequestAdapter());
     registerAdapter(PlaybackSpeedVisibilityAdapter());
@@ -100,6 +102,7 @@ extension HiveRegistrar on HiveInterface {
     registerAdapter(ScreenSizeAdapter());
     registerAdapter(SessionInfoAdapter());
     registerAdapter(SessionUserInfoAdapter());
+    registerAdapter(ShuffleActionModeAdapter());
     registerAdapter(SleepTimerAdapter());
     registerAdapter(SleepTimerTypeAdapter());
     registerAdapter(SortAndFilterConfigurationAdapter());
@@ -188,6 +191,8 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(NameIdPairAdapter());
     registerAdapter(NameLongIdPairAdapter());
     registerAdapter(OfflineListenAdapter());
+    registerAdapter(OrderedContainerAdapter());
+    registerAdapter(OrderedShuffleModesAdapter());
     registerAdapter(PlaybackActionRowPageAdapter());
     registerAdapter(PlaybackInfoRequestAdapter());
     registerAdapter(PlaybackSpeedVisibilityAdapter());
@@ -213,6 +218,7 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
     registerAdapter(ScreenSizeAdapter());
     registerAdapter(SessionInfoAdapter());
     registerAdapter(SessionUserInfoAdapter());
+    registerAdapter(ShuffleActionModeAdapter());
     registerAdapter(SleepTimerAdapter());
     registerAdapter(SleepTimerTypeAdapter());
     registerAdapter(SortAndFilterConfigurationAdapter());

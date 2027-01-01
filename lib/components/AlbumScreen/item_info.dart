@@ -1,3 +1,4 @@
+import 'package:finamp/components/AlbumScreen/ordered_indicator.dart';
 import 'package:finamp/components/MusicScreen/sort_and_filter_row.dart';
 import 'package:finamp/components/PlayerScreen/artist_chip.dart';
 import 'package:finamp/components/PlayerScreen/genre_chip.dart';
@@ -34,6 +35,7 @@ class ItemInfo extends ConsumerWidget {
         : "$trackCountString (${printDuration(tracks.map((t) => t.runTimeTicksDuration()).whereType<Duration>().fold<Duration>(Duration.zero, (sum, dur) => sum + dur))})";
 
     final isPlaylist = BaseItemDtoType.fromItem(item) == BaseItemDtoType.playlist;
+    final orderedIndicator = OrderedIndicator(item: item, size: 18);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +58,16 @@ class ItemInfo extends ConsumerWidget {
         if (!isPlaylist) ArtistChips(baseItem: item, artistType: ArtistType.albumArtist),
         IconAndText(
           iconData: Icons.music_note,
-          textSpan: TextSpan(text: itemTracks == null ? context.l10n.loading : trackDurationString),
+          textSpan: TextSpan(
+            children: [
+              TextSpan(text: itemTracks == null ? context.l10n.loading : trackDurationString),
+              if (orderedIndicator.isVisible(ref))
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(padding: const EdgeInsets.only(left: 6), child: orderedIndicator),
+                ),
+            ],
+          ),
         ),
         if (!isPlaylist)
           IconAndText(

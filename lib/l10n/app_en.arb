@@ -3956,5 +3956,135 @@
             }
         }
     },
-    "queueRestoreCancel": "Cancel Restore"
+    "queueRestoreCancel": "Cancel Restore",
+    "enableOrderedShuffleTitle": "Enable ordered shuffle",
+    "@enableOrderedShuffleTitle": {
+        "description": "Title of the setting that enables the ordered shuffle modes"
+    },
+    "enableOrderedShuffleSubtitle": "Adds shuffle modes that keep the track order of selected albums, playlists and collections.",
+    "@enableOrderedShuffleSubtitle": {
+        "description": "Subtitle of the setting that enables the ordered shuffle modes"
+    },
+    "enableOrderedShuffleDescription": "Some albums and playlists are best heard in order, even when everything around them is shuffled. Once this is enabled, open the menu of an album, playlist or collection and select \"{markAsOrdered}\". Marked items show a numbered list icon.\n\nThe shuffle button then cycles through these modes:\n- {linearModeName}\n- {normalModeName} (ignores the marks)\n- {strictModeName}\n- {looseModeName}\n\nMarks only take effect in the ordered modes. A queue that is already playing changes the next time you switch to one of them.\n\nIf a track is part of several marked items, it follows the one with the largest share of its tracks in the queue. If there is a tie, the one with more tracks is used, then the one you marked most recently.\n\nMarks are only stored on this device and not synced with Jellyfin. They are kept if you turn this setting off.",
+    "@enableOrderedShuffleDescription": {
+        "description": "Detailed explanation of ordered shuffle, shown in the \"more info\" dialog of the setting. The placeholders are the names of the menu entry and the modes.",
+        "placeholders": {
+            "markAsOrdered": {
+                "type": "String",
+                "example": "Mark as ordered"
+            },
+            "linearModeName": {
+                "type": "String",
+                "example": "Playing in order"
+            },
+            "normalModeName": {
+                "type": "String",
+                "example": "Normal shuffle"
+            },
+            "strictModeName": {
+                "type": "String",
+                "example": "Strict ordered shuffle"
+            },
+            "looseModeName": {
+                "type": "String",
+                "example": "Loose ordered shuffle"
+            }
+        }
+    },
+    "orderedShuffleModesTitle": "Available ordered shuffle modes",
+    "@orderedShuffleModesTitle": {
+        "description": "Title of the setting choosing which ordered shuffle modes can be selected"
+    },
+    "orderedShuffleModesSubtitle": "Strict plays the tracks of a marked item back to back. Loose keeps them in order, but lets other tracks play in between.",
+    "@orderedShuffleModesSubtitle": {
+        "description": "Subtitle of the setting choosing which ordered shuffle modes can be selected"
+    },
+    "orderedShuffleModesDescription": "Strict: All queued tracks of a marked album, playlist or collection play back to back, in order. These blocks are shuffled together with all other tracks.\n\nLoose: The tracks of a marked item still play in order, but are spread across the queue, so other tracks can play in between.\n\nThe shuffle button only offers the modes you select here.",
+    "@orderedShuffleModesDescription": {
+        "description": "Detailed explanation of the strict and loose ordered shuffle modes, shown in the \"more info\" dialog of the setting"
+    },
+    "orderedShuffleModesBoth": "Strict and loose",
+    "@orderedShuffleModesBoth": {
+        "description": "Option that makes both ordered shuffle modes available"
+    },
+    "orderedShuffleModesStrictOnly": "Strict only",
+    "@orderedShuffleModesStrictOnly": {
+        "description": "Option that only makes the strict ordered shuffle mode available"
+    },
+    "orderedShuffleModesLooseOnly": "Loose only",
+    "@orderedShuffleModesLooseOnly": {
+        "description": "Option that only makes the loose ordered shuffle mode available"
+    },
+    "shuffleActionModeTitle": "Mode for Shuffle actions",
+    "@shuffleActionModeTitle": {
+        "description": "Title of the setting choosing the shuffle mode used when starting playback with a Shuffle action"
+    },
+    "shuffleActionModeSubtitle": "The shuffle mode used when you start playback with an action like \"Shuffle\" or \"Shuffle all\".",
+    "@shuffleActionModeSubtitle": {
+        "description": "Subtitle of the setting choosing the shuffle mode used when starting playback with a Shuffle action"
+    },
+    "shuffleActionModeDescription": "This only affects how playback starts. You can still switch modes with the shuffle button in the player at any time.\n\n{lastUsedModeName}: The shuffle mode you last selected with the shuffle button. A mode counts as used after it has been selected for a few seconds. Until then, normal shuffle is used.\n\n{normalModeName}: Shuffles all tracks and ignores which items are marked as ordered.\n\n{strictModeName} or {looseModeName}: Always starts in that mode. If you make the mode unavailable above, normal shuffle is used instead.\n\nIf you shuffle a marked item on its own, normal shuffle is always used. Otherwise it would just play in order.",
+    "@shuffleActionModeDescription": {
+        "description": "Detailed explanation of the shuffle mode used by Shuffle actions, shown in the \"more info\" dialog of the setting. The placeholders are the names of the options.",
+        "placeholders": {
+            "lastUsedModeName": {
+                "type": "String",
+                "example": "Last used mode"
+            },
+            "normalModeName": {
+                "type": "String",
+                "example": "Normal shuffle"
+            },
+            "strictModeName": {
+                "type": "String",
+                "example": "Strict ordered shuffle"
+            },
+            "looseModeName": {
+                "type": "String",
+                "example": "Loose ordered shuffle"
+            }
+        }
+    },
+    "shuffleActionModeLastUsed": "Last used mode",
+    "@shuffleActionModeLastUsed": {
+        "description": "Option that makes Shuffle actions use the mode last selected with the shuffle button"
+    },
+    "shuffleActionModeNormal": "Normal shuffle",
+    "@shuffleActionModeNormal": {
+        "description": "Option that makes Shuffle actions use normal shuffle, without keeping any track order"
+    },
+    "playbackOrderStrictOrderedLabel": "Strict ordered shuffle",
+    "@playbackOrderStrictOrderedLabel": {
+        "description": "Name of the shuffle mode that plays the tracks of each item marked as ordered back to back"
+    },
+    "playbackOrderLooseOrderedLabel": "Loose ordered shuffle",
+    "@playbackOrderLooseOrderedLabel": {
+        "description": "Name of the shuffle mode that keeps the tracks of each item marked as ordered in order, but lets other tracks play in between"
+    },
+    "playbackOrderNextModeButtonTooltip": "{currentMode}. Tap to switch to the next mode.",
+    "@playbackOrderNextModeButtonTooltip": {
+        "description": "Tooltip of the shuffle button while the ordered shuffle modes are enabled",
+        "placeholders": {
+            "currentMode": {
+                "type": "String",
+                "example": "Strict ordered shuffle"
+            }
+        }
+    },
+    "markAsOrdered": "Mark as ordered",
+    "@markAsOrdered": {
+        "description": "Menu entry that marks an album, playlist or collection to keep its track order in the ordered shuffle modes"
+    },
+    "unmarkAsOrdered": "Remove ordered mark",
+    "@unmarkAsOrdered": {
+        "description": "Menu entry that removes the ordered mark from an album, playlist or collection"
+    },
+    "orderedTracksNotLoaded": "Marked as ordered, but the tracks couldn't be loaded. Open the item later to try again.",
+    "@orderedTracksNotLoaded": {
+        "description": "Message shown when an item was marked as ordered, but its tracks couldn't be loaded"
+    },
+    "orderedIndicatorLabel": "Marked as ordered",
+    "@orderedIndicatorLabel": {
+        "description": "Screen reader label of the icon shown on items which are marked as ordered"
+    }
 }

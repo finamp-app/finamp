@@ -6,6 +6,7 @@ import 'package:finamp/menus/components/menuEntries/menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/restore_queue_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/start_radio_menu_entry.dart';
 import 'package:finamp/menus/components/menuEntries/toggle_favorite_menu_entry.dart';
+import 'package:finamp/menus/components/menuEntries/toggle_ordered_menu_entry.dart';
 import 'package:finamp/menus/components/menu_item_info_header.dart';
 import 'package:finamp/menus/components/playbackActions/playback_action_row.dart';
 import 'package:finamp/models/finamp_models.dart';
@@ -35,6 +36,7 @@ Future<void> showModalCollectionMenu({
       StartRadioMenuEntry(baseItem: item),
       // AdaptiveDownloadLockDeleteMenuEntry(baseItem: item),
       ToggleFavoriteMenuEntry(baseItem: item),
+      ToggleOrderedMenuEntry(baseItem: item),
     ];
   }
 

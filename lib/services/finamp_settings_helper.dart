@@ -186,6 +186,10 @@ class FinampSettingsHelper {
   static void resetAudioServiceSettings() {
     FinampSetters.setAndroidStopForegroundOnPause(DefaultSettings.androidStopForegroundOnPause);
     FinampSetters.setTrackShuffleItemCount(DefaultSettings.trackShuffleItemCount);
+    FinampSetters.setEnableOrderedShuffle(DefaultSettings.enableOrderedShuffle);
+    FinampSetters.setOrderedShuffleModes(DefaultSettings.orderedShuffleModes);
+    FinampSetters.setShuffleActionMode(DefaultSettings.shuffleActionMode);
+    FinampSetters.setLastShuffleOrder(DefaultSettings.lastShuffleOrder);
     FinampSetters.setAudioFadeInDuration(DefaultSettings.audioFadeInDuration);
     FinampSetters.setAudioFadeOutDuration(DefaultSettings.audioFadeOutDuration);
     FinampSetters.setBufferSizeMegabytes(DefaultSettings.bufferSizeMegabytes);

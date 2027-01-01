@@ -54,6 +54,7 @@ import 'package:finamp/services/keep_screen_on_helper.dart';
 import 'package:finamp/services/music_providers.dart';
 import 'package:finamp/services/network_manager.dart';
 import 'package:finamp/services/offline_listen_helper.dart';
+import 'package:finamp/services/ordered_containers.dart';
 import 'package:finamp/services/playback_history_service.dart';
 import 'package:finamp/services/playon_service.dart';
 import 'package:finamp/services/queue_service.dart';
@@ -340,6 +341,7 @@ Future<void> setupHive() async {
     Hive.openBox<FinampStorableQueueInfo>("Queues", path: dir.path),
     Hive.openBox<OfflineListen>("OfflineListens", path: dir.path),
     Hive.openBox<RawThemeResult>("CachedThemes", path: dir.path),
+    Hive.openBox<OrderedContainer>(OrderedContainers.boxName, path: dir.path),
   ]);
 
   // If the settings box is empty, we add an initial settings value here.

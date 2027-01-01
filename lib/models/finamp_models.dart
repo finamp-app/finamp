@@ -211,6 +211,10 @@ class DefaultSettings {
   static const showLyricsScreenAlbumPrelude = true;
   static const showStopButtonOnMediaNotification = false;
   static const showShuffleButtonOnMediaNotification = true;
+  static const enableOrderedShuffle = false;
+  static const orderedShuffleModes = OrderedShuffleModes.both;
+  static const shuffleActionMode = ShuffleActionMode.lastUsed;
+  static const lastShuffleOrder = FinampPlaybackOrder.shuffled;
   static const showFavoriteButtonOnMediaNotification = true;
   static const showSeekControlsOnMediaNotification = true;
   static const keepScreenOnOption = KeepScreenOnOption.whileLyrics;
@@ -1018,6 +1022,25 @@ class FinampSettings {
   /// The maximum size we want a queue to reach.  We will not hard-enforce this, but individual items will be trimmed
   /// when adding to queue and we will cancel auto-restore for queues over this size.
   int? playerQueueLimit;
+
+  /// Whether albums, playlists and collections can be marked to keep their track order
+  /// while shuffling.
+  @HiveField(167, defaultValue: DefaultSettings.enableOrderedShuffle)
+  bool enableOrderedShuffle = DefaultSettings.enableOrderedShuffle;
+
+  /// The ordered shuffle modes which can be selected while [enableOrderedShuffle] is set.
+  @HiveField(168, defaultValue: DefaultSettings.orderedShuffleModes)
+  OrderedShuffleModes orderedShuffleModes = DefaultSettings.orderedShuffleModes;
+
+  /// The shuffle mode used when starting playback with a "Shuffle" action.  Only applies
+  /// while [enableOrderedShuffle] is set.
+  @HiveField(169, defaultValue: DefaultSettings.shuffleActionMode)
+  ShuffleActionMode shuffleActionMode = DefaultSettings.shuffleActionMode;
+
+  /// The shuffle mode last selected with the shuffle button, see
+  /// [ShuffleActionMode.lastUsed].
+  @HiveField(170, defaultValue: DefaultSettings.lastShuffleOrder)
+  FinampPlaybackOrder lastShuffleOrder = DefaultSettings.lastShuffleOrder;
 
   static Future<FinampSettings> create() async {
     final downloadLocation = await DownloadLocation.create(
@@ -2094,6 +2117,70 @@ enum FinampPlaybackOrder {
   shuffled,
   @HiveField(1)
   linear,
+
+  /// Shuffled, but the tracks of each [OrderedContainer] play back to back, in order.
+  @HiveField(2)
+  strictOrdered,
+
+  /// Shuffled, but the tracks of each [OrderedContainer] stay in order.  Other tracks may
+  /// play in between.
+  @HiveField(3)
+  looseOrdered;
+
+  /// Whether this is any of the shuffle modes, including the ordered ones.
+  bool get isShuffled => this != linear;
+
+  /// Whether this shuffle mode respects [OrderedContainer]s.
+  bool get isOrdered => this == strictOrdered || this == looseOrdered;
+
+  IconData get icon => switch (this) {
+    linear => TablerIcons.arrows_right,
+    shuffled => TablerIcons.arrows_shuffle,
+    strictOrdered => TablerIcons.sort_descending_small_big,
+    looseOrdered => TablerIcons.sort_descending_shapes,
+  };
+
+  String toLocalisedString(AppLocalizations l10n) => switch (this) {
+    linear => l10n.playbackOrderLinearButtonLabel,
+    shuffled => l10n.playbackOrderShuffledButtonLabel,
+    strictOrdered => l10n.playbackOrderStrictOrderedLabel,
+    looseOrdered => l10n.playbackOrderLooseOrderedLabel,
+  };
+
+  /// Names the current order and what tapping the shuffle button does.
+  String getButtonTooltip(AppLocalizations l10n, {required bool orderedShuffleEnabled}) => switch (this) {
+    linear => l10n.playbackOrderLinearButtonTooltip,
+    shuffled when !orderedShuffleEnabled => l10n.playbackOrderShuffledButtonTooltip,
+    _ => l10n.playbackOrderNextModeButtonTooltip(toLocalisedString(l10n)),
+  };
+}
+
+/// The shuffle mode used when starting playback with a "Shuffle" action.
+@HiveType(typeId: 130)
+enum ShuffleActionMode {
+  @HiveField(0)
+  lastUsed,
+  @HiveField(1)
+  normal,
+  @HiveField(2)
+  strict,
+  @HiveField(3)
+  loose;
+
+  /// The playback order this selects, or null for [lastUsed].
+  FinampPlaybackOrder? get playbackOrder => switch (this) {
+    lastUsed => null,
+    normal => FinampPlaybackOrder.shuffled,
+    strict => FinampPlaybackOrder.strictOrdered,
+    loose => FinampPlaybackOrder.looseOrdered,
+  };
+
+  String toLocalisedString(AppLocalizations l10n) => switch (this) {
+    lastUsed => l10n.shuffleActionModeLastUsed,
+    normal => l10n.shuffleActionModeNormal,
+    strict => l10n.playbackOrderStrictOrderedLabel,
+    loose => l10n.playbackOrderLooseOrderedLabel,
+  };
 }
 
 @HiveType(typeId: 51)
@@ -3179,6 +3266,45 @@ enum ReleaseDateFormat {
   }
 }
 
+/// Which of the ordered shuffle modes can be selected.
+@HiveType(typeId: 128)
+enum OrderedShuffleModes {
+  @HiveField(0)
+  both,
+  @HiveField(1)
+  strictOnly,
+  @HiveField(2)
+  looseOnly;
+
+  /// Whether [order] can be selected.  Orders which aren't ordered shuffle modes always can.
+  bool includes(FinampPlaybackOrder order) => switch (order) {
+    FinampPlaybackOrder.strictOrdered => this != looseOnly,
+    FinampPlaybackOrder.looseOrdered => this != strictOnly,
+    FinampPlaybackOrder.linear || FinampPlaybackOrder.shuffled => true,
+  };
+
+  String toLocalisedString(AppLocalizations l10n) => switch (this) {
+    both => l10n.orderedShuffleModesBoth,
+    strictOnly => l10n.orderedShuffleModesStrictOnly,
+    looseOnly => l10n.orderedShuffleModesLooseOnly,
+  };
+}
+
+/// An album, playlist or collection which the user marked to keep its track order in the
+/// ordered shuffle modes.  Stored by item id, see the OrderedContainers service.
+@HiveType(typeId: 129)
+class OrderedContainer {
+  OrderedContainer({required this.markedAt, this.trackIds});
+
+  /// When the container was marked.  Used to prioritize containers which share tracks.
+  @HiveField(0)
+  final DateTime markedAt;
+
+  /// The ids of the container's tracks, in order.  Null until they have been loaded.
+  @HiveField(1)
+  final List<String>? trackIds;
+}
+
 @HiveType(typeId: 78)
 enum AutoOfflineOption {
   @HiveField(0)
@@ -3943,6 +4069,7 @@ class FinampStorableQueueInfo extends FinampStorableQueueInfoLegacy {
     required this.sourceIndex,
     required this.trackSourceIndexes,
     required this.packedShuffleOrder,
+    this.playbackOrder,
   });
 
   factory FinampStorableQueueInfo.fromQueueInfo(
@@ -3983,7 +4110,7 @@ class FinampStorableQueueInfo extends FinampStorableQueueInfoLegacy {
     assert(shuffleOrder.toSet().length == shuffleOrder.length);
     bool validateNextUp() {
       // If we are not shuffled, the order will not be stored, so we do not need to and cannot validate.
-      if (order != FinampPlaybackOrder.shuffled) return true;
+      if (!(order?.isShuffled ?? false)) return true;
       if ((info.currentTrack == null ? 0 : 1) + info.nextUp.length > 1) {
         int lastIndex = shuffleOrder[info.previousTracks.length];
         for (int i = 1; i < (info.currentTrack == null ? 0 : 1) + info.nextUp.length; i++) {
@@ -4008,7 +4135,8 @@ class FinampStorableQueueInfo extends FinampStorableQueueInfoLegacy {
       sourceList: sourceList,
       sourceIndex: queueSource,
       trackSourceIndexes: packedSources,
-      packedShuffleOrder: order == FinampPlaybackOrder.shuffled ? packedOrder : null,
+      packedShuffleOrder: (order?.isShuffled ?? false) ? packedOrder : null,
+      playbackOrder: order,
     );
   }
 
@@ -4046,6 +4174,10 @@ class FinampStorableQueueInfo extends FinampStorableQueueInfoLegacy {
 
   @HiveField(9)
   final Uint8List? packedShuffleOrder;
+
+  /// The playback order of the queue.  Null for queues saved by older versions.
+  @HiveField(10)
+  final FinampPlaybackOrder? playbackOrder;
 
   QueueItemSource get source => sourceList[sourceIndex];
 

@@ -17,6 +17,7 @@ import 'finamp_settings_helper.dart';
 import 'item_by_id_provider.dart';
 import 'jellyfin_api_helper.dart';
 import 'music_providers.dart';
+import 'ordered_containers.dart';
 
 part 'music_screen_provider.g.dart';
 
@@ -806,6 +807,8 @@ Future<List<BaseItemDto>?> getJellyfinCollection(
   BaseItemDto collection,
   SortAndFilterConfiguration sortConfig,
 ) async {
+  OrderedContainers.refreshCollection(collection);
+
   if (ref.watch(finampSettingsProvider.isOffline)) {
     // TODO I don't think the downloads system can actually handle collections?
     final stubs = await GetIt.instance<DownloadsService>().getAllCollections(
