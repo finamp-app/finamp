@@ -337,7 +337,20 @@ jobs:
 
   build-windows:
     name: Build for Windows
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+            flutter-channel: stable
+            suffix: ''
+          - os: windows-11-arm
+            arch: arm64
+            # Prebuilt ARM windows builds are not provided, so build flutter from source
+            flutter-channel: master
+            suffix: -arm64
     steps:
     - name: Support longpaths
       run: git config --system core.longpaths true
@@ -349,6 +362,8 @@ jobs:
     #     distribution: 'zulu'
     #     java-version: '17'
     - name: Set up Rust (for smtc_windows)
+      # Installs an x64 toolchain on ARM, where the runner already includes Rust
+      if: matrix.arch == 'x64'
       uses: hecrj/setup-rust-action@v2
 
     - name: Determine Flutter version
@@ -358,7 +373,7 @@ jobs:
     - name: Set up Flutter
       uses: subosito/flutter-action@v2
       with:
-        channel: 'stable'
+        channel: ${{ matrix.flutter-channel }}
         flutter-version: ${{ steps.flutter-version.outputs.version }}
         cache: false
         pub-cache: true
@@ -371,8 +386,22 @@ jobs:
       with:
         path: |
           build
-        key: ${{ runner.os }}-dart-build-${{ hashFiles('**/pubspec.yaml') }}
-        restore-keys: ${{ runner.os }}-dart-build-
+        key: ${{ runner.os }}-${{ matrix.arch }}-dart-build-${{ hashFiles('**/pubspec.yaml') }}
+        restore-keys: ${{ runner.os }}-${{ matrix.arch }}-dart-build-
+
+    # The bundled isar.dll is isar_windows_x64.dll from the same isar release
+    - name: Inject ARM isar core and libmpv into cached packages
+      if: matrix.arch == 'arm64'
+      shell: bash
+      run: |
+        cd "$(cygpath "$PUB_CACHE")/git"
+        curl -fL --retry 5 -o isar.dll https://github.com/isar/isar/releases/download/3.1.0%2B1/isar_windows_arm64.dll
+        echo "c8ba787febc258869bb3b7f1335c7204319c5ee1e524c3ef9aff2b4909d79e2f *isar.dll" | sha256sum -c
+        mv isar.dll isar_flutter_libs-*/windows/isar.dll
+        # CMake can't unpack the ARM archive of libmpv, 7-Zip can
+        sed -i -e 's/mpv-dev-x86_64/mpv-dev-aarch64/g' -e 's/"${CMAKE_COMMAND}" -E tar xzf/7z x -y/' media-kit-*/libs/windows/media_kit_libs_windows_audio/windows/CMakeLists.txt
+        grep -q 'mpv-dev-aarch64' media-kit-*/libs/windows/media_kit_libs_windows_audio/windows/CMakeLists.txt
+        grep -q '7z x -y' media-kit-*/libs/windows/media_kit_libs_windows_audio/windows/CMakeLists.txt
 
     - run: flutter build windows
 
@@ -385,19 +414,19 @@ jobs:
         else
           ref_name="${{ github.ref_name }}"
         fi
-        echo "BASE_NAME=Finamp-${ref_name}-Windows" >> $GITHUB_ENV
+        echo "BASE_NAME=Finamp-${ref_name}-Windows${{ matrix.suffix }}" >> $GITHUB_ENV
 
     # TODO pack in redistributables?
     # upload original, unzipped directory. GitHub will zip it anyway
     - uses: actions/upload-artifact@v6
       with:
         name: ${{ env.BASE_NAME }}
-        path: build/windows/x64/runner/Release/
+        path: build/windows/${{ matrix.arch }}/runner/Release/
 
     - run: |
-        dart run msix:create --install-certificate false
+        dart run msix:create --install-certificate false --architecture ${{ matrix.arch }}
         # move msix file with correct naming
-        mv build/windows/x64/runner/Release/finamp.msix ./${{ env.BASE_NAME }}.msix
+        mv build/windows/${{ matrix.arch }}/runner/Release/finamp.msix ./${{ env.BASE_NAME }}.msix
 
     #TODO would be nice to have an old-school installer here that can take the .exe + libraries and install them to the device + create a shortcut
     - uses: actions/upload-artifact@v6
@@ -410,7 +439,7 @@ jobs:
       if: *do_release
       run: |
         # zip folder
-        powershell -Command "Compress-Archive -Path './build/windows/x64/runner/Release/*' -DestinationPath './${{ env.BASE_NAME }}.zip'"
+        powershell -Command "Compress-Archive -Path './build/windows/${{ matrix.arch }}/runner/Release/*' -DestinationPath './${{ env.BASE_NAME }}.zip'"
 
     - name: Upload release archive
       if: *do_release
