@@ -49,7 +49,9 @@ class CastService {
   final ValueNotifier<bool> castModeActive = ValueNotifier(false);
 
   /// The queue as pushed to the receiver — fixed at push time (v1 does not
-  /// re-sync on queue edits). Parallel to the pushed
+  /// re-sync on queue edits, except for mid-cast appends pulled in at the
+  /// extension boundary (radio top-ups; see [_syncSnapshotWith]). Removals and
+  /// reorders are still not re-synced. Parallel to the pushed
   /// tracks; used to map the receiver's contentId back to Finamp queue items.
   List<FinampQueueItem> _castQueueItems = const [];
 
@@ -390,6 +392,11 @@ class CastService {
   /// queueIndex during track transitions), and only when
   /// the current item is the last one in the receiver's queue, so the
   /// after-current insert lands exactly at the end and order stays exact.
+  ///
+  /// A stale snapshot end is not treated as "queue finished": the local
+  /// queue can grow mid-cast (radio top-ups append one track per track
+  /// change), so the snapshot is refreshed from the live queue before giving
+  /// up - otherwise the receiver goes idle at the end of a stale snapshot.
   Future<void> _maybeExtendReceiverQueue(CastSessionState state) async {
     if (!castModeActive.value || _extensionInFlight) return;
     final contentId = state.contentId;
@@ -398,7 +405,11 @@ class CastService {
     if (fullIndex == null) return; // unknown track (queue edited mid-cast?)
     if (fullIndex != _castQueueReceiverEnd - 1) return; // not at the window end yet
     if (_lastExtendedFullIndex == fullIndex) return; // already extended for this position
-    if (_castQueueReceiverEnd >= _castQueueItems.length) return; // whole queue pushed
+    // Refresh a possibly-stale snapshot before declaring the queue pushed
+    // out: mid-cast appends only reach the receiver through here. Read
+    // lazily - only worth the sequence walk when actually at the end.
+    _syncSnapshotWith(_liveQueueItems());
+    if (_castQueueReceiverEnd >= _castQueueItems.length) return; // still nothing new
 
     _extensionInFlight = true;
     _lastExtendedFullIndex = fullIndex;
@@ -420,6 +431,58 @@ class CastService {
       _extensionInFlight = false;
     }
   }
+
+  /// The local queue in sequence order, tagged with their [FinampQueueItem]s.
+  /// Mid-cast additions are always appended to the sequence (radio top-ups),
+  /// so sequence order is the order new tracks should reach the receiver in.
+  List<FinampQueueItem> _liveQueueItems() {
+    final handler = GetIt.instance<MusicPlayerBackgroundTask>();
+    return handler.sequenceState.sequence
+        .map((source) => source.tag as FinampQueueItem?)
+        .whereType<FinampQueueItem>()
+        .toList();
+  }
+
+  /// Appends live-queue tracks the snapshot doesn't have to the snapshot (and
+  /// the contentId map), so the windowed extension can insert them.
+  ///
+  /// Appends only - the snapshot is a prefix of the local sequence at push
+  /// time and items are identified by queue-item id. Edits (removals,
+  /// reorders) are deliberately not synced: v1 doesn't re-sync queue edits
+  /// and the receiver keeps playing what it has. Duplicates within
+  /// [liveItems] are added once.
+  void _syncSnapshotWith(List<FinampQueueItem> liveItems) {
+    final additions = <FinampQueueItem>[];
+    final seenIds = <String>{};
+    for (final item in liveItems) {
+      if (_castQueueIndexById.containsKey(item.id)) continue; // receiver already has it
+      if (!seenIds.add(item.id)) continue; // duplicate within this pass
+      additions.add(item);
+    }
+    if (additions.isEmpty) return;
+
+    final baseLength = _castQueueItems.length;
+    _castQueueItems = [..._castQueueItems, ...additions];
+    final map = Map<String, int>.from(_castQueueIndexById);
+    for (var i = 0; i < additions.length; i++) {
+      map[additions[i].id] = baseLength + i;
+    }
+    _castQueueIndexById = map;
+    _logger.info(
+      "synced receiver queue snapshot from live queue: +${additions.length} tracks (snapshot now ${_castQueueItems.length})",
+    );
+  }
+
+  /// Test seam: refresh the snapshot from an explicit live queue (the
+  /// production path reads it from the registered player handler).
+  @visibleForTesting
+  void debugSyncSnapshotFrom(List<FinampQueueItem> liveItems) => _syncSnapshotWith(liveItems);
+
+  @visibleForTesting
+  List<FinampQueueItem> get debugCastQueueItems => List.unmodifiable(_castQueueItems);
+
+  @visibleForTesting
+  Map<String, int> get debugCastQueueIndexById => Map.unmodifiable(_castQueueIndexById);
 
   Future<void> insertQueue(List<CastTrack> tracks) async {
     if (!supported || !castModeActive.value) return;

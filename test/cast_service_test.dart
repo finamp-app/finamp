@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:audio_service/audio_service.dart';
+import 'package:finamp/models/finamp_models.dart';
 import 'package:finamp/services/cast/cast_backend.dart';
 import 'package:finamp/services/cast/cast_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,5 +137,64 @@ void main() {
     await service.ensureReady();
     await service.stop(); // not connected -> no-op
     expect(backend.stopCalls, 0);
+  });
+
+  // --- Mid-cast queue growth: radio top-ups must reach the receiver ---
+
+  FinampQueueItem fixtureQueueItem(String label) => FinampQueueItem(
+        item: MediaItem(id: 'media-$label', title: 'Track $label'),
+        source: const QueueItemSource.rawId(
+          type: QueueItemSourceType.unknown,
+          name: QueueItemSourceName(type: QueueItemSourceNameType.preTranslated, pretranslatedName: 'Fixture'),
+          id: 'fixture-source',
+        ),
+      );
+
+  test("snapshot sync appends live tracks and keeps contentId indices aligned", () {
+    final service = CastService(backend: FakeCastBackend(), supported: true);
+    final a = fixtureQueueItem('a');
+    final b = fixtureQueueItem('b');
+    final c = fixtureQueueItem('c');
+    final d = fixtureQueueItem('d');
+
+    // First top-up wave against an empty (just-pushed) snapshot.
+    service.debugSyncSnapshotFrom([a, b]);
+    expect(service.debugCastQueueItems, [a, b]);
+    expect(service.debugCastQueueIndexById, {a.id: 0, b.id: 1});
+
+    // A later wave appends; existing entries keep their indices.
+    service.debugSyncSnapshotFrom([a, b, c, d]);
+    expect(service.debugCastQueueItems, [a, b, c, d]);
+    expect(service.debugCastQueueIndexById, {a.id: 0, b.id: 1, c.id: 2, d.id: 3});
+  });
+
+  test("re-syncing with no new tracks changes nothing", () {
+    final service = CastService(backend: FakeCastBackend(), supported: true);
+    final a = fixtureQueueItem('a');
+    final b = fixtureQueueItem('b');
+
+    service.debugSyncSnapshotFrom([a, b]);
+    service.debugSyncSnapshotFrom([a, b]);
+    expect(service.debugCastQueueItems, [a, b]);
+    expect(service.debugCastQueueIndexById, {a.id: 0, b.id: 1});
+  });
+
+  test("duplicate tracks within one live pass are added once", () {
+    final service = CastService(backend: FakeCastBackend(), supported: true);
+    final a = fixtureQueueItem('a');
+    final b = fixtureQueueItem('b');
+
+    service.debugSyncSnapshotFrom([a, b, b]);
+    expect(service.debugCastQueueItems, [a, b]);
+  });
+
+  test("tracks removed from the live queue are kept in the snapshot (append-only)", () {
+    final service = CastService(backend: FakeCastBackend(), supported: true);
+    final a = fixtureQueueItem('a');
+    final b = fixtureQueueItem('b');
+
+    service.debugSyncSnapshotFrom([a, b]);
+    service.debugSyncSnapshotFrom([a]); // user removed b mid-cast; v1 doesn't re-sync edits
+    expect(service.debugCastQueueItems, [a, b]);
   });
 }
