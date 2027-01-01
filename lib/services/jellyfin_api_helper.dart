@@ -818,6 +818,11 @@ class JellyfinApiHelper {
       id: parentItem.id,
       userId: _finampUserHelper.currentUser!.id,
       limit: limit ?? FinampSettingsHelper.finampSettings.trackShuffleItemCount,
+      // Minimal and additive: the default InstantMix projection omits
+      // MediaStreams and the cast direct-play decision needs the codec.
+      // Request just that, so nothing else about InstantMix's metadata
+      // behavior changes.
+      fields: "MediaStreams",
     );
 
     return (QueryResult_BaseItemDto.fromJson(response as Map<String, dynamic>).items);

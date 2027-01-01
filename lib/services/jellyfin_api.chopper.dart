@@ -328,6 +328,7 @@ final class _$JellyfinApi extends JellyfinApi {
     required int limit,
     bool? enableImages = true,
     List<String>? enableImageTypes = const ["Primary", "Disc", "Thumb", "Art"],
+    String? fields,
   }) async {
     final Uri $url = Uri.parse('/Items/${id}/InstantMix');
     final Map<String, dynamic> $params = <String, dynamic>{
@@ -335,6 +336,7 @@ final class _$JellyfinApi extends JellyfinApi {
       'limit': limit,
       'enableImages': enableImages,
       'enableImageTypes': enableImageTypes,
+      'Fields': fields,
     };
     final Request $request = Request(
       'GET',
