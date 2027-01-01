@@ -4007,5 +4007,9 @@
                 "type": "String"
             }
         }
+    },
+    "castRecoveryFailed": "Casting seems to have stalled. Try stopping the cast and starting it again.",
+    "@castRecoveryFailed": {
+        "description": "Shown when the cast stall watchdog's automatic recovery (re-push, then re-cast) all failed"
     }
 }

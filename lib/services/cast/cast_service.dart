@@ -129,6 +129,7 @@ class CastService {
           _logger.info("cast session dropped by receiver; releasing cast mode");
           castModeActive.value = false;
           _lastCastContentId = null;
+          _watchdogStop();
         }
       },
       onError: (Object e) => _logger.warning("connectionStateStream error", e),
@@ -276,6 +277,7 @@ class CastService {
     _castQueueReceiverEnd = 0;
     _lastExtendedFullIndex = null;
     _castCurrentFullIndex = null;
+    _watchdogStop();
     await _sessionSub?.cancel();
     _sessionSub = null;
     await disconnect();
@@ -384,6 +386,10 @@ class CastService {
       startPosition: startPosition,
       autoPlayFirst: autoPlayFirst,
     );
+    // Fresh content on the receiver: fresh grace period, and make sure the
+    // stall watchdog is running.
+    _watchdogResetWindow();
+    _watchdogStart();
   }
 
   /// Grows the receiver's queue when playback reaches its last item.
@@ -483,6 +489,174 @@ class CastService {
 
   @visibleForTesting
   Map<String, int> get debugCastQueueIndexById => Map.unmodifiable(_castQueueIndexById);
+
+  // --- Stall watchdog ---
+  //
+  // The Default Media Receiver can accept a queue, start "playing" for a few
+  // hundred milliseconds, then stall: buffering at position 0 with no status
+  // events and no idle reason, forever (observed 2026-12-30, twice). Nothing
+  // on the phone recovers from that on its own — the only escape was a manual
+  // stop + re-cast. This watchdog polls the latest receiver state, detects
+  // the stall, and runs a recovery ladder.
+
+  /// Polling interval. A stalled receiver emits no status events, so
+  /// detection can't be purely event-driven.
+  static const Duration _watchdogTickInterval = Duration(seconds: 2);
+
+  /// How long a suspicious state must persist before it's treated as a
+  /// stall. Direct-play starts are 1–2s; the observed stalls lasted forever,
+  /// so 10s has margin in both directions.
+  static const Duration _stallDetectionWindow = Duration(seconds: 10);
+
+  /// Receiver positions below this count as "never started" — a rebuffer
+  /// mid-track has a real position and is left alone (re-pushing would
+  /// restart the track and lose the listener's place).
+  static const Duration _stallPositionThreshold = Duration(seconds: 2);
+
+  /// Grace after each recovery step before re-checking the receiver.
+  static const Duration _recoveryGrace = Duration(seconds: 5);
+
+  Timer? _watchdogTimer;
+  DateTime? _stallSince;
+  bool _recoveryInFlight = false;
+  bool _recoveryExhausted = false;
+  int _recoveryAttempts = 0;
+
+  /// Start the polling timer (idempotent). Called after every successful
+  /// queue push.
+  void _watchdogStart() {
+    _watchdogTimer ??= Timer.periodic(_watchdogTickInterval, (_) => _watchdogTick());
+  }
+
+  void _watchdogStop() {
+    _watchdogTimer?.cancel();
+    _watchdogTimer = null;
+    _stallSince = null;
+    _recoveryExhausted = false;
+  }
+
+  /// Fresh content on the receiver: fresh grace period.
+  void _watchdogResetWindow() {
+    _stallSince = null;
+    _recoveryExhausted = false;
+  }
+
+  /// One watchdog evaluation. [now] is injectable for tests.
+  void _watchdogTick([DateTime? now]) {
+    if (!castModeActive.value || _extensionInFlight) return;
+    final t = now ?? DateTime.now();
+    if (!_receiverNeedsRecovery()) {
+      _stallSince = null;
+      _recoveryExhausted = false;
+      return;
+    }
+    _stallSince ??= t;
+    if (_recoveryInFlight || _recoveryExhausted) return;
+    if (t.difference(_stallSince!) >= _stallDetectionWindow) {
+      unawaited(_attemptRecovery());
+    }
+  }
+
+  /// Whether the current receiver state means "needs recovery":
+  /// - buffering at (nearly) zero position: the receiver took the queue but
+  ///   never started consuming it (the observed stall mode); or
+  /// - idle while we still have queue items: the receiver ran out or bailed
+  ///   (radio starvation / load failure).
+  bool _receiverNeedsRecovery() {
+    final s = sessionState.value;
+    if (s == null) return false;
+    if (s.playerState == CastPlayerState.buffering && s.position < _stallPositionThreshold) return true;
+    if (s.playerState == CastPlayerState.idle && _castQueueItems.isNotEmpty) return true;
+    return false;
+  }
+
+  /// The recovery ladder: ① re-push (cheap, and it pulls live tracks in via
+  /// the snapshot sync), ② tear down and rebuild the session (the escape
+  /// that worked every time it was done manually), ③ give up with a snackbar
+  /// instead of silence.
+  Future<void> _attemptRecovery() async {
+    if (_recoveryInFlight) return;
+    _recoveryInFlight = true;
+    _recoveryAttempts++;
+    final s = sessionState.value;
+    _logger.warning(
+      "cast watchdog: receiver stalled (${s?.playerState} at ${s?.position}); recovery attempt $_recoveryAttempts",
+    );
+    try {
+      // ① Re-push.
+      try {
+        await repushCurrentQueue();
+      } catch (e, st) {
+        _logger.severe("watchdog recovery step 1 (re-push) failed", e, st);
+      }
+      if (await _waitAndRecheck()) return;
+
+      // ② Rebuild the session from scratch.
+      final device = connectedDevice.value;
+      if (device != null) {
+        try {
+          await stopCasting(handOffPosition: true);
+          await startCasting(device);
+          // Let the receiver settle before commanding play: load → paused →
+          // play is the sequence that has never failed; play-during-load is
+          // the sequence that has.
+          await _waitForSettledReceiver(const Duration(seconds: 4));
+          await play();
+        } catch (e, st) {
+          _logger.severe("watchdog recovery step 2 (re-cast) failed", e, st);
+        }
+        if (await _waitAndRecheck()) return;
+      }
+
+      // ③ Nothing worked — say so instead of leaving silence.
+      _recoveryExhausted = true;
+      if (GlobalSnackbar.navigatorState?.mounted ?? false) {
+        GlobalSnackbar.message((context) => GlobalSnackbar.requireL10n.castRecoveryFailed);
+      }
+      _logger.severe("cast watchdog: all recovery attempts failed; leaving the session as-is");
+    } finally {
+      _recoveryInFlight = false;
+    }
+  }
+
+  /// Waits out the recovery grace, then reports whether the receiver is
+  /// healthy again (true = recovered).
+  Future<bool> _waitAndRecheck() async {
+    await Future<void>.delayed(_recoveryGrace);
+    return !_receiverNeedsRecovery();
+  }
+
+  /// Polls until the receiver reports a settled state (paused or playing),
+  /// or [timeout] passes.
+  Future<void> _waitForSettledReceiver(Duration timeout) async {
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      final s = sessionState.value;
+      if (s != null && (s.playerState == CastPlayerState.paused || s.playerState == CastPlayerState.playing)) return;
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+  }
+
+  /// Test seam: run one watchdog evaluation with an injectable clock.
+  @visibleForTesting
+  void debugWatchdogTick([DateTime? now]) => _watchdogTick(now);
+
+  /// Test seam: the watchdog's "needs recovery" condition on current state.
+  @visibleForTesting
+  bool debugReceiverNeedsRecovery() => _receiverNeedsRecovery();
+
+  /// Test seam: whether the watchdog would trigger recovery right now.
+  @visibleForTesting
+  bool debugShouldTriggerRecovery(DateTime now) {
+    if (!_receiverNeedsRecovery()) return false;
+    final since = _stallSince;
+    if (since == null || _recoveryInFlight || _recoveryExhausted) return false;
+    return now.difference(since) >= _stallDetectionWindow;
+  }
+
+  /// Test seam: how many recovery attempts have run.
+  @visibleForTesting
+  int get debugRecoveryAttempts => _recoveryAttempts;
 
   Future<void> insertQueue(List<CastTrack> tracks) async {
     if (!supported || !castModeActive.value) return;

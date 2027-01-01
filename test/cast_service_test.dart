@@ -197,4 +197,58 @@ void main() {
     service.debugSyncSnapshotFrom([a]); // user removed b mid-cast; v1 doesn't re-sync edits
     expect(service.debugCastQueueItems, [a, b]);
   });
+
+  // --- Stall watchdog ---
+
+  CastSessionState castState(CastPlayerState state, {Duration position = Duration.zero}) =>
+      CastSessionState(contentId: "c1", playerState: state, position: position);
+
+  test("watchdog: buffering at zero position needs recovery; mid-track rebuffer doesn't", () {
+    final service = CastService(backend: FakeCastBackend(), supported: true);
+    service.sessionState.value = castState(CastPlayerState.buffering);
+    expect(service.debugReceiverNeedsRecovery(), isTrue);
+
+    service.sessionState.value = castState(CastPlayerState.buffering, position: const Duration(seconds: 5));
+    expect(service.debugReceiverNeedsRecovery(), isFalse);
+
+    service.sessionState.value = castState(CastPlayerState.playing, position: const Duration(seconds: 30));
+    expect(service.debugReceiverNeedsRecovery(), isFalse);
+
+    service.sessionState.value = castState(CastPlayerState.paused);
+    expect(service.debugReceiverNeedsRecovery(), isFalse);
+
+    service.sessionState.value = null;
+    expect(service.debugReceiverNeedsRecovery(), isFalse);
+  });
+
+  test("watchdog: idle with queue items needs recovery; idle with empty snapshot doesn't", () {
+    final service = CastService(backend: FakeCastBackend(), supported: true);
+    service.sessionState.value = castState(CastPlayerState.idle);
+    expect(service.debugReceiverNeedsRecovery(), isFalse); // nothing pushed yet
+
+    service.debugSyncSnapshotFrom([fixtureQueueItem('a')]);
+    expect(service.debugReceiverNeedsRecovery(), isTrue);
+  });
+
+  test("watchdog: triggers only after the full detection window, and resets on healthy state", () {
+    final service = CastService(backend: FakeCastBackend(), supported: true);
+    service.castModeActive.value = true; // the tick is gated on cast mode
+    final t0 = DateTime.parse("2026-12-31 12:00:00");
+
+    service.sessionState.value = castState(CastPlayerState.buffering);
+    service.debugWatchdogTick(t0); // start accumulating
+    expect(service.debugShouldTriggerRecovery(t0.add(const Duration(seconds: 9))), isFalse);
+
+    // Healthy state in between resets the window.
+    service.sessionState.value = castState(CastPlayerState.playing, position: const Duration(seconds: 30));
+    service.debugWatchdogTick(t0.add(const Duration(seconds: 12)));
+    expect(service.debugShouldTriggerRecovery(t0.add(const Duration(seconds: 20))), isFalse);
+
+    // Stall again: the full window is required from the new start.
+    service.sessionState.value = castState(CastPlayerState.buffering);
+    final t1 = t0.add(const Duration(seconds: 20));
+    service.debugWatchdogTick(t1);
+    expect(service.debugShouldTriggerRecovery(t1.add(const Duration(seconds: 9))), isFalse);
+    expect(service.debugShouldTriggerRecovery(t1.add(const Duration(seconds: 11))), isTrue);
+  });
 }
